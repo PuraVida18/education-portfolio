@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Math &amp; CS Lessons · Portfolio</title>
+  <style>
+    :root { --bg: #f8fafc; --card: #fff; --ink: #0f172a; --muted: #475569; --border: #e2e8f0; --accent: #2563eb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 48px 20px 64px; }
+    h1 { font-size: 34px; letter-spacing: -0.02em; margin: 0 0 10px; }
+    .byline { font-size: 16px; font-weight: 600; color: var(--ink); margin: 0 0 14px; }
+    .lede { font-size: 17px; color: var(--muted); max-width: 760px; margin: 0 0 36px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .proj { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 10px; border-top: 5px solid var(--c); }
+    .tag { font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c); }
+    .proj h2 { margin: 0; font-size: 21px; }
+    .proj p { margin: 0; font-size: 14.5px; color: var(--muted); }
+    .meta { font-size: 13px !important; }
+    .meta strong { color: var(--ink); }
+    .decision { background: #f8fafc; border-left: 3px solid var(--c); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 14px; }
+    .decision strong { color: var(--ink); }
+    .open { margin-top: auto; align-self: flex-start; background: var(--c); color: #fff; text-decoration: none; font-weight: 700; padding: 9px 16px; border-radius: 9px; font-size: 14px; }
+    .open:hover { filter: brightness(1.1); }
+    code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+    .section-title { font-size: 24px; margin: 48px 0 6px; }
+    .section-lede { color: var(--muted); margin: 0 0 20px; max-width: 760px; }
+    .links { margin-top: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .links .open { margin-top: 0; }
+    .ghost { color: var(--c); font-weight: 700; font-size: 14px; text-decoration: none; padding: 9px 6px; }
+    .ghost:hover { text-decoration: underline; }
+    footer { margin-top: 40px; font-size: 13.5px; color: var(--muted); max-width: 760px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Interactive lessons in math &amp; computer science</h1>
+    <p class="byline">by Ari Wonsover Malca</p>
+    <p class="lede">Four lessons I designed and built, each around one idea the learner works out by doing. They predict, build or guess first, and the formal statement comes after.
+      Every answer is checked by code rather than matched against a fixed key, so learners can reach an answer their own way.</p>
+
+
+    <div class="grid">
+      <article class="proj" style="--c:#2563eb">
+        <span class="tag">Computer Science · Algorithms</span>
+        <h2>DP Studio</h2>
+        <p>Dynamic programming through three classic problems: Edit Distance, 0/1 Knapsack and Coin Change. Each one is worked through in the same nine steps, from playing with the problem by hand to a working program and its running time.</p>
+        <p class="meta"><strong>For:</strong> learners who can program but for whom DP still feels like a set of memorized tricks.</p>
+        <div class="decision"><strong>One method, three problems:</strong> every problem goes through the same steps (spot the repeated work, define the subproblem, fill the table, find the recurrence and base cases), so what carries over is the method rather than a particular solution.</div>
+        <div class="decision"><strong>Hands-on throughout:</strong> a recursion tree that shows the repeated work, a table filled in cell by cell, a program that runs on real test cases, and a playground for custom inputs.</div>
+        <a class="open" href="dp-studio/index.html">Open DP Studio →</a>
+      </article>
+
+      <article class="proj" style="--c:#0891b2">
+        <span class="tag">Math · Optimization</span>
+        <h2>LP Wind Studio</h2>
+        <p>Linear programming in 2D and 3D, made physical: the constraints are the walls of a room, the objective is a wind, and the optimum is where a ball blown by the wind comes to rest.</p>
+        <p class="meta"><strong>For:</strong> learners meeting linear programming for the first time, or who know the simplex steps but not the geometry behind them.</p>
+        <div class="decision"><strong>Build your own LP:</strong> edit the objective (maximize or minimize) and up to 8 constraints, in 2D or 3D. Solve it with the wind, or step through a simplex-style walk between corners using one of three pivot rules.</div>
+        <div class="decision"><strong>Challenges that break things on purpose:</strong> make a tie, let the ball fly away (unbounded), empty the room (infeasible), and make two pivot rules take different paths.</div>
+        <a class="open" href="lp-wind-studio/index.html">Open LP Wind Studio →</a>
+      </article>
+
+      <article class="proj" style="--c:#4f46e5">
+        <span class="tag">Math · Point-Set Topology</span>
+        <h2>Topo-Logic</h2>
+        <p>A map of point-set topology: properties of spaces (Hausdorff, compact, connected…) and the theorems linking them, drawn as a graph. A reasoning engine proves what follows from any set of assumptions, and a puzzle mode of 20 puzzles turns proofs into a game.</p>
+        <p class="meta"><strong>For:</strong> undergraduates in a first topology course, who often know the definitions but not how they connect.</p>
+        <div class="decision"><strong>A reference library:</strong> the Library tab collects definitions of every property and construction, 50+ theorems stated in words, notes on subtle points, and a catalogue of example spaces (the Sorgenfrey line, the line with two origins, the Moore plane…). Each property links to spaces that have it and to counterexamples that don't, so a learner can check a claim against real spaces.</div>
+        <div class="decision"><strong>Hints adapt:</strong> they are computed from where the learner is in their proof right now, so a learner on an unusual but valid route still gets a useful next step.</div>
+        <a class="open" href="topologic-puzzle/index.html">Open Topo-Logic →</a>
+      </article>
+
+      <article class="proj" style="--c:#0d9488">
+        <span class="tag">Math · Combinatorics &amp; Probability</span>
+        <h2>Triples Lab</h2>
+        <p>Eight short lessons that use a card game in the style of SET to teach counting, probability and linearity of expectation, ending at a real research question (the cap set problem). The full game is playable at the end.</p>
+        <p class="meta"><strong>For:</strong> high-school and early university students who know basic counting (n choose k) and want to see it do real work.</p>
+        <div class="decision"><strong>Two languages, side by side:</strong> each argument is given in words about cards, and optionally with vectors (each card as a point of 𝔽₃⁴), which then carries the final lesson to n features.</div>
+        <div class="decision"><strong>Answers can be expressions:</strong> learners can type <code>12C3/79</code> instead of 2.78, so the answer records their reasoning, not only the arithmetic.</div>
+        <a class="open" href="triples-lab/index.html">Open Triples Lab →</a>
+      </article>
+    </div>
+
+    <h2 class="section-title">Math animation</h2>
+    <p class="section-lede">A short explainer video made with Manim, the Python animation library. The script is in the repository.</p>
+    <div class="grid">
+      <article class="proj" style="--c:#b45309">
+        <span class="tag">Video · Topology</span>
+        <h2>Alexandrov Topology</h2>
+        <p>What changes when arbitrary intersections of open sets must also be open? The video builds Alexandrov spaces from preorders, with examples from the real line and from directed graphs, and shows that continuity is the same as monotonicity.</p>
+        <div class="links"><a class="open" href="https://youtu.be/ZjRKjalbmog">Watch on YouTube →</a><a class="ghost" href="https://github.com/puravida18/education-portfolio/tree/main/videos/alexandrov-topology">Script</a></div>
+      </article>
+    </div>
+
+    <footer>Built with plain HTML, CSS and JavaScript, with no build step. Source code: <a href="https://github.com/puravida18/education-portfolio">github.com/puravida18/education-portfolio</a>. Three of the projects work fully offline; Topo-Logic loads its graph-drawing library from a CDN, so it needs an internet connection.<br>SET® is a registered trademark of its owner; Triples Lab is not affiliated with or endorsed by the makers of SET, and its card designs are original.</footer>
+  </div>
+</body>
+</html>

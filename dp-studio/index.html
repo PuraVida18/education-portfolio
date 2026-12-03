@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic Programming from First Principles</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="top-bar">
+      <div>
+        <span class="badge">Interactive CS Curriculum · Dynamic Programming</span>
+        <h1 id="lesson-title">Loading...</h1>
+        <p class="subtitle" id="lesson-subtitle"></p>
+        <p class="byline">by Ari Wonsover Malca</p>
+      </div>
+      <div class="problem-switcher">
+        <label for="problem-select">Module</label>
+        <select id="problem-select" onchange="DPStudio.loadProblem(this.value)"></select>
+      </div>
+    </header>
+
+    <nav class="stepper" id="stepper"></nav>
+
+    <main class="card" id="stage-container"></main>
+
+    <footer class="stage-nav">
+      <button class="btn-secondary" id="btn-prev" onclick="DPStudio.prevStage()">← Previous Step</button>
+      <span class="progress-label" id="progress-label"></span>
+      <button class="btn-primary" id="btn-next" onclick="DPStudio.nextStage()">Next Step →</button>
+    </footer>
+  </div>
+
+  <script>window.DP_PROBLEMS = {};</script>
+  <script src="problems/edit-distance.js"></script>
+  <script src="problems/knapsack.js"></script>
+  <script src="problems/coin-change.js"></script>
+  <script src="pyexpr.js"></script>
+  <script src="engine.js"></script>
+</body>
+</html>

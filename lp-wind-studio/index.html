@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LP Wind Studio · 2D & 3D Feasible Polytope Visualizer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <span class="badge">Interactive Optimization · Linear Programming</span>
+        <h1>LP Wind Studio</h1>
+        <p class="subtitle">Explore constraint boundaries, objective wind, and linear-programming outcomes in 2D &amp; 3D.</p>
+        <p class="byline">by Ari Wonsover Malca</p>
+      </div>
+
+      <div class="mode-controls">
+        <div class="dim-toggle" role="group" aria-label="Dimension">
+          <button id="btn-2d" class="dim-btn active" onclick="LPApp.setDimension(2)">2D Plane</button>
+          <button id="btn-3d" class="dim-btn" onclick="LPApp.setDimension(3)">3D Space</button>
+        </div>
+        <select id="preset-select" onchange="LPApp.loadPreset(this.value)"></select>
+      </div>
+    </header>
+
+    <section class="challenge-bar" aria-label="Guided challenges">
+      <div class="challenge-head">
+        <span class="badge">Guided challenges</span>
+        <div class="challenge-chips" id="challenge-chips"></div>
+      </div>
+      <h2 id="challenge-title"></h2>
+      <p id="challenge-prompt"></p>
+      <div id="challenge-actions" class="controls-row challenge-actions"></div>
+      <div id="challenge-hint" class="challenge-hint"></div>
+      <div id="challenge-status"></div>
+    </section>
+
+    <main class="workspace">
+      <!-- Left Control Panel -->
+      <aside class="sidebar">
+        <!-- 1. Objective & Wind -->
+        <section class="panel-card">
+          <div class="panel-head">
+            <h2>1. Objective Function &amp; Wind</h2>
+            <select id="obj-sense" onchange="LPApp.setSense(this.value)">
+              <option value="max">Maximize</option>
+              <option value="min">Minimize</option>
+            </select>
+          </div>
+
+          <div id="obj-inputs" class="obj-grid"></div>
+
+          <div class="wind-readout">
+            <span>Wind vector <strong>F = ±c</strong>: <code id="wind-vec-label">(3, 2)</code></span>
+            <button id="btn-wind-toggle" class="btn-toggle active" onclick="LPApp.toggleWind()">Wind: ON</button>
+          </div>
+
+          <details class="math-note" open>
+            <summary>Why does wind represent the objective?</summary>
+            <p>
+              The linear objective <code>z(x) = c · x</code> has a constant gradient <code>∇z = c</code> everywhere in space—pointing in the exact direction where <code>z</code> increases fastest. Treating <code>±c</code> as a uniform wind field pushes any feasible point perpendicular to level hyperplanes <code>c · x = const</code> until constraint walls block further progress.
+            </p>
+          </details>
+        </section>
+
+        <!-- 2. Constraints & Display -->
+        <section class="panel-card">
+          <div class="panel-head">
+            <h2>2. Linear Constraints (max 8)</h2>
+            <button class="btn-small" id="btn-add-constraint" onclick="LPApp.addConstraint()">+ Add</button>
+          </div>
+          <div id="constraint-list" class="constraint-list"></div>
+          <div class="controls-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chk-nonneg" checked onchange="LPApp.toggleNonNeg(this.checked)" />
+              <code>x ≥ 0</code>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="chk-all-constraints" onchange="LPApp.toggleShowAllConstraints(this.checked)" />
+              Show all constraint lines/planes
+            </label>
+          </div>
+        </section>
+
+        <!-- 3. Ball Initial Condition & Algorithms -->
+        <section class="panel-card">
+          <div class="panel-head">
+            <h2>3. Ball &amp; Solver Dynamics</h2>
+            <div class="mini-tabs">
+              <button id="mode-wind" class="mini-tab active" onclick="LPApp.setSimMode('wind')">Wind Physics</button>
+              <button id="mode-algo" class="mini-tab" onclick="LPApp.setSimMode('algo')">Algorithms</button>
+            </div>
+          </div>
+
+          <!-- Initial Condition Editor -->
+          <div class="sub-box">
+            <div class="sub-label">Initial Ball Position <code>x₀</code> (must be feasible):</div>
+            <div class="controls-row" style="margin-top:6px;">
+              <div id="init-pos-inputs" class="obj-grid" style="margin:0;"></div>
+              <button class="btn-small" onclick="LPApp.applyInitPos()">Set &amp; Drop</button>
+            </div>
+            <div id="init-pos-msg" class="inline-msg"></div>
+          </div>
+
+          <!-- Algorithm Controls (visible when Algorithms tab active) -->
+          <div id="algo-panel" class="sub-box" style="display:none; margin-top:10px;">
+            <div class="sub-label">Simplex-style vertex walk (wind OFF): move along edges to a better corner until none improves.</div>
+            <select id="algo-select" style="width:100%; margin:6px 0;" onchange="LPApp.selectAlgorithm(this.value)">
+              <option value="simplex_steepest">Vertex walk · Steepest edge (best gain per unit length)</option>
+              <option value="simplex_greatest">Vertex walk · Greatest improvement (best total gain)</option>
+              <option value="simplex_first">Vertex walk · First improving neighbour</option>
+            </select>
+            <div class="controls-row" style="margin-top:6px;">
+              <button class="btn-small" onclick="LPApp.stepAlgorithm()">Step Pivot →</button>
+              <button class="btn-small" id="btn-algo-play" onclick="LPApp.toggleAlgoAuto()">Auto-Walk</button>
+              <button class="btn-secondary" onclick="LPApp.resetAlgorithm()">Reset Walk</button>
+            </div>
+            <p id="algo-log" class="hint" style="margin-top:8px; color:#e2e8f0;"></p>
+          </div>
+        </section>
+
+        <!-- 4. Diagnosis -->
+        <section class="panel-card status-card" id="solver-status">
+          <h2>4. Geometric Diagnosis</h2>
+          <div id="status-body"></div>
+        </section>
+      </aside>
+
+      <!-- Right Interactive Viewport -->
+      <section class="viewport-card">
+        <canvas id="lp-canvas"></canvas>
+        <div class="hud-overlay">
+          <div class="hud-pill" id="ball-pos-hud">Ball: (0.00, 0.00)</div>
+          <div class="hud-pill" id="ball-val-hud">Objective: 0.00</div>
+        </div>
+        <div class="viewport-tip" id="viewport-tip">
+          Click or drag a feasible point to move the ball · Boundaries and wind are shown in the viewport
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="lp-math.js"></script>
+  <script src="app.js"></script>
+  <script src="challenges.js"></script>
+</body>
+</html>

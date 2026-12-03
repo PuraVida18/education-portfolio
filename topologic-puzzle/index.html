@@ -1,0 +1,2605 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-900 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topo-Logic</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script type="text/javascript" src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .vis-network:focus { outline: none; }
+    .claim-pill { transition: all .15s ease; }
+    .claim-pill.active-true { background: #065f46; color: #d1fae5; border-color: #10b981; }
+    .claim-pill.active-false { background: #7f1d1d; color: #fecaca; border-color: #ef4444; }
+    .claim-pill:not(.active-true):not(.active-false) { color: #94a3b8; }
+    .category-heading { position: sticky; top: 0; background: #020617; z-index: 1; }
+    /* Puzzle mode */
+    .pz-badge { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 999px; white-space: nowrap; border: 1px solid; }
+    .pz-fwd { color: #fcd34d; border-color: #b45309; background: rgba(180, 83, 9, .15); }
+    .pz-mt { color: #fda4af; border-color: #9f1239; background: rgba(159, 18, 57, .15); }
+    .pz-tr { color: #67e8f9; border-color: #0e7490; background: rgba(14, 116, 144, .15); }
+    .pz-proof { list-style: decimal; padding-left: 1.25rem; font-size: 12px; color: #cbd5e1; margin-top: .25rem; }
+    .pz-proof li { margin: .15rem 0; }
+  </style>
+</head>
+<body class="h-full flex flex-col font-sans overflow-hidden bg-slate-950">
+
+  <!-- TOP NAVBAR -->
+  <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-4 shrink-0 shadow-lg z-20">
+    <div class="flex items-center space-x-3">
+      <div class="bg-indigo-600/20 text-indigo-400 p-2 rounded-lg border border-indigo-500/30">
+        <i class="fa-solid me-1 fa-diagram-project text-xl"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-lg text-slate-100 leading-tight">Topo-Logic</h1>
+        <p class="text-xs text-slate-400">Interactive Topological Properties Hypergraph &amp; Summary · by Ari Wonsover Malca</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="relative min-w-[220px]">
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+        <input type="text" id="searchInput" placeholder="Search properties, operators, theorems..."
+               onkeyup="handleSearchInput()" onfocus="handleSearchInput()" onblur="scheduleHideSearchResults()"
+               class="w-full bg-slate-800 text-slate-200 text-sm rounded-lg pl-9 pr-3 py-1.5 border border-slate-700 focus:outline-none focus:border-indigo-500 transition-colors">
+        <div id="searchResultsDropdown" class="hidden absolute top-full left-0 right-0 mt-1 bg-slate-900 border border-slate-700 rounded-lg shadow-2xl max-h-80 overflow-y-auto z-30 text-xs"></div>
+      </div>
+
+      <button onclick="resetGraphView()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
+        <i class="fa-solid fa-compress"></i> Fit
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+
+    <!-- SIDEBAR PANEL -->
+    <aside class="w-full md:w-[430px] bg-slate-900/95 border-b md:border-b-0 md:border-r border-slate-800 flex flex-col shrink-0 z-10 max-h-[50vh] md:max-h-full">
+
+      <!-- Tabs -->
+      <div class="flex border-b border-slate-800 text-sm font-medium bg-slate-950/50">
+        <button id="tabBtnPuzzle" onclick="switchTab('puzzle')" class="flex-1 py-2.5 px-1 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1 whitespace-nowrap min-w-0 transition text-[11.5px]">
+          <i class="fa-solid fa-puzzle-piece"></i> Puzzles
+        </button>
+        <button id="tabBtnProof" onclick="switchTab('proof')" class="flex-1 py-2.5 px-1 border-b-2 border-indigo-500 text-indigo-400 font-semibold flex items-center justify-center gap-1 whitespace-nowrap min-w-0 transition text-[11.5px]">
+          <i class="fa-solid fa-flask"></i> Analysis
+        </button>
+        <button id="tabBtnDetails" onclick="switchTab('details')" class="flex-1 py-2.5 px-1 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1 whitespace-nowrap min-w-0 transition text-[11.5px]">
+          <i class="fa-solid fa-circle-info"></i> Inspector
+        </button>
+        <button id="tabBtnLibrary" onclick="switchTab('library')" class="flex-1 py-2.5 px-1 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1 whitespace-nowrap min-w-0 transition text-[11.5px]">
+          <i class="fa-solid fa-book"></i> Library
+        </button>
+        <button id="tabBtnFilters" onclick="switchTab('filters')" class="flex-1 py-2.5 px-1 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1 whitespace-nowrap min-w-0 transition text-[11.5px]">
+          <i class="fa-solid fa-filter"></i> Filters
+        </button>
+        <button id="tabBtnData" onclick="switchTab('data')" class="flex-1 py-2.5 px-1 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1 whitespace-nowrap min-w-0 transition text-[11.5px]">
+          <i class="fa-solid fa-database"></i> JSON
+        </button>
+      </div>
+
+      <!-- TAB CONTENT PANELS -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+
+        <!-- 0. PUZZLE MODE TAB (rendered by puzzle/puzzle-ui.js) -->
+        <div id="tabContentPuzzle" class="hidden space-y-4"></div>
+
+        <!-- 1. PROOF & ANALYSIS ENGINE TAB -->
+        <div id="tabContentProof" class="space-y-4">
+          <div class="bg-slate-800/40 border border-slate-800 rounded-xl p-3 text-xs text-slate-400 space-y-1">
+            <div class="font-semibold text-slate-200 flex items-center gap-1.5">
+              <i class="fa-solid fa-scale-balanced text-indigo-400"></i> Property Analyzer &amp; Proof Engine
+            </div>
+            <p>Configure initial space properties, optionally select a relation to the initial space (Homeomorphism / Identity is the default — meaning "no transformation") and other transformed state properties, then either check which properties are fulfilled or evaluate one specific claim.</p>
+          </div>
+
+          <!-- Step 1: Initial Space Properties -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              1. Initial Space Properties
+            </label>
+            <div id="givenPropsCheckboxes" class="max-h-40 overflow-y-auto bg-slate-950 border border-slate-800 rounded-lg p-2 space-y-1.5 text-sm">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Step 2: Operator Selection -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              2. Apply Operator
+            </label>
+            <select id="proverOperatorSelect" onchange="handleOperatorChange()" class="w-full bg-slate-950 border border-slate-800 text-slate-200 text-sm rounded-lg p-2.5 focus:border-indigo-500 focus:outline-none">
+              <!-- Dynamically populated including Homeomorphism -->
+            </select>
+            <p class="text-[10.5px] text-slate-500 mt-1">The identity/Homeomorphism operator means "no transformation" — every property of the initial space carries over unchanged. Any other operator only carries over what an explicit hereditary theorem proves.</p>
+          </div>
+
+          <!-- Step 3: Post-operator Properties (only relevant once a real transformation is selected) -->
+          <div id="postConditionsWrap" class="hidden">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              3. Additional Conditions On The Resulting Space
+            </label>
+            <div id="postPropsCheckboxes" class="max-h-36 overflow-y-auto bg-slate-950 border border-slate-800 rounded-lg p-2 space-y-1.5 text-sm">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Step 4: Run query -->
+          <div class="space-y-2 pt-1">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              4. Run Query
+            </label>
+            <button onclick="runProofEngine('saturate')" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm py-2 px-4 rounded-lg shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-play"></i> Evaluate All Properties
+            </button>
+
+            <div class="flex items-center gap-2 text-[10px] text-slate-500 uppercase tracking-wider py-0.5">
+              <div class="h-px flex-1 bg-slate-800"></div> or prove one claim <div class="h-px flex-1 bg-slate-800"></div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <select id="claimPropertySelect" class="flex-1 min-w-0 bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-lg p-2 focus:border-indigo-500 focus:outline-none"></select>
+              <div class="flex bg-slate-950 border border-slate-800 rounded-lg overflow-hidden text-xs shrink-0">
+                <button type="button" id="claimTrueBtn" onclick="setClaimPolarity(true)" class="claim-pill px-3 py-2 font-semibold border-r border-slate-800">True</button>
+                <button type="button" id="claimFalseBtn" onclick="setClaimPolarity(false)" class="claim-pill px-3 py-2 font-semibold">False</button>
+              </div>
+            </div>
+            <button onclick="runProofEngine('prove')" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold py-2 px-4 rounded-lg border border-slate-700 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-magnifying-glass-chart"></i> Check This Claim
+            </button>
+
+            <div class="flex items-center gap-2 mt-1">
+              <button onclick="resetQuery()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-slate-400 text-xs px-3 py-1.5 rounded-lg border border-slate-800 transition" title="Reset every field in this panel back to its default">
+                <i class="fa-solid fa-rotate-left me-1"></i>Reset Query
+              </button>
+              <button onclick="clearProofHighlights()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-slate-400 text-xs px-3 py-1.5 rounded-lg border border-slate-800 transition" title="Clear highlights">
+                Clear Results
+              </button>
+            </div>
+          </div>
+
+          <!-- Output Results Container -->
+          <div id="proofOutput" class="hidden space-y-3 pt-2"></div>
+        </div>
+
+        <!-- 2. NODE INSPECTOR TAB -->
+        <div id="tabContentDetails" class="hidden space-y-4">
+          <div id="inspectorEmptyState" class="text-center py-8 text-slate-500 text-xs">
+            <i class="fa-solid fa-hand-pointer text-2xl mb-2 block opacity-50"></i>
+            Click any node, space, theorem or note to view its details and connections.
+          </div>
+
+          <div id="inspectorDetails" class="hidden space-y-4">
+            <div class="border-b border-slate-800 pb-3">
+              <div class="flex items-center justify-between">
+                <span id="inspNodeBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded"></span>
+                <span id="inspNodeId" class="text-xs font-mono text-slate-400"></span>
+              </div>
+              <h2 id="inspNodeName" class="text-xl font-bold text-slate-100 mt-1 flex items-center gap-2"></h2>
+              <div id="inspNodeCategory" class="hidden text-[10px] text-slate-500 mt-0.5"></div>
+            </div>
+
+            <div>
+              <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Definition</h4>
+              <p id="inspDefinition" dir="auto" class="text-xs text-slate-300 bg-slate-950 p-2.5 rounded-lg border border-slate-800 leading-relaxed font-sans"></p>
+            </div>
+
+            <div id="inspExamplesWrap" class="hidden">
+              <h4 class="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-check-double"></i> <span id="inspExamplesHeaderText">Examples</span>
+              </h4>
+              <ul id="inspExamplesList" dir="auto" class="list-none text-xs text-slate-300 space-y-0.5 bg-slate-950 p-2.5 rounded-lg border border-slate-800"></ul>
+            </div>
+
+            <div id="inspCounterWrap" class="hidden">
+              <h4 class="text-xs font-semibold text-rose-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-ban"></i> <span id="inspCounterHeaderText">Counterexamples</span>
+              </h4>
+              <ul id="inspCounterList" dir="auto" class="list-none text-xs text-slate-300 space-y-0.5 bg-slate-950 p-2.5 rounded-lg border border-slate-800"></ul>
+            </div>
+
+            <div id="inspNotesWrap" class="hidden">
+              <h4 class="text-xs font-semibold text-amber-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-note-sticky"></i> Related Notes &amp; Definitions
+              </h4>
+              <div id="inspNotesList" class="space-y-1.5 text-xs"></div>
+            </div>
+
+            <div id="inspAsSourceWrap">
+              <h4 class="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> <span id="inspAsSourceHeaderText">As Condition In:</span>
+              </h4>
+              <div id="inspAsSourceTheorems" class="space-y-1.5 text-xs"></div>
+            </div>
+
+            <div id="inspAsTargetWrap">
+              <h4 class="text-xs font-semibold text-sky-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> <span id="inspAsTargetHeaderText">As Result In:</span>
+              </h4>
+              <div id="inspAsTargetTheorems" class="space-y-1.5 text-xs"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. LIBRARY TAB (browse every theorem, definition, example & note in the KB) -->
+        <div id="tabContentLibrary" class="hidden space-y-3">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            <input type="text" id="librarySearchInput" placeholder="Search definitions, theorems, examples, notes..." oninput="renderLibrary()"
+                   class="w-full bg-slate-950 text-slate-200 text-xs rounded-lg pl-8 pr-3 py-2 border border-slate-800 focus:outline-none focus:border-indigo-500 transition-colors">
+          </div>
+          <div id="libraryCategoryFilters" class="flex flex-wrap gap-1.5"></div>
+
+          <div class="border border-slate-800 rounded-xl overflow-hidden">
+            <button type="button" onclick="toggleRelationExplorer()" id="relationExplorerToggleBtn"
+                    class="w-full flex items-center justify-between px-3 py-2 bg-slate-900 hover:bg-slate-800/70 transition text-xs font-semibold text-slate-300">
+              <span class="flex items-center gap-1.5"><i class="fa-solid fa-diagram-project text-indigo-400"></i> Find connections between multiple items</span>
+              <i class="fa-solid fa-chevron-down text-slate-500 text-[10px] transition-transform" id="relationExplorerChevron"></i>
+            </button>
+            <div id="relationExplorerPanel" class="hidden p-3 space-y-2 bg-slate-950 border-t border-slate-800">
+              <p class="text-[11px] text-slate-500">Select two or more properties or operators to find every theorem and note that connects them.</p>
+              <div id="relationExplorerCheckboxes" class="max-h-40 overflow-y-auto bg-slate-900 border border-slate-800 rounded-lg p-2 space-y-1 text-sm">
+                <!-- Dynamically populated -->
+              </div>
+              <div class="flex items-center gap-3 text-[11px]">
+                <label class="flex items-center gap-1 text-slate-300 cursor-pointer">
+                  <input type="radio" name="relationMode" value="all" checked class="text-indigo-600 focus:ring-0"> Must include ALL selected
+                </label>
+                <label class="flex items-center gap-1 text-slate-300 cursor-pointer">
+                  <input type="radio" name="relationMode" value="any" class="text-indigo-600 focus:ring-0"> Include ANY selected
+                </label>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="runRelationExplorer()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-magnifying-glass"></i> Find Connections
+                </button>
+                <button onclick="clearRelationExplorer()" class="bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                  Clear
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="libraryResults" class="space-y-2"></div>
+        </div>
+
+
+        <!-- 4. FILTERS TAB -->
+        <div id="tabContentFilters" class="hidden space-y-5">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Graph Display Toggles</h3>
+            <div class="space-y-2 bg-slate-950 p-3 rounded-xl border border-slate-800">
+              <label class="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer" title="Controls operator nodes and every hereditary ('OF') theorem that involves one — independent of the AND toggle below">
+                <input type="checkbox" id="toggleOperators" onchange="renderGraph()" checked class="rounded border-slate-700 text-indigo-600 focus:ring-0">
+                <span>Show Operator Nodes &amp; Hereditary Theorems</span>
+              </label>
+              <label class="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer" title="Automatically prune redundant transitive implications">
+                <input type="checkbox" id="togglePrune" onchange="renderGraph()" checked class="rounded border-slate-700 text-indigo-600 focus:ring-0">
+                <span>Prune Transitive Redundancies</span>
+              </label>
+              <label class="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer" title="Controls plain multi-property (AND) theorems only — independent of the Operators toggle above">
+                <input type="checkbox" id="toggleJoint" onchange="renderGraph()" checked class="rounded border-slate-700 text-indigo-600 focus:ring-0">
+                <span>Show Joint AND Properties</span>
+              </label>
+              <label class="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer" title="Auto-generates simple contrapositive edges (single-source only) so negation implications are visible on the graph">
+                <input type="checkbox" id="toggleNegated" onchange="renderGraph()" class="rounded border-slate-700 text-indigo-600 focus:ring-0">
+                <span>Show Negated Properties (~NOT)</span>
+              </label>
+              <label class="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer" title="Show property/operator nodes even if they have no currently-active edges">
+                <input type="checkbox" id="toggleDisconnected" onchange="renderGraph()" class="rounded border-slate-700 text-indigo-600 focus:ring-0">
+                <span>Show Disconnected Nodes</span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Induced Subgraph Filter</h3>
+              <div class="space-x-1">
+                <button onclick="setAllInducedFilters(true)" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded transition">All</button>
+                <button onclick="setAllInducedFilters(false)" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded transition">None</button>
+              </div>
+            </div>
+            <div id="inducedSubgraphCheckboxes" class="max-h-60 overflow-y-auto bg-slate-950 border border-slate-800 rounded-lg p-2 space-y-1 text-sm">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. JSON DATA TAB -->
+        <div id="tabContentData" class="hidden space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-400 font-medium">Knowledge Base JSON</span>
+            <button onclick="applyDataJSON()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1 rounded text-[11px] font-semibold">
+              <i class="fa-solid fa-check me-1"></i>Apply
+            </button>
+          </div>
+          <div id="jsonValidationErrors" class="hidden bg-rose-950/50 border border-rose-800 text-rose-300 rounded-lg p-2 text-[11px] space-y-1"></div>
+          <textarea id="rawJsonTextArea" class="w-full h-96 bg-slate-950 text-emerald-400 font-mono text-xs p-3 rounded-lg border border-slate-800 focus:outline-none focus:border-indigo-500 leading-relaxed"></textarea>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- GRAPH CANVAS AREA -->
+    <main class="flex-1 relative bg-slate-950 overflow-hidden flex flex-col">
+      <div id="network" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+      <!-- Graph Legend (dynamically populated: only shows types actually present) -->
+      <div id="graphLegend" class="absolute bottom-4 right-4 bg-slate-900/90 backdrop-blur border border-slate-800 rounded-xl p-3 text-xs space-y-2 pointer-events-auto shadow-2xl z-10 hidden sm:block">
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+/* =========================================================================
+   1. KNOWLEDGE BASE SCHEMA
+   ---------------------------------------------------------------------
+   nodes:      properties (is_operator:false) and operators (is_operator:true).
+               - categories: string[] (non-exclusive — an item can belong to several)
+               - examples / counterexamples: array of items, each either a plain
+                 string OR { "space": "<spaceId>" } linking to a standalone Space
+                 entry (see `spaces` below). Space links are automatically
+                 two-directional: a space's own satisfies/fails lists are the
+                 source of truth and are merged in at render time, so authoring
+                 a link in either place is enough.
+               - specializes / is_identity_operator: operator-only fields.
+   hyperedges: graph-representable implication rules (used by both the graph
+               renderer and the reasoning engine). sources[] + target, with at
+               most one operator among the sources.
+   spaces:     standalone concrete topological spaces (e.g. "[0,1]", "Sorgenfrey
+               line"), each with `satisfies` / `fails` arrays of property ids.
+               These act as the source of truth for property examples/counter-
+               examples and are independently browsable/linkable in the Library
+               and Inspector.
+   notes:      library-only entries (equivalent definitions, non-implication
+               claims, remarks, theorems that don't fit the hyperedge shape,
+               or that reference concepts outside the graph). Each can link to
+               existing nodes and/or spaces via linkedNodes / linkedSpaces, and
+               shows up two-directionally in their Inspector entries.
+   ========================================================================= */
+let topologyData = {
+  "nodes": {
+    "T0": { "id": "T0", "name": "T0 (Kolmogorov)", "definition": "For distinct points x,y, at least one has a neighborhood not containing the other.", "is_operator": false, "categories": ["Separation"] },
+    "T1": { "id": "T1", "name": "T1 (Fréchet)", "definition": "Distinct points have neighborhoods not containing each other (equivalently, every singleton {x} is closed).", "is_operator": false, "categories": ["Separation"] },
+    "T2": { "id": "T2", "name": "T2 (Hausdorff)", "definition": "Distinct points have disjoint neighborhoods.", "is_operator": false, "categories": ["Separation"],
+      "examples": [{ "space": "sp_metric_generic" }, { "space": "sp_Rn" }],
+      "counterexamples": [{ "space": "sp_line_two_origins" }, { "space": "sp_cofinite" }, { "space": "sp_zariski" }] },
+    "T3": { "id": "T3", "name": "T3", "definition": "The space is Regular and satisfies T1.", "is_operator": false, "categories": ["Separation"] },
+    "T4": { "id": "T4", "name": "T4", "definition": "The space is Normal and satisfies T1.", "is_operator": false, "categories": ["Separation"] },
+    "Regular": { "id": "Regular", "name": "Regular", "definition": "A point and a closed set not containing it can be separated by disjoint open sets.", "is_operator": false, "categories": ["Separation"],
+      "counterexamples": [{ "space": "sp_k_topology" }] },
+    "Normal": { "id": "Normal", "name": "Normal", "definition": "Disjoint closed sets can be separated by disjoint open sets.", "is_operator": false, "categories": ["Separation"] },
+
+    "Compact": { "id": "Compact", "name": "Compact", "definition": "Every open cover of the space has a finite subcover.", "is_operator": false, "categories": ["Compactness"],
+      "examples": [{ "space": "sp_01" }, { "space": "sp_finite" }, { "space": "sp_cantor" }],
+      "counterexamples": [{ "space": "sp_R" }, { "space": "sp_Q" }] },
+    "SequentiallyCompact": { "id": "SequentiallyCompact", "name": "Sequentially Compact", "definition": "Every sequence in the space has a convergent subsequence. In general neither Compact nor Sequentially Compact implies the other, though the two coincide for metrizable spaces.", "is_operator": false, "categories": ["Compactness"] },
+    "LocallyCompact": { "id": "LocallyCompact", "name": "Locally Compact", "definition": "Every point x has a compact set D and an open set U with x∈U⊂D (a compact neighborhood). For Hausdorff spaces this is equivalent to every point having a neighborhood base of compact sets; in general the base version is stronger.", "is_operator": false, "categories": ["Compactness"] },
+
+    "Connected": { "id": "Connected", "name": "Connected", "definition": "The space admits no separation: there do not exist nonempty disjoint open sets U,V with U∪V = X.", "is_operator": false, "categories": ["Connectedness"],
+      "examples": [{ "space": "sp_R" }, { "space": "sp_01" }, { "space": "sp_ordered_square" }],
+      "counterexamples": [{ "space": "sp_cantor" }] },
+    "PathConnected": { "id": "PathConnected", "name": "Path-Connected", "definition": "Every pair of points can be connected by a continuous path (a continuous function from some [a,b] into the space).", "is_operator": false, "categories": ["Connectedness"],
+      "counterexamples": [{ "space": "sp_ordered_square" }] },
+    "LocallyConnected": { "id": "LocallyConnected", "name": "Locally Connected", "definition": "Every point has a local base of connected neighborhoods: for every x and every neighborhood U of x, there is a connected sub-neighborhood V with x∈V⊂U. (Global connectedness does not imply this, and this does not imply global connectedness.)", "is_operator": false, "categories": ["Connectedness"],
+      "examples": [{ "space": "sp_ordered_square" }] },
+    "LocallyPathConnected": { "id": "LocallyPathConnected", "name": "Locally Path-Connected", "definition": "Every point has a local base of path-connected neighborhoods.", "is_operator": false, "categories": ["Connectedness"] },
+
+    "FirstCountable": { "id": "FirstCountable", "name": "First Countable (M1)", "definition": "Every point has a countable neighborhood base.", "is_operator": false, "categories": ["Countability"] },
+    "SecondCountable": { "id": "SecondCountable", "name": "Second Countable (M2)", "definition": "The topology has a countable base.", "is_operator": false, "categories": ["Countability"] },
+    "Separable": { "id": "Separable", "name": "Separable", "definition": "The space contains a countable dense subset.", "is_operator": false, "categories": ["Countability"],
+      "counterexamples": [{ "space": "sp_ordered_square" }] },
+    "Lindelof": { "id": "Lindelof", "name": "Lindelöf", "definition": "Every open cover has a countable subcover.", "is_operator": false, "categories": ["Countability"],
+      "counterexamples": [{ "space": "sp_moore_plane" }] },
+
+    "Metrizable": { "id": "Metrizable", "name": "Metrizable", "definition": "The topology is induced by a metric d: X×X→[0,∞) (a distance function satisfying positivity, symmetry, and the triangle inequality).", "is_operator": false, "categories": ["Metrizability"],
+      "examples": [{ "space": "sp_metric_generic" }, { "space": "sp_Rn" }],
+      "counterexamples": [{ "space": "sp_cofinite" }, { "space": "sp_ordered_square" }, { "space": "sp_moore_plane" }] },
+
+    "Homeomorphism": { "id": "Homeomorphism", "name": "Homeomorphism (Identity)", "definition": "Trivial isomorphism operator leaving the space unchanged: a bijection f with both f and f⁻¹ continuous.", "is_operator": true, "is_identity_operator": true, "categories": ["Operators"] },
+    "Subspace": { "id": "Subspace", "name": "Subspace", "definition": "A subset A⊂X equipped with the induced/subspace topology T_A = {A∩U : U∈T_X}.", "is_operator": true, "categories": ["Operators"] },
+    "OpenSubspace": { "id": "OpenSubspace", "name": "Open Subspace", "definition": "An open subset of a topological space, with the subspace topology.", "is_operator": true, "specializes": ["Subspace"], "categories": ["Operators"] },
+    "ClosedSubspace": { "id": "ClosedSubspace", "name": "Closed Subspace", "definition": "A closed subset of a topological space, with the subspace topology.", "is_operator": true, "specializes": ["Subspace"], "categories": ["Operators"] },
+    "ContinuousImage": { "id": "ContinuousImage", "name": "Continuous Image", "definition": "The image f(X) of a space under a continuous map f, given the subspace topology from the codomain.", "is_operator": true, "categories": ["Operators"] },
+    "OpenImage": { "id": "OpenImage", "name": "Open Mapping Image", "definition": "The image under a map that is both continuous and open (f(U) is open for every open U).", "is_operator": true, "specializes": ["ContinuousImage"], "categories": ["Operators"] },
+    "QuotientSpace": { "id": "QuotientSpace", "name": "Quotient Space", "definition": "A space X* = X/~ of equivalence classes under the quotient topology induced by the projection f:X→X*, f(x)=[x]. Every quotient map is a continuous surjection, so quotient spaces also inherit Continuous Image theorems.", "is_operator": true, "specializes": ["ContinuousImage"], "categories": ["Operators"] },
+    "ProductTopology": { "id": "ProductTopology", "name": "Product Topology", "definition": "The topology on ∏X_α generated by the subbase of preimages of open sets under each projection π_α — the coarsest topology making every projection continuous. For finite index sets it coincides with the Box Topology.", "is_operator": true, "categories": ["Operators"] },
+    "BoxTopology": { "id": "BoxTopology", "name": "Box Topology", "definition": "The topology on ∏X_α generated by the basis of all products ∏U_α of open sets. Finer than the Product Topology in general (equal only for finite index sets); many hereditary theorems that hold for the Product Topology fail for the Box Topology.", "is_operator": true, "categories": ["Operators"] },
+    "OnePointCompactification": { "id": "OnePointCompactification", "name": "One-Point (Alexandroff) Compactification", "definition": "For X Hausdorff and non-compact, the space Y = X ∪ {∞} obtained by adding a single point at infinity, whose open sets are the open sets of X together with sets of the form {∞}∪(X\\K) for K⊂X compact closed. Y is always compact; Y is Hausdorff exactly when X is locally compact Hausdorff. Unique up to homeomorphism.", "is_operator": true, "categories": ["Operators", "Compactification"] }
+  },
+  "hyperedges": [
+    { "id": "e_t4_t3", "sources": ["T4"], "target": "T3", "theorem_name": "T4 implies T3", "description": "Every T4 space is T3." },
+    { "id": "e_t3_t2", "sources": ["T3"], "target": "T2", "theorem_name": "T3 implies T2", "description": "Every T3 space is T2 (Hausdorff)." },
+    { "id": "e_t2_t1", "sources": ["T2"], "target": "T1", "theorem_name": "T2 implies T1", "description": "Hausdorff implies Fréchet." },
+    { "id": "e_t1_t0", "sources": ["T1"], "target": "T0", "theorem_name": "T1 implies T0", "description": "Fréchet implies Kolmogorov." },
+
+    { "id": "e_t4_normal", "sources": ["T4"], "target": "Normal", "theorem_name": "T4 is Normal", "description": "T4 spaces are normal by definition." },
+    { "id": "e_normal_t1_t4", "sources": ["Normal", "T1"], "target": "T4", "theorem_name": "Normal + T1 = T4", "description": "A normal T1 space is T4." },
+    { "id": "e_t3_regular", "sources": ["T3"], "target": "Regular", "theorem_name": "T3 is Regular", "description": "T3 spaces are regular by definition." },
+    { "id": "e_regular_t1_t3", "sources": ["Regular", "T1"], "target": "T3", "theorem_name": "Regular + T1 = T3", "description": "A regular T1 space is T3." },
+
+    { "id": "e_pathconn_conn", "sources": ["PathConnected"], "target": "Connected", "theorem_name": "Path-Connected implies Connected", "description": "Every path-connected space is connected." },
+    { "id": "e_conn_locpathconn_pathconn", "sources": ["Connected", "LocallyPathConnected"], "target": "PathConnected", "theorem_name": "Connected + Locally Path-Connected implies Path-Connected", "description": "A connected and locally path-connected space is path-connected." },
+
+    { "id": "e_m2_m1", "sources": ["SecondCountable"], "target": "FirstCountable", "theorem_name": "Second Countable implies First Countable", "description": "M2 implies M1." },
+    { "id": "e_m2_separable", "sources": ["SecondCountable"], "target": "Separable", "theorem_name": "Second Countable implies Separable", "description": "M2 implies Separable." },
+    { "id": "e_m2_lindelof", "sources": ["SecondCountable"], "target": "Lindelof", "theorem_name": "Second Countable implies Lindelöf", "description": "M2 implies Lindelöf." },
+    { "id": "e_metrizable_separable_m2", "sources": ["Metrizable", "Separable"], "target": "SecondCountable", "theorem_name": "Metrizable + Separable implies Second Countable", "description": "For metrizable spaces, separability implies second countability — combined with the unconditional M2⟹Separable edge, the two are equivalent whenever the space is metrizable." },
+    { "id": "e_metrizable_lindelof_m2", "sources": ["Metrizable", "Lindelof"], "target": "SecondCountable", "theorem_name": "Metrizable + Lindelöf implies Second Countable", "description": "For metrizable spaces, the Lindelöf property implies second countability — so for metric spaces, Second Countable, Separable and Lindelöf are all equivalent." },
+
+    { "id": "e_metrizable_t4", "sources": ["Metrizable"], "target": "T4", "theorem_name": "Metrizable implies T4", "description": "Every metrizable space is normal and T1 (T4)." },
+    { "id": "e_metrizable_normal", "sources": ["Metrizable"], "target": "Normal", "theorem_name": "Metrizable implies Normal", "description": "Every metrizable space is normal." },
+    { "id": "e_regular_m2_normal", "sources": ["Regular", "SecondCountable"], "target": "Normal", "theorem_name": "Regular + Second Countable implies Normal", "description": "A regular second-countable space is normal." },
+    { "id": "e_urysohn_metrization", "sources": ["Regular", "T0", "SecondCountable"], "target": "Metrizable", "theorem_name": "Urysohn Metrization Theorem", "description": "A regular, T0, second-countable space is metrizable." },
+
+    { "id": "e_compact_t2_regular", "sources": ["Compact", "T2"], "target": "Regular", "theorem_name": "Compact Hausdorff implies Regular", "description": "A compact Hausdorff space is regular." },
+    { "id": "e_compact_t2_normal", "sources": ["Compact", "T2"], "target": "Normal", "theorem_name": "Compact Hausdorff implies Normal", "description": "Every compact Hausdorff space is normal." },
+    { "id": "e_compact_loccompact", "sources": ["Compact"], "target": "LocallyCompact", "theorem_name": "Compact implies Locally Compact", "description": "Every compact space is locally compact (the converse fails)." },
+    { "id": "e_loccompact_t2_regular", "sources": ["LocallyCompact", "T2"], "target": "Regular", "theorem_name": "Locally Compact Hausdorff implies Regular", "description": "A locally compact Hausdorff space is regular." },
+    { "id": "e_compact_product_tychonoff", "sources": ["Compact", "ProductTopology"], "target": "Compact", "theorem_name": "Tychonoff's Theorem", "description": "An arbitrary product of compact spaces, with the product topology, is compact. Fails for the box topology." },
+    { "id": "e_connected_product", "sources": ["Connected", "ProductTopology"], "target": "Connected", "theorem_name": "Product of Connected Spaces is Connected", "description": "An arbitrary product of connected spaces, with the product topology, is connected. Fails for the box topology." },
+
+    { "id": "e_m2_subspace", "sources": ["SecondCountable", "Subspace"], "target": "SecondCountable", "theorem_name": "Subspace of Second Countable is M2", "description": "Subspaces of second countable spaces are second countable." },
+    { "id": "e_m1_subspace", "sources": ["FirstCountable", "Subspace"], "target": "FirstCountable", "theorem_name": "Subspace of First Countable is M1", "description": "Subspaces of first countable spaces are first countable." },
+    { "id": "e_t2_subspace", "sources": ["T2", "Subspace"], "target": "T2", "theorem_name": "Subspace of Hausdorff is Hausdorff", "description": "Subspaces of Hausdorff spaces are Hausdorff." },
+    { "id": "e_compact_closedsubspace", "sources": ["Compact", "ClosedSubspace"], "target": "Compact", "theorem_name": "Closed Subspace of Compact is Compact", "description": "Closed subspaces of compact spaces are compact." },
+    { "id": "e_loccompact_closedsubspace", "sources": ["LocallyCompact", "ClosedSubspace"], "target": "LocallyCompact", "theorem_name": "Closed Subspace of Locally Compact is Locally Compact", "description": "A closed subspace of a locally compact space is locally compact." },
+    { "id": "e_loccompact_t2_opensubspace", "sources": ["LocallyCompact", "T2", "OpenSubspace"], "target": "LocallyCompact", "theorem_name": "Open Subspace of Locally Compact Hausdorff is Locally Compact", "description": "If X is locally compact and Hausdorff, every open subspace of X is locally compact." },
+    { "id": "e_compact_contimage", "sources": ["Compact", "ContinuousImage"], "target": "Compact", "theorem_name": "Continuous Image of Compact is Compact", "description": "The continuous image of a compact space is compact." },
+    { "id": "e_loccompact_openimage", "sources": ["LocallyCompact", "OpenImage"], "target": "LocallyCompact", "theorem_name": "Open Continuous Image of Locally Compact is Locally Compact", "description": "The image of a locally compact space under a map that is both continuous and open is locally compact." },
+    { "id": "e_connected_contimage", "sources": ["Connected", "ContinuousImage"], "target": "Connected", "theorem_name": "Continuous Image of Connected is Connected", "description": "The continuous image of a connected space is connected." },
+    { "id": "e_pathconnected_contimage", "sources": ["PathConnected", "ContinuousImage"], "target": "PathConnected", "theorem_name": "Continuous Image of Path-Connected is Path-Connected", "description": "The continuous image of a path-connected space is path-connected." },
+
+    { "id": "e_t2_onept_compact", "sources": ["T2", "OnePointCompactification"], "target": "Compact", "theorem_name": "One-Point Compactification is Compact", "description": "The one-point (Alexandroff) compactification of a Hausdorff space is always compact by construction." },
+    { "id": "e_t2_loccompact_onept_t2", "sources": ["T2", "LocallyCompact", "OnePointCompactification"], "target": "T2", "theorem_name": "One-Point Compactification is Hausdorff iff Locally Compact", "description": "The one-point compactification of X is Hausdorff exactly when X is locally compact Hausdorff to begin with." },
+
+    { "id": "e_regular_t0_t2", "sources": ["Regular", "T0"], "target": "T2", "theorem_name": "Regular T0 implies Hausdorff", "description": "If X is regular and T0, distinct points can be separated by disjoint open sets, so X is Hausdorff (indeed T3)." },
+    { "id": "e_compact_lindelof", "sources": ["Compact"], "target": "Lindelof", "theorem_name": "Compact implies Lindelöf", "description": "A finite subcover is in particular a countable subcover." },
+    { "id": "e_metrizable_m1", "sources": ["Metrizable"], "target": "FirstCountable", "theorem_name": "Metrizable implies First Countable", "description": "The balls B(x, 1/n) form a countable neighborhood base at x." },
+    { "id": "e_lindelof_regular_normal", "sources": ["Lindelof", "Regular"], "target": "Normal", "theorem_name": "Regular Lindelöf implies Normal", "description": "Every regular Lindelöf space is normal (Tychonoff). Generalizes the second-countable version." },
+    { "id": "e_compact_m1_seqcompact", "sources": ["Compact", "FirstCountable"], "target": "SequentiallyCompact", "theorem_name": "Compact First Countable implies Sequentially Compact", "description": "In a first countable space a cluster point of a sequence is a limit of a subsequence, and compactness provides a cluster point." },
+    { "id": "e_seqcompact_metrizable_compact", "sources": ["SequentiallyCompact", "Metrizable"], "target": "Compact", "theorem_name": "Sequentially Compact Metric Spaces are Compact", "description": "For metrizable spaces, sequential compactness implies (and is equivalent to) compactness." },
+    { "id": "e_metrizable_subspace", "sources": ["Metrizable", "Subspace"], "target": "Metrizable", "theorem_name": "Subspace of Metrizable is Metrizable", "description": "Restrict the metric to the subset; it induces the subspace topology." },
+    { "id": "e_t1_subspace", "sources": ["T1", "Subspace"], "target": "T1", "theorem_name": "Subspace of T1 is T1", "description": "Singletons stay closed in any subspace." },
+    { "id": "e_regular_subspace", "sources": ["Regular", "Subspace"], "target": "Regular", "theorem_name": "Subspace of Regular is Regular", "description": "Regularity is hereditary: intersect the separating open sets with the subspace." },
+    { "id": "e_normal_closedsubspace", "sources": ["Normal", "ClosedSubspace"], "target": "Normal", "theorem_name": "Closed Subspace of Normal is Normal", "description": "Disjoint closed subsets of a closed subspace are closed in X, so X separates them." },
+    { "id": "e_separable_contimage", "sources": ["Separable", "ContinuousImage"], "target": "Separable", "theorem_name": "Continuous Image of Separable is Separable", "description": "The image of a countable dense set is dense in the image." },
+    { "id": "e_lindelof_contimage", "sources": ["Lindelof", "ContinuousImage"], "target": "Lindelof", "theorem_name": "Continuous Image of Lindelöf is Lindelöf", "description": "Pull an open cover back, take a countable subcover, push it forward." },
+    { "id": "e_lindelof_closedsubspace", "sources": ["Lindelof", "ClosedSubspace"], "target": "Lindelof", "theorem_name": "Closed Subspace of Lindelöf is Lindelöf", "description": "Add the open complement of the closed set to any cover of the subspace." },
+    { "id": "e_t2_product", "sources": ["T2", "ProductTopology"], "target": "T2", "theorem_name": "Product of Hausdorff Spaces is Hausdorff", "description": "Distinct points differ in some coordinate; pull back disjoint neighborhoods along that projection." },
+    { "id": "e_pathconnected_product", "sources": ["PathConnected", "ProductTopology"], "target": "PathConnected", "theorem_name": "Product of Path-Connected Spaces is Path-Connected", "description": "Combine coordinate paths into one path; it is continuous for the product topology." }
+  ],
+  "spaces": {
+    "sp_R": { "id": "sp_R", "name": "ℝ (standard topology)", "description": "The real line with its usual (Euclidean) topology, generated by the basis of open intervals.", "categories": ["Standard Examples"],
+      "satisfies": ["T4", "Normal", "T3", "Regular", "T2", "T1", "T0", "Connected", "PathConnected", "LocallyPathConnected", "LocallyConnected", "LocallyCompact", "FirstCountable", "SecondCountable", "Separable", "Lindelof", "Metrizable"],
+      "fails": ["Compact"] },
+    "sp_Rn": { "id": "sp_Rn", "name": "ℝⁿ (standard topology)", "description": "n-dimensional Euclidean space with the standard (product) topology.", "categories": ["Standard Examples"],
+      "satisfies": ["Metrizable", "T2", "T1", "T0", "Regular", "T3", "Normal", "T4", "SecondCountable", "FirstCountable", "Separable", "Lindelof", "Connected", "PathConnected", "LocallyConnected", "LocallyPathConnected", "LocallyCompact"],
+      "fails": ["Compact"] },
+    "sp_01": { "id": "sp_01", "name": "[0,1] (standard topology)", "description": "The closed unit interval with the subspace topology from ℝ.", "categories": ["Standard Examples"],
+      "satisfies": ["Compact", "T2", "T1", "T0", "Regular", "T3", "Normal", "T4", "Metrizable", "Connected", "PathConnected", "LocallyConnected", "LocallyPathConnected", "SecondCountable", "FirstCountable", "Separable", "Lindelof", "LocallyCompact"],
+      "fails": [] },
+    "sp_finite": { "id": "sp_finite", "name": "Any finite topological space", "description": "Any topological space with finitely many points — automatically compact since every open cover is already finite.", "categories": ["Standard Examples"],
+      "satisfies": ["Compact", "SequentiallyCompact", "FirstCountable", "SecondCountable", "Separable", "LocallyConnected", "LocallyPathConnected"], "fails": [] },
+    "sp_cantor": { "id": "sp_cantor", "name": "The Cantor set", "description": "The standard middle-thirds Cantor set, as a subspace of ℝ. Compact, perfect, totally disconnected.", "categories": ["Standard Examples", "Pathological Examples"],
+      "satisfies": ["Compact", "T2", "Metrizable", "SecondCountable", "Separable", "Lindelof"], "fails": ["Connected", "PathConnected", "LocallyConnected", "LocallyPathConnected"] },
+    "sp_metric_generic": { "id": "sp_metric_generic", "name": "Any metric space", "description": "Any space whose topology is induced by a metric.", "categories": ["Standard Examples"],
+      "satisfies": ["Metrizable", "T2", "T1", "T0", "Regular", "T3", "Normal", "T4", "FirstCountable"], "fails": [] },
+    "sp_Q": { "id": "sp_Q", "name": "ℚ (subspace of ℝ)", "description": "The rational numbers with the subspace topology from ℝ. Metrizable and second countable, but not compact, not connected (totally disconnected), and not locally compact.", "categories": ["Standard Examples", "Pathological Examples"],
+      "satisfies": ["Metrizable", "T2", "T1", "T0", "Regular", "T3", "Normal", "T4", "SecondCountable", "FirstCountable", "Separable", "Lindelof"],
+      "fails": ["Compact", "Connected", "PathConnected", "LocallyCompact", "LocallyConnected", "LocallyPathConnected"] },
+
+    "sp_line_two_origins": { "id": "sp_line_two_origins", "name": "The line with two origins", "description": "ℝ with the origin doubled, glued via the identity elsewhere; a standard example of a non-Hausdorff space that is still T1 and locally Euclidean.", "categories": ["Pathological Examples"],
+      "satisfies": ["T1", "Connected", "LocallyCompact", "PathConnected", "LocallyConnected", "LocallyPathConnected", "FirstCountable", "SecondCountable", "Separable", "Lindelof"], "fails": ["T2", "Metrizable", "Compact", "SequentiallyCompact"] },
+    "sp_cofinite": { "id": "sp_cofinite", "name": "ℝ with the cofinite topology", "description": "The topology whose open sets are ∅ and every set with finite complement.", "categories": ["Pathological Examples"],
+      "satisfies": ["T1", "Compact", "Connected", "SequentiallyCompact", "PathConnected", "LocallyConnected", "LocallyPathConnected", "Separable"], "fails": ["T2", "Metrizable", "FirstCountable", "SecondCountable"] },
+    "sp_discrete": { "id": "sp_discrete", "name": "Discrete topology on an uncountable set", "description": "T_dis = P(X): every subset is open. The finest possible topology. (Uncountability matters: a countable discrete space such as ℕ is separable.)", "categories": ["Standard Examples"],
+      "satisfies": ["T4", "Normal", "T3", "Regular", "T2", "T1", "T0", "Metrizable", "FirstCountable", "LocallyCompact", "LocallyConnected", "LocallyPathConnected"],
+      "fails": ["Compact", "Connected", "PathConnected", "Separable"] },
+    "sp_sorgenfrey": { "id": "sp_sorgenfrey", "name": "Sorgenfrey line (ℝ with lower-limit topology)", "description": "ℝ with the topology generated by the basis of half-open intervals [a,b). Regular, Lindelöf and separable, but not second countable and not metrizable; totally disconnected. The Sorgenfrey plane (its square) is a classic separable-but-not-normal counterexample.", "categories": ["Pathological Examples"],
+      "satisfies": ["T2", "T1", "T0", "Regular", "T3", "Normal", "T4", "FirstCountable", "Separable", "Lindelof"],
+      "fails": ["SecondCountable", "Metrizable", "Compact", "Connected", "PathConnected", "SequentiallyCompact", "LocallyCompact", "LocallyConnected", "LocallyPathConnected"] },
+    "sp_zariski": { "id": "sp_zariski", "name": "Zariski topology on 𝔸ⁿ", "description": "The topology whose closed sets are the zero-loci of polynomial systems. Any two nonempty open sets intersect, so it is very far from Hausdorff — yet points are still closed (T1) whenever the underlying field is infinite.", "categories": ["Pathological Examples"],
+      "satisfies": ["T1", "Compact", "Connected", "LocallyConnected", "Separable"], "fails": ["T2", "Metrizable"] },
+    "sp_moore_plane": { "id": "sp_moore_plane", "name": "Moore plane (Niemytzki plane)", "description": "The closed upper half-plane {(x,y): y≥0}, topologized with open Euclidean discs at points with y>0 and 'tangent disc' neighborhoods at points on the x-axis. A classic example of a Tychonoff (completely regular Hausdorff) space that is not normal.", "categories": ["Pathological Examples"],
+      "satisfies": ["T2", "T1", "T0", "Regular", "T3", "FirstCountable", "Separable", "Connected", "PathConnected", "LocallyConnected", "LocallyPathConnected"],
+      "fails": ["Normal", "T4", "Lindelof", "SecondCountable", "Metrizable", "Compact", "SequentiallyCompact", "LocallyCompact"] },
+    "sp_ordered_square": { "id": "sp_ordered_square", "name": "Ordered square (double arrow space), [0,1]² with the dictionary order topology", "description": "[0,1]×[0,1] with the order topology from the lexicographic order. Connected and locally connected, but not path-connected, not separable, and not metrizable.", "categories": ["Pathological Examples"],
+      "satisfies": ["Connected", "LocallyConnected", "Compact", "T2", "FirstCountable"],
+      "fails": ["PathConnected", "Separable", "Metrizable", "SecondCountable"] },
+    "sp_k_topology": { "id": "sp_k_topology", "name": "K-topology on ℝ (ℝ_K)", "description": "ℝ with the topology generated by the standard open intervals together with sets of the form (a,b)\\K, where K={1/n : n∈ℕ}. Strictly finer than the standard topology on ℝ. The classic example of a Hausdorff space that is not regular — the point 0 and the closed set K cannot be separated by disjoint open sets.", "categories": ["Pathological Examples"],
+      "satisfies": ["T2", "T1", "T0", "FirstCountable", "Connected", "SecondCountable", "Separable", "Lindelof"],
+      "fails": ["Regular", "T3", "T4", "Normal", "Metrizable", "SequentiallyCompact", "PathConnected"] }
+  },
+  "notes": [
+    {
+      "id": "note_topology_def",
+      "title": "Topological space, open & closed sets, neighborhoods",
+      "statement": "A topological space is a pair (X,T) where T ⊂ P(X) satisfies: (1) ∅,X ∈ T; (2) T is closed under arbitrary unions; (3) T is closed under finite intersections (equivalently, just pairwise intersections). Sets in T are called open; a set E⊂X is closed if X\\E is open. For x∈X, an open set U containing x is a neighborhood of x. The closed sets satisfy the dual axioms: ∅,X are closed, finite unions of closed sets are closed, and arbitrary intersections of closed sets are closed.",
+      "categories": ["Foundations"],
+      "linkedNodes": []
+    },
+    {
+      "id": "note_base_subbase",
+      "title": "Basis and subbasis for a topology",
+      "statement": "A collection B⊂P(X) is a basis for a topology if every x∈X lies in some B∈B (so ∪B = X), and whenever x∈B1∩B2 for B1,B2∈B, some B3∈B has x∈B3⊂B1∩B2. The topology generated by B consists of all unions of basis elements; equivalently U is open iff every x∈U has some B∈B with x∈B⊂U. A subbasis S only needs to cover X; the topology it generates is built from finite intersections of subbasis elements (forming a basis), then arbitrary unions of those.",
+      "categories": ["Foundations"],
+      "linkedNodes": ["SecondCountable"]
+    },
+    {
+      "id": "note_comparable_topologies",
+      "title": "Comparing topologies: finer / coarser",
+      "statement": "For two topologies T,T' on the same set X, we say T is coarser than T' (or T' is finer than T) if T⊂T'. The discrete topology is the finest possible topology on X; the trivial topology {∅,X} is the coarsest.",
+      "categories": ["Foundations"],
+      "linkedNodes": []
+    },
+    {
+      "id": "note_order_topology",
+      "title": "Order topology",
+      "statement": "Given a set X with a total (linear) order <, the order topology is generated by the basis of open intervals (a,b), together with [a0,b) if X has a minimum a0, and (a,b0] if X has a maximum b0. Products of ordered sets can be given the dictionary (lexicographic) order: (a,b) < (c,d) iff a<c, or a=c and b<d.",
+      "categories": ["Foundations", "Order Topology"],
+      "linkedNodes": ["Connected", "LocallyConnected"],
+      "linkedSpaces": ["sp_ordered_square"]
+    },
+    {
+      "id": "note_interior_closure_boundary",
+      "title": "Interior, closure, and boundary",
+      "statement": "For A⊂X: the interior Å = int(A) is the union of all open subsets of A (the largest open set contained in A). The closure Ā = cl(A) is the intersection of all closed supersets of A (the smallest closed set containing A). The boundary is ∂A = Ā \\ Å, equivalently Ā ∩ (X\\A)‾. Always Å ⊂ A ⊂ Ā. A is dense in X if Ā = X. Equivalent characterizations of x∈Ā: every neighborhood of x meets A, or every basis element containing x meets A. A point x is a limit (accumulation) point of A if every neighborhood of x meets A\\{x}; writing A' for the set of limit points, Ā = A ∪ A', and A is closed iff A'⊂A.",
+      "categories": ["Foundations"],
+      "linkedNodes": []
+    },
+    {
+      "id": "note_common_topologies",
+      "title": "Common named topologies",
+      "statement": "Trivial topology: T={∅,X}. Discrete topology: T=P(X). Cofinite topology: U open iff U=∅ or X\\U is finite. Particular point topology T_p (for fixed p∈X): U open iff U=∅ or p∈U. Upper ray topology on ℝ: generated by {(a,∞): a∈ℝ}∪{X}∪{∅}. K-topology on ℝ: the standard basis together with sets (a,b)\\K where K={1/n : n∈ℕ}, used to build several separation counterexamples.",
+      "categories": ["Foundations"],
+      "linkedSpaces": ["sp_discrete", "sp_cofinite", "sp_k_topology"]
+    },
+    {
+      "id": "note_continuity_equivalences",
+      "title": "Continuity: equivalent conditions",
+      "statement": "f:X→Y is continuous if f⁻¹(U) is open for every open U⊂Y (equivalently, checking this on a basis or subbasis of Y suffices). Equivalent conditions: f⁻¹(U) open for every open U; f⁻¹(E) closed for every closed E; f(Ā)⊂f(A)‾ for every A⊂X. A bijection f is a homeomorphism if both f and f⁻¹ are continuous; equivalently f(U) is open iff U is open, f(E) is closed iff E is closed, or f(Ā)=f(A)‾ for every A.",
+      "categories": ["Foundations", "Continuity"],
+      "linkedNodes": ["Homeomorphism"]
+    },
+    {
+      "id": "note_pasting_lemma",
+      "title": "Pasting (gluing) lemma",
+      "statement": "If X = A∪B with A,B both closed (or both open) in X, and f:A→Y, g:B→Y are continuous with f=g on A∩B, then the combined function h (equal to f on A and g on B) is continuous on X. More generally, f:X→Y is continuous iff its restriction to each member of some open cover of X is continuous.",
+      "categories": ["Continuity"],
+      "linkedNodes": []
+    },
+    {
+      "id": "note_subspace_theorems",
+      "title": "Subspace topology: closure, interior, and openness/closedness",
+      "statement": "For A⊂X with the subspace topology: U⊂A is open in A iff U=V∩A for some open V⊂X; E⊂A is closed in A iff E=F∩A for some closed F⊂X. For D⊂A, the closure of D relative to A equals cl_X(D)∩A. If A is open in X, 'open in A' and 'open in X' agree for subsets of A (similarly for closed when A is closed). Transitivity: an open subset of an open subspace is open in the whole space, and a closed subset of a closed subspace is closed in the whole space.",
+      "categories": ["Foundations"],
+      "linkedNodes": ["Subspace", "OpenSubspace", "ClosedSubspace"]
+    },
+    {
+      "id": "note_quotient_maps",
+      "title": "Quotient maps and the quotient topology",
+      "statement": "f:X→Y is a quotient map if f is surjective and U⊂Y is open exactly when f⁻¹(U) is open in X (this is stronger than mere continuity). Composites of quotient maps are quotient maps. Given any surjection f:X→A, there is a unique topology on A making f a quotient map — the quotient topology. If f:X→Y is continuous and either open or closed, it is automatically a quotient map (but not every quotient map is open or closed). Universal property: if f:X→Y is a quotient map and g:X→Z is continuous and constant on each fiber f⁻¹(y), then g factors uniquely as g=h∘f for a map h:Y→Z, and h is continuous (resp. a quotient map) iff g is.",
+      "categories": ["Continuity", "Quotient Spaces"],
+      "linkedNodes": ["QuotientSpace"]
+    },
+    {
+      "id": "note_embeddings",
+      "title": "Topological embeddings",
+      "statement": "A continuous injective (or continuous surjective, restricted to its image) map f:X→Y is a topological embedding if the corestriction f̂:X→f(X) — with f(X) given the subspace topology from Y — is a homeomorphism. Embeddings are exactly the maps that realize X as (homeomorphic to) a subspace of Y.",
+      "categories": ["Continuity"],
+      "linkedNodes": ["Subspace"]
+    },
+    {
+      "id": "note_box_vs_product",
+      "title": "Product topology vs. box topology",
+      "statement": "On ∏X_α, the product topology is generated by the subbasis of preimages of open sets under each projection (equivalently, basis elements differ from the whole space in only finitely many coordinates); it is the coarsest topology making every projection continuous. The box topology is generated by the basis of all products of open sets, with no finiteness restriction. The two agree exactly when the index set is finite; in general T_prod ⊂ T_box. A map f:Y→∏X_α is continuous for the product topology iff every coordinate function f_α is continuous — this criterion fails for the box topology. Convergence in a product (product topology) is coordinate-wise: a_n→a iff π_α(a_n)→π_α(a) for every α.",
+      "categories": ["Foundations", "Product Spaces"],
+      "linkedNodes": ["ProductTopology", "BoxTopology"]
+    },
+    {
+      "id": "note_connectedness_equivalences",
+      "title": "Connectedness: equivalent conditions",
+      "statement": "X is connected iff it has no separation into two nonempty disjoint open sets; equivalently, X cannot be written as a union of two nonempty disjoint closed sets, and equivalently, the only clopen (simultaneously open and closed) subsets of X are ∅ and X. If A⊂B⊂Ā and A is connected, then B is connected — in particular the closure of a connected set is connected. A union of connected sets with a common point (or more generally forming a 'chain' where consecutive sets meet) is connected. A nonempty subset of ℝ is connected iff it is an interval.",
+      "categories": ["Connectedness"],
+      "linkedNodes": ["Connected"],
+      "linkedSpaces": ["sp_R"]
+    },
+    {
+      "id": "note_intermediate_value",
+      "title": "Intermediate Value Property",
+      "statement": "A space X is said to have the Intermediate Value Property if for every continuous f:X→ℝ and every value t between f(a) and f(b) (a,b∈X), some c∈X has f(c)=t. This property is equivalent to X being connected — it is the topological heart of the classical Intermediate Value Theorem.",
+      "categories": ["Connectedness"],
+      "linkedNodes": ["Connected"]
+    },
+    {
+      "id": "note_connected_components",
+      "title": "Connected and path-connected components",
+      "statement": "The relation 'a~b iff a,b lie together in some connected subset' (resp. 'some path-connected subset', or directly 'there is a path from a to b') is an equivalence relation; its classes are the connected components (resp. path components) of X. These partition X, each component is itself connected (resp. path-connected), and every connected (resp. path-connected) subset of X lies in exactly one component. Connected components are always closed — but path components need not be.",
+      "categories": ["Connectedness"],
+      "linkedNodes": ["Connected", "PathConnected"]
+    },
+    {
+      "id": "note_local_connectedness_criterion",
+      "title": "Local connectedness via open sets",
+      "statement": "X is locally connected (resp. locally path-connected) iff for every open U⊂X, every connected (resp. path-connected) component of U is itself open in X.",
+      "categories": ["Connectedness"],
+      "linkedNodes": ["LocallyConnected", "LocallyPathConnected"]
+    },
+    {
+      "id": "note_compactness_equivalences",
+      "title": "Compactness: equivalent conditions and basic facts",
+      "statement": "X is compact iff every cover by basis elements has a finite subcover. A subspace Y⊂X is compact iff every cover of Y by sets open in X has a finite subcover. If X is Hausdorff, every compact subset is closed, and points can be separated from disjoint compact sets by disjoint open sets. A continuous bijection from a compact space to a Hausdorff space is automatically a homeomorphism (so a continuous injection from compact to Hausdorff is automatically an embedding).",
+      "categories": ["Compactness"],
+      "linkedNodes": ["Compact", "T2"]
+    },
+    {
+      "id": "note_sequential_compactness",
+      "title": "Sequential compactness",
+      "statement": "X is sequentially compact if every sequence in X has a convergent subsequence. Sequential compactness and compactness are independent in general (neither implies the other for arbitrary spaces), but they coincide for metrizable spaces.",
+      "categories": ["Compactness"],
+      "linkedNodes": ["Compact", "SequentiallyCompact", "Metrizable"]
+    },
+    {
+      "id": "note_extreme_value",
+      "title": "Extreme Value Theorem (Weierstrass)",
+      "statement": "If X is compact, Y is a linearly ordered set with the order topology, and f:X→Y is continuous, then f attains a maximum and a minimum on X.",
+      "categories": ["Compactness"],
+      "linkedNodes": ["Compact"]
+    },
+    {
+      "id": "note_tube_lemma",
+      "title": "Tube Lemma",
+      "statement": "If Y is compact and U is an open subset of X×Y containing the whole slice {x}×Y, then there is an open V⊂X containing x with V×Y ⊂ U. (The generalized version also holds for a slice {x}×Y inside X×Y×Z.) The Tube Lemma is the key technical tool behind Tychonoff's theorem for finite products.",
+      "categories": ["Compactness", "Product Spaces"],
+      "linkedNodes": ["Compact", "ProductTopology"]
+    },
+    {
+      "id": "note_local_compactness_products",
+      "title": "Local compactness and finite vs. infinite products",
+      "statement": "A finite product ∏_{j=1}^k X_j is locally compact iff every factor X_j is locally compact — but this fails for infinite products (unlike compactness and connectedness, which behave well for arbitrary products under the product topology via Tychonoff's theorem).",
+      "categories": ["Compactness", "Product Spaces"],
+      "linkedNodes": ["LocallyCompact", "ProductTopology"]
+    },
+    {
+      "id": "note_compactification",
+      "title": "Compactifications: one-point and Stone–Čech",
+      "statement": "A compactification of X is a compact Hausdorff space Y together with an embedding i:X→Y whose image is dense in Y. Every Hausdorff, non-compact X has a one-point (Alexandroff) compactification, unique up to homeomorphism, adding a single point at infinity. Under stronger hypotheses on X there is also a Stone–Čech compactification β(X), characterized by the universal property that every continuous map from X into a compact Hausdorff space factors uniquely through the embedding i:X→β(X).",
+      "categories": ["Compactness", "Compactification"],
+      "linkedNodes": ["Compact", "T2", "OnePointCompactification"]
+    },
+    {
+      "id": "note_urysohn_lemma",
+      "title": "Urysohn's Lemma",
+      "statement": "If X is normal and A,B are disjoint closed subsets of X, there is a continuous function f:X→[0,1] with f(A)={0} and f(B)={1}. This is the key technical lemma behind the Urysohn Metrization Theorem and much of the theory of normal spaces.",
+      "categories": ["Separation"],
+      "linkedNodes": ["Normal"]
+    },
+    {
+      "id": "note_hausdorff_diagonal",
+      "title": "Hausdorff ⇔ closed diagonal",
+      "statement": "A space X is Hausdorff iff the diagonal Δ={(x,x): x∈X} is closed in X×X with the product topology. A commonly used equivalent formulation of the Hausdorff condition.",
+      "categories": ["Separation"],
+      "linkedNodes": ["T2", "ProductTopology"]
+    },
+    {
+      "id": "note_completely_separated",
+      "title": "Completely separated sets and perfect normality",
+      "statement": "Two sets A,B⊂X are completely separated if Ā∩B = A∩B̄ = ∅. X is perfectly normal if it is normal and every closed set is a Gδ set (a countable intersection of open sets); every metrizable space is perfectly normal.",
+      "categories": ["Separation"],
+      "linkedNodes": ["Normal", "Metrizable"]
+    },
+    {
+      "id": "note_metric_space_def",
+      "title": "Metric spaces",
+      "statement": "A metric space (X,d) is a set with a distance function d:X×X→[0,∞) satisfying d(x,y)=0 ⟺ x=y, symmetry d(x,y)=d(y,x), and the triangle inequality d(x,y)≤d(x,z)+d(z,y). The open ball B(x0,r)={x: d(x0,x)<r} and closed ball B̄(x0,r)={x: d(x0,x)≤r} generate a topology τ(X,d): U is open iff every point of U has some ball around it contained in U. Every metric space is first countable.",
+      "categories": ["Metric Spaces"],
+      "linkedNodes": ["Metrizable", "FirstCountable"]
+    },
+    {
+      "id": "note_regularity_equivalences",
+      "title": "Regular / Normal: equivalent characterizations",
+      "statement": "X is regular iff for every x∈X and every neighborhood U of x, there is a neighborhood V of x with V̄⊂U. X is normal iff for every closed E and open U⊃E, there is open V with E⊂V⊂V̄⊂U. A linearly ordered space with the order topology is always regular (in fact T3). A regular Lindelöf space is normal (Regular + Lindelöf ⟹ Normal is a slightly more general version of Regular + Second Countable ⟹ Normal). A well-ordered space is always normal.",
+      "categories": ["Separation"],
+      "linkedNodes": ["Regular", "Normal", "Lindelof"]
+    }
+  ]
+};
+/* =========================================================================
+   2. GLOBAL STATE & INITIALIZATION
+   ========================================================================= */
+let network = null;
+let visNodesDataset = new vis.DataSet();
+let visEdgesDataset = new vis.DataSet();
+let lastRenderedEdgesById = new Map();
+let claimPolarity = true;
+let libraryCategoryFilter = 'all';
+let searchHideTimeout = null;
+let relationExplorerExpanded = false;
+
+// Legend state: which visual "kinds" are actually present after the last
+// renderGraph() / highlight pass, so the legend only ever shows what's on
+// screen right now (point 7).
+let legendPresentKinds = new Set();
+let legendHighlightExtras = new Set(); // subset of: 'path', 'fulfilled', 'notfulfilled'
+
+window.addEventListener("DOMContentLoaded", () => {
+  initVisNetwork();
+  populateUIForms();
+  renderGraph();
+  updateJSONEditorText();
+  document.addEventListener("click", (ev) => {
+    const dropdown = document.getElementById("searchResultsDropdown");
+    if (dropdown && !dropdown.contains(ev.target) && ev.target.id !== 'searchInput') {
+      dropdown.classList.add("hidden");
+    }
+  });
+});
+
+function initVisNetwork() {
+  const container = document.getElementById("network");
+  const data = { nodes: visNodesDataset, edges: visEdgesDataset };
+  const options = {
+    nodes: { font: { face: "Inter, sans-serif", color: "#f8fafc" }, shadow: { enabled: true, color: "rgba(0,0,0,0.5)", size: 8 } },
+    edges: { smooth: { type: "cubicBezier", forceDirection: "horizontal" }, font: { align: "middle", size: 10, color: "#94a3b8" } },
+    physics: { solver: "forceAtlas2Based", forceAtlas2Based: { gravitationalConstant: -60, springLength: 100 }, stabilization: { iterations: 150 } },
+    interaction: { hover: true, tooltipDelay: 200 }
+  };
+
+  network = new vis.Network(container, data, options);
+  network.on("click", (params) => {
+    if (window.PuzzleUI && PuzzleUI.isActive()) { PuzzleUI.handleGraphClick(params); return; }
+    if (params.nodes.length > 0) {
+      const id = params.nodes[0];
+      const nodeData = visNodesDataset.get(id);
+      if (nodeData && nodeData.isJunction) {
+        selectEdgeById(nodeData.edgeRef);
+      } else {
+        selectNode(id);
+      }
+    } else if (params.edges.length > 0) {
+      const edgeData = visEdgesDataset.get(params.edges[0]);
+      if (edgeData && edgeData.edgeRef) selectEdgeById(edgeData.edgeRef);
+    }
+  });
+}
+/* =========================================================================
+   3. UTILITIES: literals, escaping, dedup
+   ========================================================================= */
+function negateLiteral(lit) { return lit.startsWith('~') ? lit.slice(1) : '~' + lit; }
+
+// Always resolves to the base (non-negated) node id — used everywhere we want
+// to highlight/display "the property itself" regardless of which polarity of
+// literal a derivation step actually concerns (point 2 / point 11).
+function literalToBaseNodeId(lit) { return lit.startsWith('~') ? lit.slice(1) : lit; }
+
+function literalToNodeId(lit) {
+  const neg = lit.startsWith('~');
+  const base = neg ? lit.substring(1) : lit;
+  return neg ? '~' + base : base;
+}
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return "";
+  return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function describeLiteral(lit) {
+  const neg = lit.startsWith('~');
+  const base = neg ? lit.substring(1) : lit;
+  const name = (topologyData.nodes[base] && topologyData.nodes[base].name) || base;
+  return (neg ? "NOT " : "") + escapeHtml(name);
+}
+
+function dedupeHyperedges(edges) {
+  const map = new Map();
+  edges.forEach(e => {
+    const key = e.sources.slice().sort().join('|') + '=>' + e.target;
+    if (!map.has(key)) {
+      map.set(key, Object.assign({}, e, { mergedTheorems: [{ id: e.id, theorem_name: e.theorem_name, description: e.description }] }));
+    } else {
+      map.get(key).mergedTheorems.push({ id: e.id, theorem_name: e.theorem_name, description: e.description });
+    }
+  });
+  return [...map.values()];
+}
+
+// An edge "involves an operator" if any source (or, in principle, the target)
+// resolves to an operator node. At most one operator is allowed per edge by
+// schema convention, enforced in validateKnowledgeBase.
+function edgeInvolvesOperator(edge) {
+  const isOp = (lit) => { const n = topologyData.nodes[lit.replace(/^~/, '')]; return n && n.is_operator; };
+  return edge.sources.some(isOp) || isOp(edge.target);
+}
+/* =========================================================================
+   4. PRUNING & GRAPH FILTERING/RENDERING
+   ========================================================================= */
+
+// Shared color palette — used by both renderGraph() and updateLegend() so the
+// two can never drift out of sync.
+const PALETTE = {
+  property:        { bg: "#4f46e5", border: "#818cf8", label: "Atomic Property" },
+  operator:        { bg: "#0e7490", border: "#22d3ee", label: "Operator Node" },
+  negated:         { bg: "#7f1d1d", border: "#ef4444", label: "Negated Property" },
+  andJunction:     { bg: "#a855f7", border: "#c084fc", label: "AND Conjunction" },
+  ofJunction:      { bg: "#0f766e", border: "#2dd4bf", label: "OF Conjunction (hereditary)" },
+  directEdge:      { color: "#cbd5e1", label: "Direct / AND Implication" },
+  hereditaryEdge:  { color: "#2dd4bf", label: "Hereditary (Operator) Edge" },
+  contraEdge:      { color: "#fb7185", label: "Contrapositive (Derived) Edge" },
+  highlightPath:   { color: "#fbbf24", label: "Highlighted Proof Path" },
+  fulfilled:       { bg: "#065f46", border: "#34d399", label: "Fulfilled Property" },
+  notFulfilled:    { bg: "#9f1239", border: "#fb7185", label: "Necessarily Not Fulfilled" }
+};
+
+/* ---- Transitive-redundancy pruning ----
+   An edge is redundant only if its target is genuinely re-derivable from its
+   OTHER sources (excluding the target itself, even when the target happens to
+   also be one of the edge's own sources — the hereditary "P + Op -> P" case)
+   using every other active edge. This avoids two failure modes:
+     1. Self-referential/hereditary edges being trivially "redundant" just
+        because their target is literally one of their own sources.
+     2. Those same edges being permanently exempt from pruning even when a
+        genuinely independent alternate derivation does exist. */
+function isEdgeRedundant(edge, edgeList) {
+  const target = edge.target;
+  const otherEdges = edgeList.filter(e => e.id !== edge.id);
+  let known = new Set(edge.sources.filter(s => s !== target));
+  let added = true;
+  while (added) {
+    added = false;
+    for (const e of otherEdges) {
+      if (!known.has(e.target) && e.sources.every(s => known.has(s))) {
+        known.add(e.target);
+        added = true;
+      }
+    }
+  }
+  return known.has(target);
+}
+
+function getContrapositiveDisplayEdges() {
+  const derived = [];
+  topologyData.hyperedges.forEach(e => {
+    if (e.sources.length !== 1) return;
+    const s = e.sources[0], t = e.target;
+    const sNode = topologyData.nodes[s.replace(/^~/, '')];
+    const tNode = topologyData.nodes[t.replace(/^~/, '')];
+    if ((sNode && sNode.is_operator) || (tNode && tNode.is_operator)) return;
+    const negT = negateLiteral(t);
+    const negS = negateLiteral(s);
+    derived.push({
+      id: `${e.id}_contra`, sources: [negT], target: negS,
+      theorem_name: `Contrapositive of ${e.theorem_name}`,
+      description: `Auto-derived by contraposition of "${e.theorem_name}".`,
+      is_derived_contrapositive: true
+    });
+  });
+  return derived;
+}
+
+function getActiveHyperedges() {
+  const pruneTrans = document.getElementById("togglePrune").checked;
+  const showNegated = document.getElementById("toggleNegated").checked;
+  const showJoint = document.getElementById("toggleJoint").checked;
+  const showOperators = document.getElementById("toggleOperators").checked;
+
+  const activeNodes = new Set();
+  document.querySelectorAll(".induced-filter-cb").forEach(cb => {
+    if (cb.checked) activeNodes.add(cb.value);
+  });
+
+  let sourcePool = topologyData.hyperedges;
+  if (showNegated) sourcePool = sourcePool.concat(getContrapositiveDisplayEdges());
+
+  let edges = dedupeHyperedges(sourcePool).filter(e => {
+    const involvesOp = edgeInvolvesOperator(e);
+
+    // Joint (AND) toggle only governs PLAIN multi-property conjunctions.
+    // Operator toggle only governs hereditary ("OF") theorems. The two are
+    // fully independent (point 5) — a hereditary edge with 2 sources is not
+    // gated by the joint toggle at all, and a plain 2-source AND edge is not
+    // gated by the operator toggle at all.
+    if (!showJoint && e.sources.length > 1 && !involvesOp) return false;
+    if (!showOperators && involvesOp) return false;
+
+    const hasNegated = e.sources.some(s => s.startsWith('~')) || e.target.startsWith('~');
+    if (!showNegated && hasNegated) return false;
+
+    const targetBase = e.target.startsWith('~') ? e.target.substring(1) : e.target;
+    if (!(topologyData.nodes[targetBase] && topologyData.nodes[targetBase].is_operator) && !activeNodes.has(targetBase)) return false;
+
+    // Every node this edge touches must itself be "present" for the edge to
+    // show: properties need their induced-subgraph checkbox on, operators
+    // need the operator toggle on (already checked above via involvesOp).
+    return e.sources.every(s => {
+      const sBase = s.startsWith('~') ? s.substring(1) : s;
+      if (topologyData.nodes[sBase] && topologyData.nodes[sBase].is_operator) return true;
+      return activeNodes.has(sBase);
+    });
+  });
+
+  if (pruneTrans) edges = edges.filter(e => !isEdgeRedundant(e, edges));
+  return edges;
+}
+
+function renderGraph() {
+  visNodesDataset.clear();
+  visEdgesDataset.clear();
+  lastRenderedEdgesById = new Map();
+  legendPresentKinds = new Set();
+
+  const activeEdges = getActiveHyperedges();
+  let virtualNodes = new Set();
+  const showOperators = document.getElementById("toggleOperators").checked;
+  const showDisconnected = document.getElementById("toggleDisconnected").checked;
+
+  const activeNodes = new Set();
+  document.querySelectorAll(".induced-filter-cb").forEach(cb => {
+    if (cb.checked) activeNodes.add(cb.value);
+  });
+
+  // Which base node ids are actually touched by a currently-active edge.
+  // A node not in this set has no visible connection and, unless
+  // "Show Disconnected Nodes" is on, is skipped to keep the graph readable.
+  const connectedIds = new Set();
+  activeEdges.forEach(e => {
+    e.sources.forEach(s => {
+      if (s.startsWith("~")) virtualNodes.add(s); else connectedIds.add(s);
+    });
+    if (e.target.startsWith("~")) virtualNodes.add(e.target); else connectedIds.add(e.target);
+    lastRenderedEdgesById.set(e.id, e);
+  });
+
+  Object.values(topologyData.nodes).forEach(node => {
+    if (node.is_operator) {
+      if (!showOperators) return;
+      if (!showDisconnected && !connectedIds.has(node.id)) return;
+      visNodesDataset.add({
+        id: node.id, label: ` ${node.name} `, shape: "box",
+        color: { background: PALETTE.operator.bg, border: PALETTE.operator.border, highlight: { background: "#155e75", border: "#67e8f9" } },
+        borderWidth: 2, margin: 10, font: { size: 13, weight: "bold", color: "#ecfeff" }
+      });
+      legendPresentKinds.add('operator');
+    } else if (activeNodes.has(node.id)) {
+      if (!showDisconnected && !connectedIds.has(node.id)) return;
+      visNodesDataset.add({
+        id: node.id, label: ` ${node.name} `, shape: "ellipse",
+        color: { background: PALETTE.property.bg, border: PALETTE.property.border, highlight: { background: "#6366f1", border: "#a5b4fc" } },
+        borderWidth: 2, margin: 10, font: { size: 14, weight: "600" }
+      });
+      legendPresentKinds.add('property');
+    }
+  });
+
+  virtualNodes.forEach(vNodeId => {
+    const baseId = vNodeId.substring(1);
+    const baseNode = topologyData.nodes[baseId];
+    const name = baseNode ? baseNode.name : baseId;
+    visNodesDataset.add({
+      id: vNodeId, label: ` NOT ${name} `, shape: "ellipse",
+      color: { background: PALETTE.negated.bg, border: PALETTE.negated.border, highlight: { background: "#991b1b", border: "#f87171" } },
+      borderWidth: 2, borderDashes: [5, 5], margin: 8, font: { size: 12, weight: "bold", color: "#fecaca" }
+    });
+    legendPresentKinds.add('negated');
+  });
+
+  activeEdges.forEach((edge) => {
+    const isDerivedContra = edge.is_derived_contrapositive;
+    const isHereditary = edgeInvolvesOperator(edge);
+    const edgeColor = isHereditary ? PALETTE.hereditaryEdge.color : (isDerivedContra ? PALETTE.contraEdge.color : PALETTE.directEdge.color);
+    legendPresentKinds.add(isHereditary ? 'hereditary_edge' : (isDerivedContra ? 'contra_edge' : 'direct_edge'));
+
+    if (edge.sources.length === 1) {
+      visEdgesDataset.add({
+        id: edge.id, from: edge.sources[0], to: edge.target,
+        arrows: "to", width: isHereditary ? 3 : 2,
+        color: { color: edgeColor },
+        title: edge.theorem_name,
+        edgeRef: edge.id
+      });
+    } else {
+      const junctionId = `j_${edge.id}`;
+      const junctionStyle = isHereditary ? PALETTE.ofJunction : PALETTE.andJunction;
+      visNodesDataset.add({
+        id: junctionId, label: isHereditary ? "OF" : "AND", shape: "circle", size: 11,
+        color: { background: junctionStyle.bg, border: junctionStyle.border }, font: { size: 8, color: "#ffffff", weight: "bold" },
+        isJunction: true, edgeRef: edge.id
+      });
+      legendPresentKinds.add(isHereditary ? 'of_junction' : 'and_junction');
+
+      // Check if this junction acts as a reciprocal loop for the target
+      const hasReciprocal = edge.sources.includes(edge.target);
+
+      edge.sources.forEach(srcId => {
+        const isReciprocal = (srcId === edge.target);
+        visEdgesDataset.add({
+          id: `${srcId}_to_${junctionId}`, from: srcId, to: junctionId,
+          width: 1.5, color: { color: edgeColor }, arrows: "",
+          edgeRef: edge.id,
+          // Force the input line to bow out if it shares space with the output line
+          smooth: isReciprocal ? { type: "curvedCW", roundness: 0.25 } : undefined
+        });
+      });
+
+      visEdgesDataset.add({
+        id: `${junctionId}_to_${edge.target}`, from: junctionId, to: edge.target,
+        width: 2.5, color: { color: edgeColor }, arrows: "to", title: edge.theorem_name,
+        edgeRef: edge.id,
+        // Force the output line to bow out to prevent visual overlap
+        smooth: hasReciprocal ? { type: "curvedCW", roundness: 0.25 } : undefined
+      });
+    }
+  });
+
+  updateLegend();
+}
+
+function resetGraphView() { if (network) network.fit({ animation: { duration: 500 } }); }
+
+/* ---- Dynamic legend (point 7): only ever shows kinds actually on screen,
+   plus whatever highlight semantics are currently active. ---- */
+function updateLegend() {
+  const el = document.getElementById("graphLegend");
+  if (!el) return;
+
+  const nodeRows = [];
+  if (legendPresentKinds.has('property')) nodeRows.push(swatchDot(PALETTE.property.bg, PALETTE.property.border, PALETTE.property.label));
+  if (legendPresentKinds.has('operator')) nodeRows.push(swatchDot(PALETTE.operator.bg, PALETTE.operator.border, PALETTE.operator.label, true));
+  if (legendPresentKinds.has('negated')) nodeRows.push(swatchDot(PALETTE.negated.bg, PALETTE.negated.border, PALETTE.negated.label, false, true));
+  if (legendPresentKinds.has('and_junction')) nodeRows.push(swatchDot(PALETTE.andJunction.bg, PALETTE.andJunction.border, PALETTE.andJunction.label, false, false, true));
+  if (legendPresentKinds.has('of_junction')) nodeRows.push(swatchDot(PALETTE.ofJunction.bg, PALETTE.ofJunction.border, PALETTE.ofJunction.label, false, false, true));
+  if (legendHighlightExtras.has('fulfilled')) nodeRows.push(swatchDot(PALETTE.fulfilled.bg, PALETTE.fulfilled.border, PALETTE.fulfilled.label));
+  if (legendHighlightExtras.has('notfulfilled')) nodeRows.push(swatchDot(PALETTE.notFulfilled.bg, PALETTE.notFulfilled.border, PALETTE.notFulfilled.label));
+
+  const edgeRows = [];
+  if (legendPresentKinds.has('hereditary_edge')) edgeRows.push(swatchLine(PALETTE.hereditaryEdge.color, PALETTE.hereditaryEdge.label));
+  if (legendPresentKinds.has('direct_edge')) edgeRows.push(swatchLine(PALETTE.directEdge.color, PALETTE.directEdge.label));
+  if (legendPresentKinds.has('contra_edge')) edgeRows.push(swatchLine(PALETTE.contraEdge.color, PALETTE.contraEdge.label, true));
+  if (legendHighlightExtras.has('path')) edgeRows.push(swatchLine(PALETTE.highlightPath.color, PALETTE.highlightPath.label));
+
+  if (nodeRows.length === 0 && edgeRows.length === 0) {
+    el.innerHTML = "";
+    el.classList.add("hidden");
+    return;
+  }
+  el.classList.remove("hidden");
+
+  el.innerHTML = `
+    <div class="font-semibold text-slate-300 text-[11px] uppercase tracking-wider mb-1">Graph Legend</div>
+    ${nodeRows.join("")}
+    ${(nodeRows.length && edgeRows.length) ? '<div class="border-t border-slate-800 my-1"></div>' : ''}
+    ${edgeRows.join("")}
+  `;
+}
+
+function swatchDot(bg, border, label, isSquare, isDashed, isSmall) {
+  const shapeClass = isSquare ? "rounded" : "rounded-full";
+  const sizeClass = isSmall ? "w-2.5 h-2.5" : "w-3 h-3";
+  const dashStyle = isDashed ? "border-style: dashed;" : "";
+  return `<div class="flex items-center gap-2">
+    <span class="${sizeClass} ${shapeClass} inline-block" style="background:${bg}; border:1px solid ${border}; ${dashStyle}"></span>
+    <span class="text-slate-300">${escapeHtml(label)}</span>
+  </div>`;
+}
+
+function swatchLine(color, label, isDashed) {
+  const style = isDashed ? `border-top:2px dashed ${color};` : `background:${color};`;
+  return `<div class="flex items-center gap-2">
+    <span class="w-4 h-0.5 inline-block" style="${style}"></span>
+    <span class="text-slate-300">${escapeHtml(label)}</span>
+  </div>`;
+}
+/* =========================================================================
+   5. REASONING ENGINE — saturation, operator transfer, proof reconstruction
+   ========================================================================= */
+function saturate(knownSet, rules) {
+  let known = new Set(knownSet);
+  let steps = [];
+  let added = true;
+
+  while (added) {
+    added = false;
+    for (const rule of rules) {
+      if (!known.has(rule.target) && rule.sources.every(s => known.has(s))) {
+        known.add(rule.target);
+        steps.push({ rule, mode: 'forward' });
+        added = true;
+        continue;
+      }
+      if (known.has(negateLiteral(rule.target))) {
+        const unknownSources = rule.sources.filter(s => !known.has(s));
+        if (unknownSources.length === 1) {
+          const remaining = unknownSources[0];
+          const negRemaining = negateLiteral(remaining);
+          if (!known.has(negRemaining)) {
+            known.add(negRemaining);
+            steps.push({ rule, mode: 'modus-tollens', derived: negRemaining });
+            added = true;
+          }
+        }
+      }
+    }
+  }
+  return { known, steps };
+}
+
+function getOperatorFamily(operatorId, nodesMap) {
+  const result = new Set([operatorId]);
+  let frontier = [operatorId];
+  while (frontier.length) {
+    const next = [];
+    for (const id of frontier) {
+      const specializes = (nodesMap[id] && nodesMap[id].specializes) || [];
+      for (const parent of specializes) {
+        if (!result.has(parent)) { result.add(parent); next.push(parent); }
+      }
+    }
+    frontier = next;
+  }
+  return result;
+}
+
+function computeOperatorTransfer(baseKnown, operatorId, rules, nodesMap) {
+  if (nodesMap[operatorId] && nodesMap[operatorId].is_identity_operator) {
+    return { transferred: new Set(baseKnown), transferSteps: [] };
+  }
+  const opFamily = getOperatorFamily(operatorId, nodesMap);
+  let transferred = new Set();
+  let transferSteps = [];
+  let added = true;
+  while (added) {
+    added = false;
+    const premisePool = new Set([...baseKnown, ...transferred]);
+    for (const rule of rules) {
+      const opSrc = rule.sources.find(s => nodesMap[s] && nodesMap[s].is_operator);
+      if (!opSrc || !opFamily.has(opSrc)) continue;
+      const otherSources = rule.sources.filter(s => s !== opSrc);
+      if (!transferred.has(rule.target) && otherSources.every(s => premisePool.has(s))) {
+        transferred.add(rule.target);
+        transferSteps.push({ rule, target: rule.target });
+        added = true;
+      }
+    }
+  }
+  return { transferred, transferSteps };
+}
+
+function buildDerivationMap(steps) {
+  const map = new Map();
+  steps.forEach(step => {
+    const derivedLiteral = step.mode === 'forward' ? step.rule.target : step.derived;
+    if (!map.has(derivedLiteral)) map.set(derivedLiteral, step);
+  });
+  return map;
+}
+
+function buildEngineContext() {
+  const givenSet = gatherGivenSet();
+  let opSelect = document.getElementById("proverOperatorSelect").value;
+  if (!opSelect) opSelect = Object.values(topologyData.nodes).find(n => n.is_identity_operator)?.id || opSelect;
+  const postSet = gatherPostSet();
+
+  const rules = topologyData.hyperedges;
+  const baseSat = saturate(givenSet, rules);
+  const { transferred, transferSteps } = computeOperatorTransfer(baseSat.known, opSelect, rules, topologyData.nodes);
+  const opFamily = getOperatorFamily(opSelect, topologyData.nodes);
+  const postSeed = new Set([...opFamily, ...transferred, ...postSet]);
+  const finalSat = saturate(postSeed, rules);
+  const isIdentity = !!(topologyData.nodes[opSelect] && topologyData.nodes[opSelect].is_identity_operator);
+
+  return { givenSet, opSelect, opFamily, postSet, rules, baseSat, transferred, transferSteps, finalSat, isIdentity };
+}
+
+// Shared de-duplicated assumption recorder used by both explain helpers below,
+// so an operator/ancestor or given fact used by several steps is only listed
+// once (keeps the "Assumptions Used" panel and the graph-highlight set clean).
+function makeAssumptionRecorder() {
+  const map = new Map();
+  return {
+    note(literal, kind) { if (!map.has(literal)) map.set(literal, kind); },
+    list() { return [...map.entries()].map(([literal, kind]) => ({ literal, kind })); }
+  };
+}
+
+function explainBaseClaim(ctx, targetLiteral) {
+  const baseDerivationMap = buildDerivationMap(ctx.baseSat.steps);
+  const visited = new Set();
+  const assumptions = makeAssumptionRecorder();
+  const derivation = [];
+
+  function explainBase(literal) {
+    if (visited.has(literal)) return;
+    visited.add(literal);
+    if (ctx.givenSet.has(literal)) { assumptions.note(literal, 'given'); return; }
+    if (baseDerivationMap.has(literal)) {
+      const step = baseDerivationMap.get(literal);
+      if (step.mode === 'modus-tollens') {
+        const excluded = negateLiteral(literal);
+        step.rule.sources.forEach(s => { if (s !== excluded) explainBase(s); });
+        explainBase(negateLiteral(step.rule.target));
+      } else {
+        step.rule.sources.forEach(explainBase);
+      }
+      derivation.push({ literal, rule: step.rule, mode: step.mode, layer: 'base' });
+      return;
+    }
+    assumptions.note(literal, 'unresolved');
+  }
+
+  explainBase(targetLiteral);
+  return { assumptions: assumptions.list(), derivation };
+}
+
+function explainClaim(ctx, targetLiteral) {
+  const baseDerivationMap = buildDerivationMap(ctx.baseSat.steps);
+  const transferDerivationMap = buildDerivationMap(ctx.transferSteps.map(s => ({ rule: s.rule, mode: 'forward' })));
+  const finalDerivationMap = buildDerivationMap(ctx.finalSat.steps);
+
+  const visited = new Set();
+  const assumptions = makeAssumptionRecorder();
+  const derivation = [];
+
+  function explainBase(literal) {
+    if (visited.has('B:' + literal)) return;
+    visited.add('B:' + literal);
+    if (ctx.givenSet.has(literal)) { assumptions.note(literal, 'given'); return; }
+    if (baseDerivationMap.has(literal)) {
+      const step = baseDerivationMap.get(literal);
+      if (step.mode === 'modus-tollens') {
+        const excluded = negateLiteral(literal);
+        step.rule.sources.forEach(s => { if (s !== excluded) explainBase(s); });
+        explainBase(negateLiteral(step.rule.target));
+      } else {
+        step.rule.sources.forEach(explainBase);
+      }
+      derivation.push({ literal, rule: step.rule, mode: step.mode, layer: 'base' });
+      return;
+    }
+    assumptions.note(literal, 'unresolved');
+  }
+
+  function explain(literal) {
+    if (visited.has('F:' + literal)) return;
+    visited.add('F:' + literal);
+
+    if (ctx.opFamily.has(literal)) { assumptions.note(literal, 'operator'); return; }
+    if (ctx.postSet.has(literal)) { assumptions.note(literal, 'postcondition'); return; }
+    if (ctx.isIdentity && ctx.givenSet.has(literal)) { assumptions.note(literal, 'given'); return; }
+    if (ctx.isIdentity && baseDerivationMap.has(literal) && !finalDerivationMap.has(literal)) {
+      explainBase(literal);
+      return;
+    }
+    if (finalDerivationMap.has(literal)) {
+      const step = finalDerivationMap.get(literal);
+      if (step.mode === 'modus-tollens') {
+        const excluded = negateLiteral(literal);
+        step.rule.sources.forEach(s => { if (s !== excluded) explain(s); });
+        explain(negateLiteral(step.rule.target));
+      } else {
+        step.rule.sources.forEach(explain);
+      }
+      derivation.push({ literal, rule: step.rule, mode: step.mode, layer: 'final' });
+      return;
+    }
+    if (transferDerivationMap.has(literal)) {
+      const step = transferDerivationMap.get(literal);
+      step.rule.sources.forEach(s => {
+        if (ctx.opFamily.has(s)) assumptions.note(s, 'operator');
+        else explainBase(s);
+      });
+      derivation.push({ literal, rule: step.rule, mode: 'transfer', layer: 'transfer' });
+      return;
+    }
+    assumptions.note(literal, 'unresolved');
+  }
+
+  const proven = ctx.finalSat.known.has(targetLiteral);
+  const disproven = ctx.finalSat.known.has(negateLiteral(targetLiteral));
+  if (proven) explain(targetLiteral);
+  else if (disproven) explain(negateLiteral(targetLiteral));
+
+  return {
+    verdict: proven ? 'PROVEN' : (disproven ? 'DISPROVEN' : 'UNDETERMINED'),
+    assumptions: assumptions.list(), derivation
+  };
+}
+
+function findBaseContradiction(baseSat) {
+  for (const propId of Object.keys(topologyData.nodes)) {
+    if (topologyData.nodes[propId].is_operator) continue;
+    if (baseSat.known.has(propId) && baseSat.known.has('~' + propId)) return propId;
+  }
+  return null;
+}
+
+function findFinalContradiction(finalSat) {
+  for (const propId of Object.keys(topologyData.nodes)) {
+    if (topologyData.nodes[propId].is_operator) continue;
+    if (finalSat.known.has(propId) && finalSat.known.has('~' + propId)) return propId;
+  }
+  return null;
+}
+/* =========================================================================
+   6. PROOF ENGINE UI ORCHESTRATION
+   ========================================================================= */
+function gatherGivenSet() {
+  const set = new Set();
+  document.querySelectorAll("#givenPropsCheckboxes select").forEach(sel => { if (sel.value) set.add(sel.value); });
+  return set;
+}
+function gatherPostSet() {
+  const set = new Set();
+  document.querySelectorAll("#postPropsCheckboxes select").forEach(sel => { if (sel.value) set.add(sel.value); });
+  return set;
+}
+
+function setClaimPolarity(val) {
+  claimPolarity = val;
+  const t = document.getElementById("claimTrueBtn");
+  const f = document.getElementById("claimFalseBtn");
+  if (t && f) {
+    t.classList.toggle("active-true", val === true);
+    f.classList.toggle("active-false", val === false);
+  }
+}
+
+function ensureNodeVisible(nodeId) {
+  const baseId = nodeId.startsWith('~') ? nodeId.substring(1) : nodeId;
+  const node = topologyData.nodes[baseId];
+  if (!node) return;
+  if (node.is_operator) {
+    const opToggle = document.getElementById("toggleOperators");
+    if (opToggle && !opToggle.checked) { opToggle.checked = true; renderGraph(); }
+  } else {
+    const cb = document.getElementById(`ind_${baseId}`);
+    if (cb && !cb.checked) { cb.checked = true; renderGraph(); }
+  }
+}
+
+// Used only for contradictions (point 2 explicitly keeps this behavior,
+// since a contradiction is exactly the case where seeing X and NOT-X side by
+// side is the point). Everywhere else, the negated toggle is left untouched.
+function forceShowNegatedForContradiction() {
+  const cb = document.getElementById("toggleNegated");
+  if (cb && !cb.checked) { cb.checked = true; renderGraph(); }
+}
+
+function setNodeFullColor(id, bg, border) {
+  if (!visNodesDataset.get(id)) return;
+  visNodesDataset.update({ id, color: { background: bg, border: border, highlight: { background: bg, border: border } }, borderWidth: 3 });
+}
+
+function setNodeBorderHighlight(id, borderColor) {
+  const item = visNodesDataset.get(id);
+  if (!item) return;
+  const baseColor = item.color || {};
+  visNodesDataset.update({
+    id,
+    color: {
+      background: baseColor.background,
+      border: borderColor,
+      highlight: { background: (baseColor.highlight && baseColor.highlight.background) || baseColor.background, border: borderColor }
+    },
+    borderWidth: 4
+  });
+}
+
+// Colors the property's own (non-negated) node green/red, and — only if the
+// user already has "Show Negated Properties" switched on — mirrors the
+// opposite color onto its "~X" node too, for visual parity (point 2).
+function highlightPropertyResult(propId, isFulfilled) {
+  const style = isFulfilled ? PALETTE.fulfilled : PALETTE.notFulfilled;
+  setNodeFullColor(propId, style.bg, style.border);
+  legendHighlightExtras.add(isFulfilled ? 'fulfilled' : 'notfulfilled');
+
+  const negId = '~' + propId;
+  if (visNodesDataset.get(negId)) {
+    const negStyle = isFulfilled ? PALETTE.notFulfilled : PALETTE.fulfilled;
+    setNodeFullColor(negId, negStyle.bg, negStyle.border);
+    legendHighlightExtras.add(isFulfilled ? 'notfulfilled' : 'fulfilled');
+  }
+}
+
+// Amber border on the property's own node (proof path in progress), mirrored
+// onto its "~X" node only if that node is already visible (point 2).
+function highlightPropertyBorder(propId) {
+  setNodeBorderHighlight(propId, PALETTE.highlightPath.color);
+  legendHighlightExtras.add('path');
+  const negId = '~' + propId;
+  if (visNodesDataset.get(negId)) setNodeBorderHighlight(negId, PALETTE.highlightPath.color);
+}
+
+function highlightHyperedgeById(edgeId) {
+  visEdgesDataset.getIds().forEach(vid => {
+    const d = visEdgesDataset.get(vid);
+    if (d && d.edgeRef === edgeId) {
+      visEdgesDataset.update({ id: vid, color: { color: PALETTE.highlightPath.color }, width: 4 });
+    }
+  });
+  legendHighlightExtras.add('path');
+  const junctionId = `j_${edgeId}`;
+  if (visNodesDataset.get(junctionId)) setNodeBorderHighlight(junctionId, PALETTE.highlightPath.color);
+}
+
+function literalToNodeIdLocal(lit) { return lit; } // kept for clarity at call sites; literalToNodeId is defined in Utilities
+
+function runProofEngine(mode) {
+  const outputEl = document.getElementById("proofOutput");
+  outputEl.classList.remove("hidden");
+  legendHighlightExtras = new Set();
+  renderGraph();
+
+  const ctx = buildEngineContext();
+
+  const baseContradiction = findBaseContradiction(ctx.baseSat);
+  if (baseContradiction) { renderContradiction(ctx, baseContradiction, 'base'); return; }
+
+  const finalContradiction = findFinalContradiction(ctx.finalSat);
+  if (finalContradiction) { renderContradiction(ctx, finalContradiction, 'final'); return; }
+
+  if (mode === 'saturate') renderSaturationResult(ctx);
+  else renderClaimResult(ctx);
+}
+
+function renderSaturationResult(ctx) {
+  const outputEl = document.getElementById("proofOutput");
+  let fulfilled = [];
+  let negated = [];
+  Object.keys(topologyData.nodes).forEach(propId => {
+    if (topologyData.nodes[propId].is_operator) return;
+    if (ctx.finalSat.known.has(propId)) fulfilled.push(propId);
+    else if (ctx.finalSat.known.has('~' + propId)) negated.push(propId);
+  });
+
+  const fulfilledHtml = fulfilled.map(p => `<span class="bg-emerald-950 text-emerald-300 border border-emerald-800 px-2 py-1 rounded text-xs font-medium inline-block m-0.5">${escapeHtml(topologyData.nodes[p].name)}</span>`).join("") || '<span class="text-slate-500 italic">None</span>';
+  const negatedHtml = negated.map(p => `<span class="bg-rose-950 text-rose-300 border border-rose-800 px-2 py-1 rounded text-xs font-medium inline-block m-0.5">NOT ${escapeHtml(topologyData.nodes[p].name)}</span>`).join("") || '<span class="text-slate-500 italic">None</span>';
+
+  outputEl.innerHTML = `
+    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <div class="font-bold text-xs uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+          <i class="fa-solid fa-table text-indigo-400"></i> Property Analysis Table
+        </div>
+        <span class="text-[10px] bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded border border-cyan-500/30">Op: ${escapeHtml((topologyData.nodes[ctx.opSelect] && topologyData.nodes[ctx.opSelect].name) || ctx.opSelect)}</span>
+      </div>
+      <div class="space-y-2 text-xs">
+        <div>
+          <div class="font-semibold text-emerald-400 mb-1"><i class="fa-solid fa-check me-1"></i> Fulfilled Properties (${fulfilled.length})</div>
+          <div class="bg-slate-900 p-2 rounded-lg border border-slate-800 min-h-[40px]">${fulfilledHtml}</div>
+        </div>
+        <div>
+          <div class="font-semibold text-rose-400 mb-1"><i class="fa-solid fa-xmark me-1"></i> Necessarily Not Fulfilled Properties (${negated.length})</div>
+          <div class="bg-slate-900 p-2 rounded-lg border border-slate-800 min-h-[40px]">${negatedHtml}</div>
+        </div>
+      </div>
+      <p class="text-[10.5px] text-slate-500 pt-1 border-t border-slate-800">Properties not listed are undetermined by the current graph. Nodes hidden by the Induced Subgraph filter won't be highlighted below, but are still listed here. Fulfilled properties are colored green on the graph, necessarily-unfulfilled ones red — no filters are changed to do this.</p>
+    </div>
+  `;
+
+  fulfilled.forEach(p => highlightPropertyResult(p, true));
+  negated.forEach(p => highlightPropertyResult(p, false));
+  updateLegend();
+}
+
+function renderClaimResult(ctx) {
+  const outputEl = document.getElementById("proofOutput");
+  const propId = document.getElementById("claimPropertySelect").value;
+  const targetLiteral = claimPolarity ? propId : '~' + propId;
+  const propName = (topologyData.nodes[propId] && topologyData.nodes[propId].name) || propId;
+
+  const result = explainClaim(ctx, targetLiteral);
+
+  if (result.verdict === 'UNDETERMINED') {
+    outputEl.innerHTML = `
+      <div class="rounded-xl p-3 text-xs border border-slate-700 bg-slate-900 text-slate-300 space-y-2">
+        <div class="font-bold text-sm text-slate-300 uppercase flex items-center gap-1.5"><i class="fa-solid fa-circle-question"></i> Undetermined</div>
+        <p>No proof was found on the current knowledge base for <strong>${claimPolarity ? '' : 'NOT '}${escapeHtml(propName)}</strong>, and no proof was found for its negation either. This does not mean it's false — the theorem set doesn't (yet) settle it from the given assumptions.</p>
+      </div>`;
+    updateLegend();
+    return;
+  }
+
+  const verdictIsClaim = (result.verdict === 'PROVEN');
+  const badgeColor = verdictIsClaim ? "emerald" : "rose";
+
+  const kindLabels = { given: 'given', operator: 'selected operator', postcondition: 'post-operator condition', unresolved: 'assumed (unresolved)' };
+  const assumptionsHtml = result.assumptions.map(a => {
+    return `<li>${describeLiteral(a.literal)} <span class="text-slate-500">— ${kindLabels[a.kind] || a.kind}</span></li>`;
+  }).join("");
+
+  const modeLabels = { forward: 'direct implication', 'modus-tollens': 'contrapositive / modus tollens', transfer: 'hereditary transfer under operator' };
+  const derivationHtml = result.derivation.map((d, i) => {
+    return `<li><span class="text-slate-500">${i + 1}.</span> <strong class="${d.literal.startsWith('~') ? 'text-rose-300' : 'text-emerald-300'}">${describeLiteral(d.literal)}</strong> — via <em>${escapeHtml(d.rule.theorem_name)}</em> <span class="text-slate-500">(${modeLabels[d.mode] || d.mode})</span></li>`;
+  }).join("");
+
+  outputEl.innerHTML = `
+    <div class="rounded-xl p-3 text-xs border border-${badgeColor}-500/40 bg-${badgeColor}-950/30 text-${badgeColor}-200 space-y-3">
+      <div class="font-bold text-sm text-${badgeColor}-300 uppercase flex items-center gap-1.5">
+        <i class="fa-solid ${verdictIsClaim ? 'fa-check' : 'fa-xmark'}"></i> ${result.verdict}
+      </div>
+      <p>Claim: <strong>${claimPolarity ? '' : 'NOT '}${escapeHtml(propName)}</strong> is
+        ${verdictIsClaim ? '<strong>provably true</strong>' : '<strong>provably false</strong> (its negation is proven)'}
+        on the current knowledge base.</p>
+      <div>
+        <div class="font-semibold text-slate-300 mb-1">Assumptions Used</div>
+        <ul class="list-disc list-inside space-y-0.5 bg-slate-950/60 p-2 rounded-lg border border-slate-800">${assumptionsHtml || '<li class="text-slate-500 italic">none</li>'}</ul>
+      </div>
+      <div>
+        <div class="font-semibold text-slate-300 mb-1">Derivation Chain</div>
+        <ol class="space-y-0.5 bg-slate-950/60 p-2 rounded-lg border border-slate-800">${derivationHtml || '<li class="text-slate-500 italic">directly assumed</li>'}</ol>
+      </div>
+      <p class="text-[10.5px] text-slate-400 pt-1 border-t border-slate-800/60">Nodes used are bordered amber; the final property is filled green (fulfilled) or red (necessarily not fulfilled). Enable "Show Operator Nodes" or adjust the Induced Subgraph filter if part of the path isn't currently visible.</p>
+    </div>
+  `;
+
+  highlightDerivationOnGraph(result, targetLiteral);
+  updateLegend();
+}
+
+function highlightDerivationOnGraph(result, targetLiteral) {
+  const allLiterals = new Set();
+  result.assumptions.forEach(a => allLiterals.add(a.literal));
+  result.derivation.forEach(d => allLiterals.add(d.literal));
+
+  allLiterals.forEach(lit => highlightPropertyBorder(literalToBaseNodeId(lit)));
+  result.derivation.forEach(d => highlightHyperedgeById(d.rule.id));
+
+  // The literal actually settled by the verdict (targetLiteral if PROVEN,
+  // its negation if DISPROVEN) determines the final node's fill color —
+  // green if the property itself ends up true, red if false — regardless
+  // of which polarity the user queried (point 2).
+  const finalLiteral = result.verdict === 'PROVEN' ? targetLiteral : negateLiteral(targetLiteral);
+  const finalPropId = literalToBaseNodeId(finalLiteral);
+  const finalIsFulfilled = !finalLiteral.startsWith('~');
+  highlightPropertyResult(finalPropId, finalIsFulfilled);
+}
+
+function renderContradiction(ctx, propId, layer) {
+  const outputEl = document.getElementById("proofOutput");
+  const propName = (topologyData.nodes[propId] && topologyData.nodes[propId].name) || propId;
+
+  forceShowNegatedForContradiction();
+
+  const posResult = layer === 'base' ? explainBaseClaim(ctx, propId) : explainClaim(ctx, propId);
+  const negResult = layer === 'base' ? explainBaseClaim(ctx, '~' + propId) : explainClaim(ctx, '~' + propId);
+
+  function traceHtml(res) {
+    return res.derivation.map((d, i) => `<li><span class="text-slate-500">${i + 1}.</span> ${describeLiteral(d.literal)} — <em>${escapeHtml(d.rule.theorem_name)}</em></li>`).join("")
+      || '<li class="text-slate-500 italic">directly assumed</li>';
+  }
+
+  outputEl.innerHTML = `
+    <div class="rounded-xl p-3 text-xs border border-rose-500/50 bg-rose-900/30 text-rose-300 space-y-3">
+      <div class="font-bold text-sm text-rose-400 uppercase flex items-center gap-1.5"><i class="fa-solid fa-burst"></i> ${layer === 'base' ? 'Initial Space Contradiction' : 'Post-Operator Contradiction'}</div>
+      <p>${layer === 'base' ? 'The initial assumptions' : 'The given conditions after applying the operator'} force both <strong>${escapeHtml(propName)}</strong> and <strong>NOT ${escapeHtml(propName)}</strong> to be true — this configuration is impossible.</p>
+      <div class="grid grid-cols-1 gap-2">
+        <div class="bg-slate-950/60 p-2 rounded-lg border border-slate-800">
+          <div class="font-semibold text-emerald-400 mb-1">Why "${escapeHtml(propName)}" is forced true</div>
+          <ol class="space-y-0.5">${traceHtml(posResult)}</ol>
+        </div>
+        <div class="bg-slate-950/60 p-2 rounded-lg border border-slate-800">
+          <div class="font-semibold text-rose-400 mb-1">Why "NOT ${escapeHtml(propName)}" is forced true</div>
+          <ol class="space-y-0.5">${traceHtml(negResult)}</ol>
+        </div>
+      </div>
+    </div>
+  `;
+
+  setNodeFullColor(propId, "#dc2626", "#fca5a5");
+  setNodeFullColor('~' + propId, "#dc2626", "#fca5a5");
+  legendHighlightExtras.add('path');
+  posResult.derivation.forEach(d => highlightHyperedgeById(d.rule.id));
+  negResult.derivation.forEach(d => highlightHyperedgeById(d.rule.id));
+  updateLegend();
+}
+
+function clearProofHighlights() {
+  legendHighlightExtras = new Set();
+  renderGraph();
+  const outputEl = document.getElementById("proofOutput");
+  outputEl.classList.add("hidden");
+  outputEl.innerHTML = "";
+}
+/* =========================================================================
+   7. RELATION EXPLORER (multiselect theorem + note finder, lives in Library tab)
+   ========================================================================= */
+function toggleRelationExplorer() {
+  relationExplorerExpanded = !relationExplorerExpanded;
+  const panel = document.getElementById("relationExplorerPanel");
+  const chevron = document.getElementById("relationExplorerChevron");
+  if (panel) panel.classList.toggle("hidden", !relationExplorerExpanded);
+  if (chevron) chevron.classList.toggle("rotate-180", relationExplorerExpanded);
+}
+
+function clearRelationExplorer() {
+  document.querySelectorAll(".relation-explorer-cb").forEach(cb => { cb.checked = false; });
+  renderLibrary();
+}
+
+function runRelationExplorer() {
+  const selected = new Set();
+  document.querySelectorAll(".relation-explorer-cb").forEach(cb => { if (cb.checked) selected.add(cb.value); });
+  const modeInput = document.querySelector('input[name="relationMode"]:checked');
+  const mode = modeInput ? modeInput.value : 'all';
+  const container = document.getElementById("libraryResults");
+  if (!container) return;
+
+  if (selected.size < 2) {
+    container.innerHTML = `<div class="text-center text-slate-500 text-xs italic py-6">Select at least two properties or operators above, then click "Find Connections".</div>`;
+    return;
+  }
+
+  const matchesSet = (involved) => {
+    if (mode === 'all') return [...selected].every(p => involved.has(p));
+    return [...selected].some(p => involved.has(p));
+  };
+
+  const matchedTheorems = topologyData.hyperedges.filter(e => matchesSet(new Set([...e.sources, e.target])));
+  const matchedNotes = topologyData.notes.filter(n => matchesSet(new Set([...(n.linkedNodes || []), ...(n.conditionNodes || []), ...(n.resultNodes || [])])));
+
+  if (matchedTheorems.length === 0 && matchedNotes.length === 0) {
+    container.innerHTML = `<div class="text-center text-slate-500 text-xs italic py-6">No theorems or notes found involving ${mode === 'all' ? 'all' : 'any'} of the selected items.</div>`;
+    return;
+  }
+
+  container.innerHTML = "";
+  const heading = document.createElement("div");
+  heading.className = "text-[10px] font-bold uppercase tracking-wider text-slate-500 pt-1 flex items-center justify-between";
+  heading.innerHTML = `<span>Connections found (${matchedTheorems.length + matchedNotes.length})</span>
+    <button onclick="clearRelationExplorer()" class="text-indigo-400 hover:text-indigo-300 normal-case font-medium">Back to browsing</button>`;
+  container.appendChild(heading);
+  matchedTheorems.forEach(e => container.appendChild(createTheoremCard(e)));
+  matchedNotes.forEach(n => container.appendChild(createNoteCard(n)));
+}
+/* =========================================================================
+   8. LIBRARY (browse every theorem, definition, space & note in the KB)
+   ========================================================================= */
+
+// A "space" example/counterexample entry is either a plain string or a
+// { space: "<id>" } reference. This resolves either form to display text
+// plus (if applicable) the space id to link to.
+function resolveExampleEntry(entry) {
+  if (typeof entry === 'string') return { text: entry, spaceId: null };
+  if (entry && entry.space) {
+    const sp = topologyData.spaces[entry.space];
+    return { text: sp ? sp.name : entry.space, spaceId: sp ? entry.space : null };
+  }
+  return { text: String(entry), spaceId: null };
+}
+
+// Two-sided example linking (point 10): merges whatever is authored directly
+// on the property (node.examples / counterexamples) with a reverse lookup
+// over every Space's satisfies/fails list, so a link authored on either side
+// shows up from both.
+function getExamplesForProperty(propId) {
+  const node = topologyData.nodes[propId];
+  const manual = (node && node.examples) || [];
+  const manualSpaceIds = new Set(manual.filter(e => e && e.space).map(e => e.space));
+  const reverse = Object.values(topologyData.spaces).filter(sp => (sp.satisfies || []).includes(propId) && !manualSpaceIds.has(sp.id));
+  return [...manual, ...reverse.map(sp => ({ space: sp.id }))];
+}
+function getCounterexamplesForProperty(propId) {
+  const node = topologyData.nodes[propId];
+  const manual = (node && node.counterexamples) || [];
+  const manualSpaceIds = new Set(manual.filter(e => e && e.space).map(e => e.space));
+  const reverse = Object.values(topologyData.spaces).filter(sp => (sp.fails || []).includes(propId) && !manualSpaceIds.has(sp.id));
+  return [...manual, ...reverse.map(sp => ({ space: sp.id }))];
+}
+
+// Two-sided note linking (point 10): any node/space is "linked to" a note if
+// the note mentions it in linkedNodes/linkedSpaces/conditionNodes/resultNodes.
+function getNotesForNode(nodeId) {
+  return topologyData.notes.filter(n =>
+    (n.linkedNodes || []).includes(nodeId) ||
+    (n.conditionNodes || []).includes(nodeId) ||
+    (n.resultNodes || []).includes(nodeId));
+}
+function getNotesForSpace(spaceId) {
+  return topologyData.notes.filter(n => (n.linkedSpaces || []).includes(spaceId));
+}
+
+function getLibraryCategories() {
+  const cats = new Set();
+  Object.values(topologyData.nodes).forEach(n => { if (!n.is_operator) (n.categories || []).forEach(c => cats.add(c)); });
+  Object.values(topologyData.spaces).forEach(s => (s.categories || []).forEach(c => cats.add(c)));
+  topologyData.notes.forEach(n => (n.categories || []).forEach(c => cats.add(c)));
+  return [...cats].sort();
+}
+
+function populateLibraryCategoryFilters() {
+  const container = document.getElementById("libraryCategoryFilters");
+  if (!container) return;
+  const options = [
+    { id: 'all', label: 'All' },
+    ...getLibraryCategories().map(c => ({ id: c, label: c })),
+    { id: 'operators', label: 'Operators' },
+    { id: 'spaces', label: 'Spaces' },
+    { id: 'notes', label: 'Notes' },
+    { id: 'theorems', label: 'Theorems' }
+  ];
+  container.innerHTML = options.map(o => `
+    <button type="button" onclick="setLibraryCategoryFilter('${o.id}')"
+      class="library-cat-btn text-[11px] px-2.5 py-1 rounded-full border transition ${o.id === libraryCategoryFilter ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'}">
+      ${escapeHtml(o.label)}
+    </button>`).join("");
+}
+
+function setLibraryCategoryFilter(cat) {
+  libraryCategoryFilter = cat;
+  populateLibraryCategoryFilters();
+  renderLibrary();
+}
+
+// Groups items with a `.categories` array into a Map<category, item[]>. An
+// item with multiple categories appears once under EACH of them (point 8:
+// categories are non-exclusive).
+function groupByCategories(items) {
+  const groups = new Map();
+  items.forEach(item => {
+    const cats = (item.categories && item.categories.length) ? item.categories : ["Uncategorized"];
+    cats.forEach(cat => {
+      if (!groups.has(cat)) groups.set(cat, []);
+      groups.get(cat).push(item);
+    });
+  });
+  return groups;
+}
+// Back-compat alias used by populateUIForms' Step 1/3/Induced-filter lists.
+function groupNodesByCategory(nodeList) { return groupByCategories(nodeList); }
+
+function categoryBadges(categories, colorClass) {
+  return (categories || []).map(c => `<span class="text-[9px] ${colorClass} px-1.5 py-0.5 rounded shrink-0">${escapeHtml(c)}</span>`).join(" ");
+}
+
+function createLibraryNodeCard(node) {
+  const card = document.createElement("div");
+  card.className = "bg-slate-950 p-2.5 rounded-lg border border-slate-800 space-y-1 cursor-pointer hover:border-indigo-600/50 transition";
+  card.onclick = () => selectNode(node.id);
+  const badge = node.is_operator
+    ? `<span class="text-[9px] bg-cyan-500/20 text-cyan-300 px-1.5 py-0.5 rounded shrink-0">Operator</span>`
+    : categoryBadges(node.categories, "bg-indigo-500/20 text-indigo-300");
+  const examples = getExamplesForProperty(node.id);
+  const counters = getCounterexamplesForProperty(node.id);
+  const examplesHtml = examples.length
+    ? `<p class="text-[10.5px] text-emerald-300/90" dir="auto"><strong>Examples:</strong> ${examples.map(e => escapeHtml(resolveExampleEntry(e).text)).join("; ")}</p>` : "";
+  const counterHtml = counters.length
+    ? `<p class="text-[10.5px] text-rose-300/90" dir="auto"><strong>Counterexamples:</strong> ${counters.map(e => escapeHtml(resolveExampleEntry(e).text)).join("; ")}</p>` : "";
+  card.innerHTML = `
+    <div class="flex items-center justify-between gap-2">
+      <div class="font-semibold text-slate-200 text-xs" dir="auto">${escapeHtml(node.name)}</div>
+      <div class="flex gap-1 flex-wrap justify-end">${badge}</div>
+    </div>
+    <p class="text-[11px] text-slate-300" dir="auto">${escapeHtml(node.definition || "")}</p>
+    ${examplesHtml}${counterHtml}
+  `;
+  return card;
+}
+
+function createSpaceCard(space) {
+  const card = document.createElement("div");
+  card.className = "bg-slate-950 p-2.5 rounded-lg border border-slate-800 space-y-1 cursor-pointer hover:border-teal-600/50 transition";
+  card.onclick = () => selectSpace(space.id);
+  const satisfiesNames = (space.satisfies || []).map(id => (topologyData.nodes[id] && topologyData.nodes[id].name) || id);
+  const failsNames = (space.fails || []).map(id => (topologyData.nodes[id] && topologyData.nodes[id].name) || id);
+  card.innerHTML = `
+    <div class="flex items-center justify-between gap-2">
+      <div class="font-semibold text-slate-200 text-xs" dir="auto">${escapeHtml(space.name)}</div>
+      <div class="flex gap-1 flex-wrap justify-end">
+        <span class="text-[9px] bg-teal-500/20 text-teal-300 px-1.5 py-0.5 rounded shrink-0">Space</span>
+        ${categoryBadges(space.categories, "bg-teal-500/10 text-teal-400")}
+      </div>
+    </div>
+    <p class="text-[11px] text-slate-300" dir="auto">${escapeHtml(space.description || "")}</p>
+    ${satisfiesNames.length ? `<p class="text-[10.5px] text-emerald-300/90"><strong>Satisfies:</strong> ${satisfiesNames.map(escapeHtml).join(", ")}</p>` : ""}
+    ${failsNames.length ? `<p class="text-[10.5px] text-rose-300/90"><strong>Does not satisfy:</strong> ${failsNames.map(escapeHtml).join(", ")}</p>` : ""}
+  `;
+  return card;
+}
+
+function createNoteCard(note) {
+  const card = document.createElement("div");
+  card.className = "bg-slate-950 p-2.5 rounded-lg border border-slate-800 space-y-1 cursor-pointer hover:border-amber-600/50 transition";
+  card.onclick = () => selectNote(note.id);
+  card.innerHTML = `
+    <div class="flex items-center justify-between gap-2">
+      <div class="font-semibold text-slate-200 text-xs" dir="auto">${escapeHtml(note.title)}</div>
+      <div class="flex gap-1 flex-wrap justify-end">
+        <span class="text-[9px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded shrink-0">Note</span>
+        ${categoryBadges(note.categories, "bg-amber-500/10 text-amber-400")}
+      </div>
+    </div>
+    <p class="text-[11px] text-slate-300" dir="auto">${escapeHtml(note.statement || "")}</p>
+  `;
+  return card;
+}
+
+function librarySearchHaystack(item, kind) {
+  if (kind === 'theorem') return `${item.theorem_name || ""} ${item.description || ""}`.toLowerCase();
+  if (kind === 'note') return `${item.title || ""} ${item.statement || ""}`.toLowerCase();
+  if (kind === 'space') {
+    const names = [...(item.satisfies || []), ...(item.fails || [])].map(id => (topologyData.nodes[id] && topologyData.nodes[id].name) || "");
+    return `${item.name || ""} ${item.description || ""} ${names.join(" ")}`.toLowerCase();
+  }
+  const examples = getExamplesForProperty(item.id).map(e => resolveExampleEntry(e).text);
+  const counters = getCounterexamplesForProperty(item.id).map(e => resolveExampleEntry(e).text);
+  return `${item.name || ""} ${item.definition || ""} ${examples.join(" ")} ${counters.join(" ")}`.toLowerCase();
+}
+
+function renderLibrary() {
+  const container = document.getElementById("libraryResults");
+  if (!container) return;
+  const searchInput = document.getElementById("librarySearchInput");
+  const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+  const matches = (hay) => !query || hay.includes(query);
+
+  const properties = Object.values(topologyData.nodes).filter(n => !n.is_operator);
+  const operators = Object.values(topologyData.nodes).filter(n => n.is_operator);
+  const spaces = Object.values(topologyData.spaces);
+  const notes = topologyData.notes;
+  const theorems = topologyData.hyperedges;
+
+  let sections = [];
+
+  if (libraryCategoryFilter === 'theorems') {
+    sections.push({ title: 'Theorems', type: 'theorem', items: theorems.filter(e => matches(librarySearchHaystack(e, 'theorem'))) });
+  } else if (libraryCategoryFilter === 'operators') {
+    sections.push({ title: 'Operators', type: 'node', items: operators.filter(n => matches(librarySearchHaystack(n, 'node'))) });
+  } else if (libraryCategoryFilter === 'spaces') {
+    sections.push({ title: 'Spaces', type: 'space', items: spaces.filter(s => matches(librarySearchHaystack(s, 'space'))) });
+  } else if (libraryCategoryFilter === 'notes') {
+    sections.push({ title: 'Notes', type: 'note', items: notes.filter(n => matches(librarySearchHaystack(n, 'note'))) });
+  } else if (libraryCategoryFilter === 'all') {
+    const propGroups = groupByCategories(properties);
+    const spaceGroups = groupByCategories(spaces);
+    const noteGroups = groupByCategories(notes);
+    const allCats = new Set([...propGroups.keys(), ...spaceGroups.keys(), ...noteGroups.keys()]);
+    [...allCats].sort().forEach(cat => {
+      const items = [
+        ...(propGroups.get(cat) || []).filter(n => matches(librarySearchHaystack(n, 'node'))).map(n => ({ kind: 'node', item: n })),
+        ...(spaceGroups.get(cat) || []).filter(s => matches(librarySearchHaystack(s, 'space'))).map(s => ({ kind: 'space', item: s })),
+        ...(noteGroups.get(cat) || []).filter(n => matches(librarySearchHaystack(n, 'note'))).map(n => ({ kind: 'note', item: n }))
+      ];
+      if (items.length) sections.push({ title: cat, type: 'mixed', items });
+    });
+    sections.push({ title: 'Operators', type: 'node', items: operators.filter(n => matches(librarySearchHaystack(n, 'node'))) });
+    sections.push({ title: 'Theorems', type: 'theorem', items: theorems.filter(e => matches(librarySearchHaystack(e, 'theorem'))) });
+  } else {
+    // a specific category name
+    sections.push({
+      title: libraryCategoryFilter, type: 'mixed',
+      items: [
+        ...properties.filter(n => (n.categories || []).includes(libraryCategoryFilter) && matches(librarySearchHaystack(n, 'node'))).map(n => ({ kind: 'node', item: n })),
+        ...spaces.filter(s => (s.categories || []).includes(libraryCategoryFilter) && matches(librarySearchHaystack(s, 'space'))).map(s => ({ kind: 'space', item: s })),
+        ...notes.filter(n => (n.categories || []).includes(libraryCategoryFilter) && matches(librarySearchHaystack(n, 'note'))).map(n => ({ kind: 'note', item: n }))
+      ]
+    });
+  }
+
+  sections = sections.filter(s => s.items.length > 0);
+
+  if (sections.length === 0) {
+    container.innerHTML = `<div class="text-center text-slate-500 text-xs italic py-6">No matches.</div>`;
+    return;
+  }
+
+  container.innerHTML = "";
+  sections.forEach(sec => {
+    const heading = document.createElement("div");
+    heading.className = "text-[10px] font-bold uppercase tracking-wider text-slate-500 pt-1 first:pt-0";
+    heading.textContent = `${sec.title} (${sec.items.length})`;
+    container.appendChild(heading);
+    sec.items.forEach(entry => {
+      if (sec.type === 'theorem') { container.appendChild(createTheoremCard(entry)); return; }
+      if (sec.type === 'node') { container.appendChild(createLibraryNodeCard(entry)); return; }
+      if (sec.type === 'space') { container.appendChild(createSpaceCard(entry)); return; }
+      if (sec.type === 'note') { container.appendChild(createNoteCard(entry)); return; }
+      // mixed
+      if (entry.kind === 'node') container.appendChild(createLibraryNodeCard(entry.item));
+      else if (entry.kind === 'space') container.appendChild(createSpaceCard(entry.item));
+      else if (entry.kind === 'note') container.appendChild(createNoteCard(entry.item));
+    });
+  });
+}
+/* =========================================================================
+   9. UI POPULATION & INSPECTOR
+   ========================================================================= */
+
+// For functional, state-bearing controls (Step 1/3 dropdowns, Induced Filter
+// checkboxes, Relation Explorer checkboxes) each item must render EXACTLY
+// ONCE — otherwise duplicate DOM ids break lookups. So these group by the
+// item's *first* listed category only (still shown as one heading), while
+// every one of its categories is shown as a small inline badge so multi-
+// category membership isn't lost. Full multi-section grouping (an item
+// appearing under every one of its categories) is reserved for the Library
+// tab, which is pure browsing and has no such id constraint.
+function groupByPrimaryCategory(nodeList) {
+  const groups = new Map();
+  nodeList.forEach(node => {
+    const cat = (node.categories && node.categories[0]) || "Other";
+    if (!groups.has(cat)) groups.set(cat, []);
+    groups.get(cat).push(node);
+  });
+  return groups;
+}
+
+function inlineCategoryBadges(categories) {
+  if (!categories || categories.length < 2) return "";
+  return categories.slice(1).map(c => `<span class="text-[8.5px] bg-slate-800 text-slate-400 px-1 py-0.5 rounded ms-1">${escapeHtml(c)}</span>`).join("");
+}
+
+const SECTION_COLOR_CLASSES = {
+  emerald: "text-emerald-400",
+  sky: "text-sky-400",
+  rose: "text-rose-400",
+  amber: "text-amber-400"
+};
+function setSectionHeader(spanId, text, colorName) {
+  const span = document.getElementById(spanId);
+  if (!span) return;
+  span.textContent = text;
+  const h4 = span.closest('h4');
+  if (h4) {
+    Object.values(SECTION_COLOR_CLASSES).forEach(c => h4.classList.remove(c));
+    h4.classList.add(SECTION_COLOR_CLASSES[colorName] || SECTION_COLOR_CLASSES.emerald);
+  }
+}
+
+function renderLinkedExampleList(listElId, entries) {
+  const el = document.getElementById(listElId);
+  if (!el) return;
+  el.innerHTML = entries.map(e => {
+    const r = resolveExampleEntry(e);
+    if (r.spaceId) {
+      return `<li class="flex items-start gap-1.5"><span class="opacity-40 mt-0.5">•</span><span class="hover:text-indigo-300 cursor-pointer transition underline decoration-dotted underline-offset-2" onclick="selectSpace('${r.spaceId}')">${escapeHtml(r.text)}</span></li>`;
+    }
+    return `<li class="flex items-start gap-1.5"><span class="opacity-40 mt-0.5">•</span><span>${escapeHtml(r.text)}</span></li>`;
+  }).join("");
+}
+
+function renderNotesList(listElId, notes) {
+  const el = document.getElementById(listElId);
+  if (!el) return;
+  el.innerHTML = "";
+  notes.forEach(n => el.appendChild(createNoteCard(n)));
+}
+
+function createPropertyChip(propId, isPositive) {
+  const node = topologyData.nodes[propId];
+  const name = node ? node.name : propId;
+  const chip = document.createElement("div");
+  chip.className = `text-xs px-2 py-1.5 rounded-lg border cursor-pointer transition ${isPositive ? 'bg-emerald-950 text-emerald-300 border-emerald-800 hover:border-emerald-600' : 'bg-rose-950 text-rose-300 border-rose-800 hover:border-rose-600'}`;
+  chip.textContent = name;
+  chip.onclick = () => selectNode(propId);
+  return chip;
+}
+
+function populateUIForms() {
+  const givenContainer = document.getElementById("givenPropsCheckboxes");
+  const postContainer = document.getElementById("postPropsCheckboxes");
+  const operatorSelect = document.getElementById("proverOperatorSelect");
+  const inducedContainer = document.getElementById("inducedSubgraphCheckboxes");
+  const claimSelect = document.getElementById("claimPropertySelect");
+  const relationContainer = document.getElementById("relationExplorerCheckboxes");
+
+  givenContainer.innerHTML = "";
+  postContainer.innerHTML = "";
+  operatorSelect.innerHTML = "";
+  claimSelect.innerHTML = "";
+  if (inducedContainer) inducedContainer.innerHTML = "";
+  if (relationContainer) relationContainer.innerHTML = "";
+
+  const properties = Object.values(topologyData.nodes).filter(n => !n.is_operator);
+  const operators = Object.values(topologyData.nodes).filter(n => n.is_operator);
+
+  operators.forEach(node => operatorSelect.add(new Option(node.name, node.id)));
+
+  const groups = groupByPrimaryCategory(properties);
+  const sortedCategories = [...groups.keys()].sort();
+
+  sortedCategories.forEach(cat => {
+    const nodesInCat = groups.get(cat);
+
+    const makeHeading = () => {
+      const h = document.createElement("div");
+      h.className = "category-heading text-[10px] font-bold uppercase tracking-wider text-slate-500 px-1 pt-1 pb-0.5";
+      h.textContent = cat;
+      return h;
+    };
+    givenContainer.appendChild(makeHeading());
+    postContainer.appendChild(makeHeading());
+    if (inducedContainer) inducedContainer.appendChild(makeHeading());
+
+    const claimOptGroup = document.createElement("optgroup");
+    claimOptGroup.label = cat;
+    claimSelect.appendChild(claimOptGroup);
+
+    nodesInCat.forEach(node => {
+      const badges = inlineCategoryBadges(node.categories);
+
+      const div1 = document.createElement("div");
+      div1.className = "flex items-center justify-between bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800 transition hover:border-slate-700";
+      div1.innerHTML = `
+        <span class="text-slate-300 text-xs font-medium" dir="auto">${escapeHtml(node.name)}${badges}</span>
+        <select class="bg-slate-950 text-xs border border-slate-700 rounded text-slate-300 focus:border-indigo-500 focus:outline-none p-1 cursor-pointer">
+          <option value="">--</option>
+          <option value="${node.id}">True</option>
+          <option value="~${node.id}">False (NOT)</option>
+        </select>
+      `;
+      givenContainer.appendChild(div1);
+
+      const div2 = document.createElement("div");
+      div2.className = "flex items-center justify-between bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800 transition hover:border-slate-700";
+      div2.innerHTML = `
+        <span class="text-slate-300 text-xs font-medium" dir="auto">${escapeHtml(node.name)}${badges}</span>
+        <select class="bg-slate-950 text-xs border border-slate-700 rounded text-slate-300 focus:border-indigo-500 focus:outline-none p-1 cursor-pointer">
+          <option value="">--</option>
+          <option value="${node.id}">True</option>
+          <option value="~${node.id}">False (NOT)</option>
+        </select>
+      `;
+      postContainer.appendChild(div2);
+
+      if (inducedContainer) {
+        const cbDiv = document.createElement("div");
+        cbDiv.className = "flex items-center space-x-2 px-2 py-1 hover:bg-slate-900 rounded transition";
+        cbDiv.innerHTML = `
+          <input type="checkbox" id="ind_${node.id}" value="${node.id}" checked onchange="renderGraph()" class="induced-filter-cb rounded border-slate-700 text-indigo-600 focus:ring-0 cursor-pointer">
+          <label for="ind_${node.id}" class="text-xs text-slate-300 cursor-pointer flex-1" dir="auto">${escapeHtml(node.name)}${badges}</label>
+        `;
+        inducedContainer.appendChild(cbDiv);
+      }
+
+      claimOptGroup.appendChild(new Option(node.name, node.id));
+    });
+  });
+
+  // Relation Explorer: flat, includes both properties and operators (a
+  // hereditary theorem needs an operator selected alongside a property to
+  // be found at all), grouped simply as Properties / Operators.
+  if (relationContainer) {
+    const relHeading = document.createElement("div");
+    relHeading.className = "text-[10px] font-bold uppercase tracking-wider text-slate-500 px-1 pt-1 pb-0.5";
+    relHeading.textContent = "Properties";
+    relationContainer.appendChild(relHeading);
+    properties.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(node => {
+      const rDiv = document.createElement("div");
+      rDiv.className = "flex items-center space-x-2 px-2 py-1 hover:bg-slate-800 rounded transition";
+      rDiv.innerHTML = `
+        <input type="checkbox" id="rel_${node.id}" value="${node.id}" class="relation-explorer-cb rounded border-slate-700 text-indigo-600 focus:ring-0 cursor-pointer">
+        <label for="rel_${node.id}" class="text-xs text-slate-300 cursor-pointer flex-1" dir="auto">${escapeHtml(node.name)}</label>
+      `;
+      relationContainer.appendChild(rDiv);
+    });
+    const opHeading = document.createElement("div");
+    opHeading.className = "text-[10px] font-bold uppercase tracking-wider text-slate-500 px-1 pt-1 pb-0.5";
+    opHeading.textContent = "Operators";
+    relationContainer.appendChild(opHeading);
+    operators.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(node => {
+      const rDiv = document.createElement("div");
+      rDiv.className = "flex items-center space-x-2 px-2 py-1 hover:bg-slate-800 rounded transition";
+      rDiv.innerHTML = `
+        <input type="checkbox" id="rel_${node.id}" value="${node.id}" class="relation-explorer-cb rounded border-slate-700 text-indigo-600 focus:ring-0 cursor-pointer">
+        <label for="rel_${node.id}" class="text-xs text-slate-300 cursor-pointer flex-1" dir="auto">${escapeHtml(node.name)}</label>
+      `;
+      relationContainer.appendChild(rDiv);
+    });
+  }
+
+  const identityOp = Object.values(topologyData.nodes).find(n => n.is_identity_operator);
+  operatorSelect.value = identityOp ? identityOp.id : (operators[0] ? operators[0].id : "");
+  setClaimPolarity(true);
+  handleOperatorChange();
+  populateLibraryCategoryFilters();
+  renderLibrary();
+}
+
+// Step 3 ("Additional Conditions On The Resulting Space") only makes sense once
+// a real, non-trivial transformation is selected — the identity/Homeomorphism
+// operator means "no transformation", so there's nothing to add conditions to.
+function handleOperatorChange() {
+  const opSelect = document.getElementById("proverOperatorSelect");
+  const wrap = document.getElementById("postConditionsWrap");
+  if (!opSelect || !wrap) return;
+  const selected = topologyData.nodes[opSelect.value];
+  const isTrivial = !selected || selected.is_identity_operator;
+  wrap.classList.toggle("hidden", isTrivial);
+  if (isTrivial) {
+    document.querySelectorAll("#postPropsCheckboxes select").forEach(sel => { sel.value = ""; });
+  }
+}
+
+// Resets every input in the Analysis panel back to its default state
+// (does not touch graph filters — those live in the Filters tab).
+function resetQuery() {
+  document.querySelectorAll("#givenPropsCheckboxes select").forEach(sel => { sel.value = ""; });
+  document.querySelectorAll("#postPropsCheckboxes select").forEach(sel => { sel.value = ""; });
+
+  const opSelect = document.getElementById("proverOperatorSelect");
+  const identityOp = Object.values(topologyData.nodes).find(n => n.is_identity_operator);
+  if (opSelect && identityOp) opSelect.value = identityOp.id;
+  handleOperatorChange();
+
+  const claimSelect = document.getElementById("claimPropertySelect");
+  if (claimSelect) claimSelect.selectedIndex = 0;
+  setClaimPolarity(true);
+
+  clearProofHighlights();
+}
+
+// Clicking a negated ("~X") node on the graph shows the SAME entry as
+// clicking X itself — the definition/examples are about the property, not
+// its negation, and showing the base entry avoids the confusion of appearing
+// to describe "NOT X" using X's own data (point 11).
+function selectNode(nodeId) {
+  const baseId = nodeId.startsWith("~") ? nodeId.substring(1) : nodeId;
+  const node = topologyData.nodes[baseId];
+  if (!node) return;
+
+  ensureNodeVisible(baseId);
+
+  switchTab("details");
+  document.getElementById("inspectorEmptyState").classList.add("hidden");
+  document.getElementById("inspectorDetails").classList.remove("hidden");
+
+  document.getElementById("inspNodeName").textContent = node.name;
+  document.getElementById("inspNodeId").textContent = `ID: ${baseId}`;
+  document.getElementById("inspDefinition").textContent = node.definition || "(no definition recorded yet)";
+
+  const catEl = document.getElementById("inspNodeCategory");
+  if (node.categories && node.categories.length) { catEl.textContent = `Categories: ${node.categories.join(", ")}`; catEl.classList.remove("hidden"); }
+  else catEl.classList.add("hidden");
+
+  const examples = getExamplesForProperty(baseId);
+  const counters = getCounterexamplesForProperty(baseId);
+  document.getElementById("inspExamplesHeaderText").textContent = "Examples";
+  document.getElementById("inspCounterHeaderText").textContent = "Counterexamples";
+  renderLinkedExampleList("inspExamplesList", examples);
+  document.getElementById("inspExamplesWrap").classList.toggle("hidden", examples.length === 0);
+  renderLinkedExampleList("inspCounterList", counters);
+  document.getElementById("inspCounterWrap").classList.toggle("hidden", counters.length === 0);
+
+  const notes = getNotesForNode(baseId);
+  renderNotesList("inspNotesList", notes);
+  document.getElementById("inspNotesWrap").classList.toggle("hidden", notes.length === 0);
+
+  const badge = document.getElementById("inspNodeBadge");
+  if (node.is_operator) {
+    badge.textContent = "Operator Node";
+    badge.className = "text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30";
+  } else {
+    badge.textContent = "Base Property";
+    badge.className = "text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30";
+  }
+
+  document.getElementById("inspAsSourceWrap").classList.remove("hidden");
+  document.getElementById("inspAsTargetWrap").classList.remove("hidden");
+  setSectionHeader('inspAsSourceHeaderText', 'As Condition In:', 'emerald');
+  setSectionHeader('inspAsTargetHeaderText', 'As Result In:', 'sky');
+
+  const asSourceContainer = document.getElementById("inspAsSourceTheorems");
+  const asTargetContainer = document.getElementById("inspAsTargetTheorems");
+  asSourceContainer.className = "space-y-1.5 text-xs";
+  asTargetContainer.className = "space-y-1.5 text-xs";
+  asSourceContainer.innerHTML = "";
+  asTargetContainer.innerHTML = "";
+
+  const asSource = topologyData.hyperedges.filter(e => e.sources.includes(baseId));
+  const asTarget = topologyData.hyperedges.filter(e => e.target === baseId);
+
+  if (asSource.length > 0) asSource.forEach(e => asSourceContainer.appendChild(createTheoremCard(e)));
+  else asSourceContainer.innerHTML = `<div class="text-slate-500 italic text-[11px]">No theorems depend on this.</div>`;
+
+  if (asTarget.length > 0) asTarget.forEach(e => asTargetContainer.appendChild(createTheoremCard(e)));
+  else asTargetContainer.innerHTML = `<div class="text-slate-500 italic text-[11px]">No theorems derive this.</div>`;
+
+  if (network && visNodesDataset.get(baseId)) network.focus(baseId, { scale: 1.1, animation: true });
+}
+
+function selectSpace(spaceId) {
+  const space = topologyData.spaces[spaceId];
+  if (!space) return;
+
+  switchTab("details");
+  document.getElementById("inspectorEmptyState").classList.add("hidden");
+  document.getElementById("inspectorDetails").classList.remove("hidden");
+
+  document.getElementById("inspNodeName").textContent = space.name;
+  document.getElementById("inspNodeId").textContent = `ID: ${spaceId}`;
+  document.getElementById("inspDefinition").textContent = space.description || "(no description recorded yet)";
+
+  const catEl = document.getElementById("inspNodeCategory");
+  if (space.categories && space.categories.length) { catEl.textContent = `Categories: ${space.categories.join(", ")}`; catEl.classList.remove("hidden"); }
+  else catEl.classList.add("hidden");
+
+  document.getElementById("inspExamplesWrap").classList.add("hidden");
+  document.getElementById("inspCounterWrap").classList.add("hidden");
+
+  const notes = getNotesForSpace(spaceId);
+  renderNotesList("inspNotesList", notes);
+  document.getElementById("inspNotesWrap").classList.toggle("hidden", notes.length === 0);
+
+  const badge = document.getElementById("inspNodeBadge");
+  badge.textContent = "Space";
+  badge.className = "text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/30";
+
+  document.getElementById("inspAsSourceWrap").classList.remove("hidden");
+  document.getElementById("inspAsTargetWrap").classList.remove("hidden");
+  setSectionHeader('inspAsSourceHeaderText', 'Satisfies:', 'emerald');
+  setSectionHeader('inspAsTargetHeaderText', 'Does Not Satisfy:', 'rose');
+
+  const satContainer = document.getElementById("inspAsSourceTheorems");
+  const failContainer = document.getElementById("inspAsTargetTheorems");
+  satContainer.className = "flex flex-wrap gap-1.5 text-xs";
+  failContainer.className = "flex flex-wrap gap-1.5 text-xs";
+  satContainer.innerHTML = "";
+  failContainer.innerHTML = "";
+
+  const satisfies = space.satisfies || [];
+  const fails = space.fails || [];
+
+  if (satisfies.length) satisfies.forEach(id => satContainer.appendChild(createPropertyChip(id, true)));
+  else satContainer.innerHTML = `<div class="text-slate-500 italic text-[11px]">No properties recorded.</div>`;
+
+  if (fails.length) fails.forEach(id => failContainer.appendChild(createPropertyChip(id, false)));
+  else failContainer.innerHTML = `<div class="text-slate-500 italic text-[11px]">No properties recorded.</div>`;
+}
+
+function selectNote(noteId) {
+  const note = topologyData.notes.find(n => n.id === noteId);
+  if (!note) return;
+
+  switchTab("details");
+  document.getElementById("inspectorEmptyState").classList.add("hidden");
+  document.getElementById("inspectorDetails").classList.remove("hidden");
+
+  document.getElementById("inspNodeName").textContent = note.title;
+  document.getElementById("inspNodeId").textContent = `ID: ${noteId}`;
+  document.getElementById("inspDefinition").textContent = note.statement || "";
+
+  const catEl = document.getElementById("inspNodeCategory");
+  if (note.categories && note.categories.length) { catEl.textContent = `Categories: ${note.categories.join(", ")}`; catEl.classList.remove("hidden"); }
+  else catEl.classList.add("hidden");
+
+  document.getElementById("inspExamplesWrap").classList.add("hidden");
+  document.getElementById("inspCounterWrap").classList.add("hidden");
+  document.getElementById("inspNotesWrap").classList.add("hidden");
+
+  const badge = document.getElementById("inspNodeBadge");
+  badge.textContent = "Note";
+  badge.className = "text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30";
+
+  document.getElementById("inspAsSourceWrap").classList.remove("hidden");
+  document.getElementById("inspAsTargetWrap").classList.add("hidden");
+  setSectionHeader('inspAsSourceHeaderText', 'References:', 'amber');
+
+  const refContainer = document.getElementById("inspAsSourceTheorems");
+  refContainer.className = "flex flex-wrap gap-1.5 text-xs";
+  refContainer.innerHTML = "";
+
+  const nodeIds = [...new Set([...(note.linkedNodes || []), ...(note.conditionNodes || []), ...(note.resultNodes || [])])];
+  const spaceIds = note.linkedSpaces || [];
+
+  if (nodeIds.length === 0 && spaceIds.length === 0) {
+    refContainer.innerHTML = `<div class="text-slate-500 italic text-[11px]">No linked objects.</div>`;
+  } else {
+    nodeIds.forEach(id => {
+      const n = topologyData.nodes[id];
+      if (!n) return;
+      const chip = document.createElement("div");
+      chip.className = "text-xs px-2 py-1.5 rounded-lg border cursor-pointer transition bg-indigo-950 text-indigo-300 border-indigo-800 hover:border-indigo-600";
+      chip.textContent = n.name;
+      chip.onclick = () => selectNode(id);
+      refContainer.appendChild(chip);
+    });
+    spaceIds.forEach(id => {
+      const sp = topologyData.spaces[id];
+      if (!sp) return;
+      const chip = document.createElement("div");
+      chip.className = "text-xs px-2 py-1.5 rounded-lg border cursor-pointer transition bg-teal-950 text-teal-300 border-teal-800 hover:border-teal-600";
+      chip.textContent = sp.name;
+      chip.onclick = () => selectSpace(id);
+      refContainer.appendChild(chip);
+    });
+  }
+}
+
+function selectEdgeById(edgeId) {
+  const edge = lastRenderedEdgesById.get(edgeId) || topologyData.hyperedges.find(e => e.id === edgeId);
+  if (!edge) return;
+
+  switchTab("details");
+  document.getElementById("inspectorEmptyState").classList.add("hidden");
+  document.getElementById("inspectorDetails").classList.remove("hidden");
+
+  const badge = document.getElementById("inspNodeBadge");
+  badge.textContent = "Theorem / Implication";
+  badge.className = "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30";
+
+  document.getElementById("inspNodeId").textContent = `Edge: ${edge.id}`;
+  document.getElementById("inspNodeName").innerHTML = `<i class="fa-solid fa-link text-[16px]"></i> ${escapeHtml(edge.theorem_name || "Implication")}`;
+  document.getElementById("inspNodeCategory").classList.add("hidden");
+  document.getElementById("inspExamplesWrap").classList.add("hidden");
+  document.getElementById("inspCounterWrap").classList.add("hidden");
+  document.getElementById("inspNotesWrap").classList.add("hidden");
+  document.getElementById("inspAsSourceWrap").classList.add("hidden");
+  document.getElementById("inspAsTargetWrap").classList.add("hidden");
+
+  let mergedNote = "";
+  if (edge.mergedTheorems && edge.mergedTheorems.length > 1) {
+    mergedNote = `<p class="mt-2 text-slate-400"><strong>Also proved by:</strong> ${edge.mergedTheorems.slice(1).map(t => escapeHtml(t.theorem_name)).join(", ")}</p>`;
+  }
+
+  const defHtml = `
+    <p class="mb-2"><strong>From:</strong> ${edge.sources.map(describeLiteral).join(" ∧ ")}</p>
+    <p class="mb-2"><strong>To:</strong> ${describeLiteral(edge.target)}</p>
+    <p>${escapeHtml(edge.description || "")}</p>
+    ${edge.examples && edge.examples.length ? `<p class="mt-2"><strong>Witnessed by:</strong> ${edge.examples.map(x => escapeHtml(resolveExampleEntry(x).text)).join("; ")}</p>` : ""}
+    ${mergedNote}
+  `;
+  document.getElementById("inspDefinition").innerHTML = defHtml;
+}
+
+function createTheoremCard(edge) {
+  const card = document.createElement("div");
+  card.className = "bg-slate-950 p-2.5 rounded-lg border border-slate-800 space-y-1 cursor-pointer hover:border-indigo-600/50 transition";
+  card.onclick = () => selectEdgeById(edge.id);
+  const mergedBadge = (edge.mergedTheorems && edge.mergedTheorems.length > 1) ? `<span class="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded ms-1">+${edge.mergedTheorems.length - 1} more</span>` : "";
+  card.innerHTML = `
+    <div class="font-semibold text-slate-200 text-xs" dir="auto">${escapeHtml(edge.theorem_name)}${mergedBadge}</div>
+    <div class="text-[11px] text-slate-400 font-mono">(${edge.sources.map(describeLiteral).join(" ∧ ")}) → ${describeLiteral(edge.target)}</div>
+    <p class="text-[11px] text-slate-300" dir="auto">${escapeHtml(edge.description || "")}</p>
+  `;
+  return card;
+}
+/* =========================================================================
+   10. SEARCH
+   ========================================================================= */
+function scheduleHideSearchResults() {
+  searchHideTimeout = setTimeout(() => {
+    const dropdown = document.getElementById("searchResultsDropdown");
+    if (dropdown) dropdown.classList.add("hidden");
+  }, 150);
+}
+
+function handleSearchInput() {
+  if (searchHideTimeout) clearTimeout(searchHideTimeout);
+  const query = document.getElementById("searchInput").value.trim().toLowerCase();
+  const dropdown = document.getElementById("searchResultsDropdown");
+  if (!query) { dropdown.classList.add("hidden"); dropdown.innerHTML = ""; return; }
+
+  const results = [];
+
+  Object.values(topologyData.nodes).forEach(node => {
+    const hay = `${node.name} ${node.definition || ""}`.toLowerCase();
+    if (hay.includes(query)) results.push({ type: 'node', id: node.id, label: node.name, sub: node.is_operator ? 'Operator' : ((node.categories && node.categories[0]) || 'Property') });
+  });
+
+  Object.values(topologyData.spaces).forEach(space => {
+    const hay = `${space.name} ${space.description || ""}`.toLowerCase();
+    if (hay.includes(query)) results.push({ type: 'space', id: space.id, label: space.name, sub: 'Space' });
+  });
+
+  topologyData.notes.forEach(note => {
+    const hay = `${note.title} ${note.statement || ""}`.toLowerCase();
+    if (hay.includes(query)) results.push({ type: 'note', id: note.id, label: note.title, sub: 'Note' });
+  });
+
+  topologyData.hyperedges.forEach(e => {
+    const hay = `${e.theorem_name} ${e.description || ""}`.toLowerCase();
+    if (hay.includes(query)) results.push({ type: 'edge', id: e.id, label: e.theorem_name, sub: 'Theorem' });
+  });
+
+  if (results.length === 0) {
+    dropdown.innerHTML = `<div class="p-3 text-slate-500 italic">No matches.</div>`;
+    dropdown.classList.remove("hidden");
+    return;
+  }
+
+  dropdown.innerHTML = results.slice(0, 20).map((r, i) => `
+    <div class="px-3 py-2 hover:bg-slate-800 cursor-pointer border-b border-slate-800/70 last:border-b-0" data-idx="${i}">
+      <div class="text-slate-200 font-medium" dir="auto">${escapeHtml(r.label)}</div>
+      <div class="text-slate-500 text-[10px]">${escapeHtml(r.sub)}</div>
+    </div>
+  `).join("");
+
+  [...dropdown.children].forEach((child, i) => {
+    child.addEventListener("mousedown", (ev) => {
+      ev.preventDefault();
+      const r = results[i];
+      if (r.type === 'node') { selectNode(r.id); if (network) network.selectNodes([r.id]); }
+      else if (r.type === 'space') { selectSpace(r.id); }
+      else if (r.type === 'note') { selectNote(r.id); }
+      else { selectEdgeById(r.id); }
+      dropdown.classList.add("hidden");
+      document.getElementById("searchInput").value = r.label;
+    });
+  });
+
+  dropdown.classList.remove("hidden");
+}
+/* =========================================================================
+   11. UTILS & TABS
+   ========================================================================= */
+function switchTab(tab) {
+  const leavingPuzzle = window.PuzzleUI && PuzzleUI.isActive() && tab !== 'puzzle';
+  ['puzzle', 'proof', 'details', 'library', 'filters', 'data'].forEach(t => {
+    const btn = document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
+    const content = document.getElementById(`tabContent${t.charAt(0).toUpperCase() + t.slice(1)}`);
+    if (t === tab) {
+      btn.classList.add("border-indigo-500", "text-indigo-400");
+      btn.classList.remove("border-transparent", "text-slate-400");
+      content.classList.remove("hidden");
+    } else {
+      btn.classList.remove("border-indigo-500", "text-indigo-400");
+      btn.classList.add("border-transparent", "text-slate-400");
+      content.classList.add("hidden");
+    }
+  });
+  if (tab === 'library') renderLibrary();
+  // Puzzle mode borrows the graph canvas; hand it back when leaving.
+  if (leavingPuzzle) PuzzleUI.deactivate();
+  if (tab === 'puzzle' && window.PuzzleUI) PuzzleUI.activate();
+}
+
+function setAllInducedFilters(check) {
+  document.querySelectorAll(".induced-filter-cb").forEach(cb => cb.checked = check);
+  renderGraph();
+}
+
+function updateJSONEditorText() {
+  document.getElementById("rawJsonTextArea").value = JSON.stringify(topologyData, null, 2);
+}
+
+function isNonEmptyStringArray(v) {
+  return Array.isArray(v) && v.every(x => typeof x === 'string' && x.length > 0);
+}
+
+function validateKnowledgeBase(data) {
+  const errors = [];
+  if (!data || typeof data !== 'object') { errors.push("Root must be a JSON object."); return errors; }
+  if (!data.nodes || typeof data.nodes !== 'object') errors.push('Missing "nodes" object.');
+  if (!Array.isArray(data.hyperedges)) errors.push('Missing "hyperedges" array.');
+  if (data.spaces !== undefined && (typeof data.spaces !== 'object' || Array.isArray(data.spaces))) errors.push('"spaces", if present, must be an object keyed by space id.');
+  if (data.notes !== undefined && !Array.isArray(data.notes)) errors.push('"notes", if present, must be an array.');
+  if (errors.length) return errors;
+
+  const spaces = data.spaces || {};
+  const notes = data.notes || [];
+
+  Object.entries(data.nodes).forEach(([key, node]) => {
+    if (!node || typeof node !== 'object') { errors.push(`Node "${key}" is not an object.`); return; }
+    if (node.id !== key) errors.push(`Node "${key}" has a mismatched "id" field ("${node.id}").`);
+    if (!node.name) errors.push(`Node "${key}" is missing "name".`);
+    if (typeof node.is_operator !== 'boolean') errors.push(`Node "${key}" is missing boolean "is_operator".`);
+    if (node.categories !== undefined && !isNonEmptyStringArray(node.categories)) errors.push(`Node "${key}" has an invalid "categories" — must be an array of non-empty strings.`);
+    if (node.specializes && !node.is_operator) errors.push(`Node "${key}" has "specializes" but is not an operator.`);
+    if (node.specializes) {
+      node.specializes.forEach(p => { if (!data.nodes[p]) errors.push(`Node "${key}" specializes unknown operator "${p}".`); });
+    }
+    ['examples', 'counterexamples'].forEach(field => {
+      if (node[field] === undefined) return;
+      if (!Array.isArray(node[field])) { errors.push(`Node "${key}" field "${field}" must be an array.`); return; }
+      node[field].forEach((entry, i) => {
+        if (typeof entry === 'string') return;
+        if (entry && typeof entry === 'object' && typeof entry.space === 'string') {
+          if (!spaces[entry.space]) errors.push(`Node "${key}" ${field}[${i}] references unknown space "${entry.space}".`);
+          return;
+        }
+        errors.push(`Node "${key}" ${field}[${i}] must be a string or {"space": "<id>"}.`);
+      });
+    });
+  });
+
+  const seenIds = new Set();
+  data.hyperedges.forEach((e, i) => {
+    if (!e.id) { errors.push(`Hyperedge at index ${i} is missing "id".`); return; }
+    if (seenIds.has(e.id)) errors.push(`Duplicate hyperedge id "${e.id}".`);
+    seenIds.add(e.id);
+    if (!Array.isArray(e.sources) || e.sources.length === 0) { errors.push(`Hyperedge "${e.id}" needs a non-empty "sources" array.`); return; }
+    if (!e.target) { errors.push(`Hyperedge "${e.id}" is missing "target".`); return; }
+    const opCount = e.sources.filter(s => { const n = data.nodes[s.replace(/^~/, '')]; return n && n.is_operator; }).length;
+    if (opCount > 1) errors.push(`Hyperedge "${e.id}" has more than one operator among its sources (at most one is allowed).`);
+    [...e.sources, e.target].forEach(lit => {
+      const base = lit.startsWith('~') ? lit.substring(1) : lit;
+      if (!data.nodes[base]) errors.push(`Hyperedge "${e.id}" references unknown node "${base}".`);
+    });
+    if (!e.theorem_name) errors.push(`Hyperedge "${e.id}" is missing "theorem_name".`);
+    if (e.categories !== undefined && !isNonEmptyStringArray(e.categories)) errors.push(`Hyperedge "${e.id}" has an invalid "categories".`);
+  });
+
+  Object.entries(spaces).forEach(([key, space]) => {
+    if (!space || typeof space !== 'object') { errors.push(`Space "${key}" is not an object.`); return; }
+    if (space.id !== key) errors.push(`Space "${key}" has a mismatched "id" field ("${space.id}").`);
+    if (!space.name) errors.push(`Space "${key}" is missing "name".`);
+    if (space.categories !== undefined && !isNonEmptyStringArray(space.categories)) errors.push(`Space "${key}" has an invalid "categories".`);
+    ['satisfies', 'fails'].forEach(field => {
+      if (space[field] === undefined) return;
+      if (!Array.isArray(space[field])) { errors.push(`Space "${key}" field "${field}" must be an array.`); return; }
+      space[field].forEach(propId => {
+        const n = data.nodes[propId];
+        if (!n) errors.push(`Space "${key}" ${field} references unknown node "${propId}".`);
+        else if (n.is_operator) errors.push(`Space "${key}" ${field} references "${propId}", which is an operator, not a property.`);
+      });
+    });
+    const overlap = (space.satisfies || []).filter(p => (space.fails || []).includes(p));
+    if (overlap.length) errors.push(`Space "${key}" lists ${overlap.join(', ')} in both "satisfies" and "fails".`);
+  });
+
+  const seenNoteIds = new Set();
+  notes.forEach((n, i) => {
+    if (!n || typeof n !== 'object') { errors.push(`Note at index ${i} is not an object.`); return; }
+    if (!n.id) { errors.push(`Note at index ${i} is missing "id".`); return; }
+    if (seenNoteIds.has(n.id)) errors.push(`Duplicate note id "${n.id}".`);
+    seenNoteIds.add(n.id);
+    if (!n.title) errors.push(`Note "${n.id}" is missing "title".`);
+    if (!n.statement) errors.push(`Note "${n.id}" is missing "statement".`);
+    if (n.categories !== undefined && !isNonEmptyStringArray(n.categories)) errors.push(`Note "${n.id}" has an invalid "categories".`);
+    ['linkedNodes', 'conditionNodes', 'resultNodes'].forEach(field => {
+      if (n[field] === undefined) return;
+      if (!Array.isArray(n[field])) { errors.push(`Note "${n.id}" field "${field}" must be an array.`); return; }
+      n[field].forEach(id => { if (!data.nodes[id]) errors.push(`Note "${n.id}" ${field} references unknown node "${id}".`); });
+    });
+    if (n.linkedSpaces !== undefined) {
+      if (!Array.isArray(n.linkedSpaces)) errors.push(`Note "${n.id}" field "linkedSpaces" must be an array.`);
+      else n.linkedSpaces.forEach(id => { if (!spaces[id]) errors.push(`Note "${n.id}" linkedSpaces references unknown space "${id}".`); });
+    }
+  });
+
+  return errors;
+}
+
+function applyDataJSON() {
+  const errorBox = document.getElementById("jsonValidationErrors");
+  let parsed;
+  try {
+    parsed = JSON.parse(document.getElementById("rawJsonTextArea").value);
+  } catch (err) {
+    errorBox.className = "bg-rose-950/50 border border-rose-800 text-rose-300 rounded-lg p-2 text-[11px] space-y-1";
+    errorBox.innerHTML = `<div class="font-semibold mb-1">JSON syntax error</div><div>${escapeHtml(err.message)}</div>`;
+    return;
+  }
+
+  if (parsed.spaces === undefined) parsed.spaces = {};
+  if (parsed.notes === undefined) parsed.notes = [];
+
+  const errors = validateKnowledgeBase(parsed);
+  if (errors.length) {
+    errorBox.className = "bg-rose-950/50 border border-rose-800 text-rose-300 rounded-lg p-2 text-[11px] space-y-1";
+    errorBox.innerHTML = `<div class="font-semibold mb-1">${errors.length} issue(s) found — not applied:</div><ul class="list-disc list-inside space-y-0.5">${errors.map(e => `<li>${escapeHtml(e)}</li>`).join("")}</ul>`;
+    return;
+  }
+
+  topologyData = parsed;
+  relationExplorerExpanded = false;
+  libraryCategoryFilter = 'all';
+  populateUIForms();
+  renderGraph();
+  document.getElementById("proofOutput").classList.add("hidden");
+  document.getElementById("proofOutput").innerHTML = "";
+  document.getElementById("inspectorEmptyState").classList.remove("hidden");
+  document.getElementById("inspectorDetails").classList.add("hidden");
+  const relPanel = document.getElementById("relationExplorerPanel");
+  if (relPanel) relPanel.classList.add("hidden");
+  const relChevron = document.getElementById("relationExplorerChevron");
+  if (relChevron) relChevron.classList.remove("rotate-180");
+
+  errorBox.className = "bg-emerald-950/50 border border-emerald-800 text-emerald-300 rounded-lg p-2 text-[11px]";
+  errorBox.textContent = "Knowledge base applied successfully.";
+  setTimeout(() => { errorBox.className = "hidden"; errorBox.innerHTML = ""; }, 2500);
+}
+
+  </script>
+  <script src="puzzle/puzzle-engine.js"></script>
+  <script src="puzzle/puzzles.js"></script>
+  <script src="puzzle/puzzle-ui.js"></script>
+</body>
+</html>

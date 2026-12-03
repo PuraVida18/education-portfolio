@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Triples Lab · Counting, Chance and Card Triples</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="top-bar">
+      <div>
+        <span class="badge">Interactive Math · Combinatorics &amp; Probability</span>
+        <h1>Triples Lab</h1>
+        <p class="subtitle">What a card game teaches about counting, expected values and probability, and how it leads to a famous open problem.</p>
+        <p class="byline">by Ari Wonsover Malca</p>
+      </div>
+    </header>
+
+    <nav class="stepper" id="stepper"></nav>
+    <main class="card" id="stage"></main>
+
+    <footer class="stage-nav">
+      <button class="btn-secondary" id="btn-prev" onclick="TriplesLab.prev()">← Previous</button>
+      <span class="progress-label" id="progress-label"></span>
+      <button class="btn-primary" id="btn-next" onclick="TriplesLab.next()">Next →</button>
+    </footer>
+    <p class="legal-note">SET® is a registered trademark of its owner. Triples Lab is an independent educational project and is not affiliated with, endorsed by, or sponsored by the makers of SET.
+      The game's name is used only to identify the game whose rules are discussed. All card designs, illustrations and text here are original.</p>
+  </div>
+
+  <script src="triples-math.js"></script>
+  <script src="math-input.js"></script>
+  <script src="cards.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
