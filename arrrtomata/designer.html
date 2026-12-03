@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arrrtomata · Level designer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container designer">
+    <header>
+      <div class="header-controls">
+        <label><span data-i18n="lang.label"></span> <select id="lang"></select></label>
+      </div>
+      <span class="badge" data-i18n="app.badge"></span>
+      <h1 data-i18n="designer.title"></h1>
+      <p class="subtitle" data-i18n="designer.subtitle"></p>
+      <p class="byline" data-i18n="app.byline"></p>
+      <p><a href="index.html" data-i18n="designer.backToGame"></a></p>
+    </header>
+
+    <section class="toolbar designer-bar">
+      <label><span data-i18n="designer.load"></span> <select id="d-load"></select></label>
+      <button class="primary" id="d-check" data-i18n="designer.check"></button>
+      <button id="d-playtest" data-i18n="designer.playtest"></button>
+      <button id="d-save" data-i18n="designer.saveMine"></button>
+      <button id="d-share" data-i18n="designer.share"></button>
+      <button id="d-export" data-i18n="designer.export"></button>
+    </section>
+
+    <div class="layout">
+      <div class="map-wrap">
+        <div class="buttons d-tabs" id="d-tabs" role="tablist"></div>
+        <p class="muted small-text" id="d-tab-help"></p>
+        <svg id="dmap" viewBox="0 0 640 380" role="group" data-i18n-aria="map.aria" data-text-target="dmap-text"></svg>
+        <details class="map-text"><summary data-i18n="map.text.summary"></summary><ul id="dmap-text"></ul></details>
+        <div class="buttons tools-row" id="d-tools"></div>
+        <div class="buttons" id="d-colors"></div>
+        <p class="hint" id="d-hint"></p>
+        <p class="build-message" id="d-message" hidden aria-live="polite"></p>
+        <div class="buttons" id="d-history"></div>
+        <section class="island-editor" id="d-island" hidden></section>
+      </div>
+
+      <aside class="panel designer-form">
+        <h2 data-i18n="designer.basics"></h2>
+        <label><span data-i18n="designer.id"></span> <input type="text" id="d-id" autocomplete="off" /></label>
+        <label><span data-i18n="designer.chapter"></span> <select id="d-chapter"></select></label>
+        <label><span data-i18n="designer.type"></span> <select id="d-type"></select></label>
+        <label><span data-i18n="designer.kind"></span> <select id="d-kind"><option value="dfa">DFA</option><option value="nfa">NFA</option></select></label>
+        <label class="inline"><input type="checkbox" id="d-complete" /> <span data-i18n="designer.complete"></span></label>
+        <div><span data-i18n="designer.colors"></span> <span class="buttons" id="d-alphabet"></span></div>
+
+        <h2 data-i18n="designer.text"></h2>
+        <label><span data-i18n="designer.titleLabel"></span> <input type="text" id="d-title" /></label>
+        <label><span data-i18n="designer.introLabel"></span> <textarea id="d-intro" rows="3"></textarea></label>
+        <label><span data-i18n="designer.hintsLabel"></span> <textarea id="d-hints" rows="3"></textarea></label>
+
+        <h2 data-i18n="designer.goal"></h2>
+        <div id="d-goal"></div>
+
+        <h2 data-i18n="designer.checks"></h2>
+        <ul class="check-list" id="d-checks"></ul>
+      </aside>
+    </div>
+
+    <section class="notes" id="d-export-box" hidden>
+      <h2 data-i18n="designer.exportTitle"></h2>
+      <p class="muted" data-i18n="designer.exportHelp"></p>
+      <div id="d-export-blocks"></div>
+      <div class="buttons"><button id="d-download" data-i18n="designer.download"></button></div>
+    </section>
+  </div>
+
+  <script src="strings/en.js"></script>
+  <script src="strings/he.js"></script>
+  <script src="i18n.js"></script>
+  <script src="automaton.js"></script>
+  <script src="regex.js"></script>
+  <script src="voyage.js"></script>
+  <script src="goals.js"></script>
+  <script src="editor.js"></script>
+  <script src="levels.js"></script>
+  <script src="chapters.js"></script>
+  <script src="levelcheck.js"></script>
+  <script src="custom.js"></script>
+  <script src="theme.js"></script>
+  <script src="routing.js"></script>
+  <script src="mapview.js"></script>
+  <script src="ui.js"></script>
+  <script src="islandtext.js"></script>
+  <script src="chartcanvas.js"></script>
+  <script src="designer.js"></script>
+</body>
+</html>

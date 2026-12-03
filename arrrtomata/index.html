@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arrrtomata</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-controls">
+        <label><span data-i18n="lang.label"></span> <select id="lang"></select></label>
+      </div>
+      <span class="badge" data-i18n="app.badge"></span>
+      <h1><a href="#/" class="home-link" data-i18n="app.title"></a></h1>
+      <p class="subtitle" data-i18n="app.subtitle"></p>
+      <p class="byline" data-i18n="app.byline"></p>
+    </header>
+
+    <!-- Chapter map -->
+    <section id="home-screen" hidden>
+      <div class="map-wrap">
+        <svg id="chapter-map" viewBox="0 0 900 380" role="group" data-i18n-aria="home.mapAria"></svg>
+      </div>
+      <section class="chapter-detail" id="chapter-detail"></section>
+      <section class="chapter-detail custom-levels" id="my-levels"></section>
+    </section>
+
+    <!-- One level -->
+    <section id="level-screen" hidden>
+      <div class="level-head">
+        <div>
+          <p class="level-chapter" id="level-chapter"></p>
+          <h2 class="level-title" id="level-title"></h2>
+        </div>
+        <nav class="buttons level-nav" id="level-nav"></nav>
+      </div>
+
+      <section class="toolbar">
+        <fieldset class="mode" id="sail-options">
+          <label><input type="radio" name="mode" value="step" checked /> <span data-i18n="sail.modeStep"></span></label>
+          <label><input type="radio" name="mode" value="whole" /> <span data-i18n="sail.modeWhole"></span></label>
+        </fieldset>
+      </section>
+
+      <div class="intro">
+        <svg class="pirate-avatar" id="intro-pirate" viewBox="-34 -34 68 68" aria-hidden="true"></svg>
+        <p id="intro"></p>
+      </div>
+      <div class="hints" id="hints"></div>
+
+      <div class="layout">
+        <div class="map-wrap">
+          <p class="map-label" id="map-label-a" hidden data-i18n="differ.chartA"></p>
+          <svg id="map" viewBox="0 0 640 380" role="group" data-i18n-aria="map.aria" data-text-target="map-text"></svg>
+          <details class="map-text"><summary data-i18n="map.text.summary"></summary><ul id="map-text"></ul></details>
+          <p class="map-label" id="map-label-b" hidden data-i18n="differ.chartB"></p>
+          <svg id="map2" viewBox="0 0 640 380" role="group" data-i18n-aria="differ.chartB" data-text-target="map2-text" hidden></svg>
+          <details class="map-text" id="map2-text-box" hidden><summary data-i18n="map.text.summary"></summary><ul id="map2-text"></ul></details>
+          <p class="legend" id="legend"></p>
+        </div>
+
+        <!-- Sail mode -->
+        <aside class="panel" id="sail-panel">
+          <div class="rules task" id="sail-task" hidden aria-live="polite"></div>
+          <div class="rules" id="sail-rules" hidden></div>
+          <div class="deck">
+            <div class="deck-head"><div class="deck-label" id="deck-label"></div><span id="sail-notation"></span></div>
+            <div class="parrots" id="deck"></div>
+          </div>
+          <div class="buttons" id="parrot-buttons"></div>
+          <p class="kbd-note" data-i18n="sail.keys"></p>
+          <div class="buttons" id="controls"></div>
+          <div class="status" id="status" aria-live="polite"></div>
+          <ol class="log" id="log"></ol>
+        </aside>
+
+        <!-- Chart (build) mode -->
+        <aside class="panel" id="build-panel" hidden>
+          <div class="goal" id="build-goal"></div>
+          <p class="muted small-text" id="build-rules"></p>
+          <div class="buttons tools-row" id="build-tools"></div>
+          <div class="buttons" id="build-colors"></div>
+          <p class="hint" id="build-hint"></p>
+          <p class="build-message" id="build-message" hidden aria-live="polite"></p>
+          <section class="island-editor" id="build-island" hidden></section>
+          <div class="buttons" id="build-history"></div>
+          <p class="muted" id="build-size"></p>
+          <div class="buttons" id="build-check"></div>
+          <div class="status" id="build-result" hidden aria-live="polite"></div>
+        </aside>
+
+        <!-- Merge the islands -->
+        <aside class="panel" id="merge-panel" hidden></aside>
+
+        <!-- Predict the voyage -->
+        <aside class="panel" id="predict-panel" hidden></aside>
+
+        <!-- Spot the difference -->
+        <aside class="panel" id="differ-panel" hidden>
+          <div class="goal" id="differ-goal"></div>
+          <div class="buttons">
+            <input type="text" id="differ-word" data-i18n-aria="differ.wordAria" data-i18n-placeholder="test.placeholder" autocomplete="off" dir="ltr" />
+          </div>
+          <div class="buttons" id="differ-buttons"></div>
+          <div class="status" id="differ-result" hidden aria-live="polite"></div>
+          <div id="differ-logs"></div>
+        </aside>
+
+        <!-- Code (regex) mode -->
+        <aside class="panel" id="regex-panel" hidden>
+          <div class="goal" id="code-goal"></div>
+          <div class="regex-input" id="code-input"></div>
+          <div class="buttons" id="code-check"></div>
+          <div class="status" id="code-result" hidden aria-live="polite"></div>
+          <h3 class="panel-heading" data-i18n="code.compare"></h3>
+          <p class="muted small-text" data-i18n="code.compareExplain"></p>
+          <div class="buttons">
+            <input type="text" id="code-word" data-i18n-aria="code.compareAria" data-i18n-placeholder="test.placeholder" autocomplete="off" dir="ltr" />
+          </div>
+          <div class="buttons" id="code-compare"></div>
+          <div class="status" id="code-voyage" hidden aria-live="polite"></div>
+          <ol class="log" id="code-log"></ol>
+        </aside>
+      </div>
+
+      <section class="notes" id="refs" hidden>
+        <h2 data-i18n="refs.title"></h2>
+        <div class="refs-grid" id="refs-grid"></div>
+      </section>
+
+      <section class="notes" id="build-extra" hidden>
+        <h2 data-i18n="test.title"></h2>
+        <p class="muted" data-i18n="test.explain"></p>
+        <div class="buttons">
+          <input type="text" id="test-word" data-i18n-aria="test.aria" data-i18n-placeholder="test.placeholder" autocomplete="off" />
+        </div>
+        <div class="buttons" id="test-parrots"></div>
+        <div class="status" id="test-status" hidden aria-live="polite"></div>
+        <ol class="log" id="test-log"></ol>
+      </section>
+
+      <details class="tools">
+        <summary data-i18n="tools.summary"></summary>
+        <dl id="tools"></dl>
+        <p><a href="designer.html" data-i18n="tools.designer"></a></p>
+      </details>
+    </section>
+  </div>
+
+  <dialog id="concept" class="concept-card">
+    <div id="concept-body"></div>
+  </dialog>
+
+  <script src="strings/en.js"></script>
+  <script src="strings/he.js"></script>
+  <script src="i18n.js"></script>
+  <script src="automaton.js"></script>
+  <script src="regex.js"></script>
+  <script src="voyage.js"></script>
+  <script src="goals.js"></script>
+  <script src="editor.js"></script>
+  <script src="levels.js"></script>
+  <script src="chapters.js"></script>
+  <script src="campaign.js"></script>
+  <script src="custom.js"></script>
+  <script src="theme.js"></script>
+  <script src="routing.js"></script>
+  <script src="mapview.js"></script>
+  <script src="ui.js"></script>
+  <script src="islandtext.js"></script>
+  <script src="sail.js"></script>
+  <script src="chartcanvas.js"></script>
+  <script src="build.js"></script>
+  <script src="regexinput.js"></script>
+  <script src="regexmode.js"></script>
+  <script src="predict.js"></script>
+  <script src="differ.js"></script>
+  <script src="merge.js"></script>
+  <script src="home.js"></script>
+  <script src="play.js"></script>
+</body>
+</html>

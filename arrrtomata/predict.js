@@ -1,0 +1,164 @@
+/*
+ * Arrrtomata — predict mode: for each voyage of the level, predict how it ends (DFA levels:
+ * treasure / stranded / lost) or where the ships end up (clone levels: click islands), then
+ * watch it sail parrot by parrot. A run with every prediction right completes the level;
+ * a new run shuffles the voyages.
+ */
+const PredictMode = (() => {
+  const U = ArghUI;
+  const { $, t } = U;
+  const state = { level: null, order: [], i: 0, phase: 'ask', picked: new Set(), right: 0, res: null, step: 0, run: null };
+  const map = () => state.level.map;
+  const ask = () => state.level.goal.ask || (state.level.kind === 'nfa' ? 'fleet' : 'outcome');
+  const word = () => state.level.goal.rounds[state.order[state.i]];
+  const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  function leave() { state.run = null; }
+
+  function enter(level) {
+    leave();
+    state.level = level;
+    startRun(false);
+  }
+
+  function startRun(shuffle) {
+    const n = state.level.goal.rounds.length;
+    state.order = [...Array(n).keys()];
+    if (shuffle) {
+      for (let i = n - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.order[i], state.order[j]] = [state.order[j], state.order[i]];
+      }
+    }
+    Object.assign(state, { i: 0, right: 0 });
+    newRound();
+  }
+
+  function newRound() {
+    Object.assign(state, { phase: 'ask', picked: new Set(), res: null, step: 0, run: null });
+    render();
+  }
+
+  async function lockIn(answer) {
+    state.res = Goals.checkPredict(state.level, word(), answer);
+    if (state.res.pass) state.right++;
+    state.phase = 'reveal';
+    state.step = 0;
+    const run = (state.run = {});
+    const trace = state.res.trace;
+    render();
+    // Sail the voyage parrot by parrot (instantly if the player prefers reduced motion).
+    for (let s = 1; s < trace.length; s++) {
+      state.step = s;
+      renderPanel();
+      await MapView.animate($('map'), map(), trace[s], mapOptions());
+      if (state.run !== run) return; // left the level, or a new round began
+      if (!reducedMotion()) await new Promise((r) => setTimeout(r, 120));
+    }
+    state.phase = 'verdict';
+    render();
+  }
+
+  function next() {
+    if (state.i + 1 < state.order.length) {
+      state.i++;
+      newRound();
+    } else {
+      state.phase = 'done';
+      if (state.right === state.order.length) U.markSolved(state.level.id, 0);
+      render();
+    }
+  }
+
+  function mapOptions() {
+    const rec = state.res && state.phase !== 'ask' && state.phase !== 'done' ? state.res.trace[state.step] : null;
+    return {
+      parrots: U.PARROTS,
+      fleet: rec ? rec.set : [],
+      lastStep: rec,
+      celebrate: state.phase === 'verdict' && state.res.actual.outcome === 'treasure',
+      marked: ask() === 'fleet' ? state.picked : null,
+      onIslandMenu: (id, el) => IslandText.edit(state.level, id, el, render),
+      onIsland: (id) => {
+        if (state.phase !== 'ask' || ask() !== 'fleet') return;
+        if (state.picked.has(id)) state.picked.delete(id);
+        else state.picked.add(id);
+        render();
+      },
+    };
+  }
+
+  function drawMap() {
+    MapView.draw($('map'), map(), mapOptions());
+  }
+
+  function wordView(w) {
+    const box = U.htmlEl('div', { class: 'predict-word' });
+    if (!w) return (box.appendChild(U.htmlEl('span', { class: 'empty' }, t('word.empty'))), box);
+    // Before sailing every parrot waits on deck; while sailing, the spoken ones are solid.
+    const asking = state.phase === 'ask';
+    const spoken = asking ? '' : w.slice(0, state.step);
+    const waiting = asking ? w : w.slice(state.step);
+    box.appendChild(U.deck(spoken, waiting, { solidWaiting: asking }));
+    return box;
+  }
+
+  function renderPanel() {
+    const box = $('predict-panel');
+    const total = state.order.length;
+    if (state.phase === 'done') {
+      const perfect = state.right === total;
+      box.replaceChildren(
+        U.htmlEl('div', { class: `status ${perfect ? 'win' : 'lose'}` }, perfect ? t('predict.perfect') : t('predict.score', { right: state.right, total })),
+        ...(perfect ? [] : [U.htmlEl('p', { class: 'muted small-text' }, t('predict.againNote'))]),
+        U.htmlEl('div', { class: 'buttons' }),
+      );
+      box.lastChild.appendChild(U.button(t('predict.again'), () => startRun(true), { primary: !perfect }));
+      return;
+    }
+    const parts = [
+      U.htmlEl('div', { class: 'deck-head' }, ''),
+      U.htmlEl('p', { class: 'level-chapter' }, t('predict.round', { n: state.i + 1, total })),
+      wordView(word()),
+    ];
+    if (state.phase === 'ask') {
+      if (ask() === 'outcome') {
+        parts.push(U.htmlEl('p', {}, t('predict.askOutcome')));
+        const row = U.htmlEl('div', { class: 'buttons predict-choices' });
+        for (const o of ['treasure', 'stranded', 'lost']) row.appendChild(U.button(t(`predict.choice.${o}`), () => lockIn({ outcome: o })));
+        parts.push(row);
+      } else {
+        parts.push(U.htmlEl('p', {}, t('predict.askFleet')));
+        const ids = map().islands.filter((i) => state.picked.has(i.id)).map((i) => i.id);
+        parts.push(U.htmlEl('p', { class: 'muted' }, ids.length ? t('predict.picked', { islands: U.names(map(), ids) }) : t('predict.pickedNone')));
+        parts.push(U.button(t('predict.lock'), () => lockIn({ fleet: [...state.picked] }), { primary: true }));
+      }
+    } else {
+      const trace = state.res.trace;
+      parts.push(U.htmlEl('ol', { class: 'log' }, ...[]));
+      parts[parts.length - 1].replaceChildren(...trace.slice(0, state.step + 1).map((rec, i) => U.htmlEl('li', {}, U.describeStep(map(), rec, i))));
+      if (state.phase === 'verdict') {
+        const { actual } = state.res;
+        const lines = [t(state.res.pass ? 'predict.right' : 'predict.wrong'), t('predict.actual', { outcome: U.outcomeText(map(), actual.outcome, actual.fleet) })];
+        if (ask() === 'fleet') lines.push(actual.fleet.length ? t('predict.actualFleet', { islands: U.names(map(), actual.fleet) }) : t('predict.actualNone'));
+        const verdict = U.htmlEl('div', { class: `status ${state.res.pass ? 'win' : 'lose'}`, 'aria-live': 'polite' });
+        verdict.replaceChildren(...lines.map((l) => U.htmlEl('div', {}, l)));
+        parts.push(verdict);
+        const last = state.i + 1 === state.order.length;
+        parts.push(U.htmlEl('div', { class: 'buttons' }));
+        parts[parts.length - 1].appendChild(U.button(t(last ? 'predict.finish' : 'predict.next'), next, { primary: true }));
+      }
+    }
+    parts[0].append(U.htmlEl('span'), U.notationToggle());
+    box.replaceChildren(...parts);
+  }
+
+  function render() {
+    drawMap();
+    renderPanel();
+  }
+
+  document.addEventListener('arghh:notation', () => { if (state.level && !$('predict-panel').hidden) renderPanel(); });
+
+  return { enter, leave };
+})();

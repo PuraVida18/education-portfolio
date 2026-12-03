@@ -37,11 +37,21 @@
   <div class="wrap">
     <h1>Interactive lessons in math &amp; computer science</h1>
     <p class="byline">by Ari Wonsover Malca</p>
-    <p class="lede">Four lessons I designed and built, each around one idea the learner works out by doing. They predict, build or guess first, and the formal statement comes after.
+    <p class="lede">Five lessons I designed and built, each around one idea the learner works out by doing. They predict, build or guess first, and the formal statement comes after.
       Every answer is checked by code rather than matched against a fixed key, so learners can reach an answer their own way.</p>
 
 
     <div class="grid">
+      <article class="proj" style="--c:#c2410c">
+        <span class="tag">Computer Science · Automata</span>
+        <h2>Arrrtomata</h2>
+        <p>A pirate game about finite automata. A map of islands is the automaton: parrots squawk colors, the ship follows the routes of those colors, and the voyage wins only if it ends on a treasure island. Its 35 levels go from sailing a DFA to drawing one, then to NFAs (a cloning machine splits the ship), regular expressions, and a language no map can recognize.</p>
+        <p class="meta"><strong>For:</strong> beginners meeting automata, with an optional Captain's Academy (minimization, closure under ∩, ∪ and complement, the subset construction, non-regular languages) for students in a first automata course.</p>
+        <div class="decision"><strong>Every wrong answer becomes a voyage:</strong> when a map or a regular expression is wrong, the game finds the shortest voyage on which it goes wrong, and the learner can sail it on their own map. Players can rename islands to say what each one remembers, which is how the game teaches what a state is.</div>
+        <div class="decision"><strong>Many kinds of level:</strong> sail, predict a voyage, spot the difference between two maps, draw the map (scored against the smallest DFA), write the regular expression, and merge islands. A level designer checks new levels, and teachers can share practice sets by link.</div>
+        <a class="open" href="arrrtomata/index.html">Open Arrrtomata →</a>
+      </article>
+
       <article class="proj" style="--c:#2563eb">
         <span class="tag">Computer Science · Algorithms</span>
         <h2>DP Studio</h2>
@@ -94,7 +104,7 @@
       </article>
     </div>
 
-    <footer>Built with plain HTML, CSS and JavaScript, with no build step. Source code: <a href="https://github.com/puravida18/education-portfolio">github.com/puravida18/education-portfolio</a>. Three of the projects work fully offline; Topo-Logic loads its graph-drawing library from a CDN, so it needs an internet connection.<br>SET® is a registered trademark of its owner; Triples Lab is not affiliated with or endorsed by the makers of SET, and its card designs are original.</footer>
+    <footer>Built with plain HTML, CSS and JavaScript, with no build step. Source code: <a href="https://github.com/puravida18/education-portfolio">github.com/puravida18/education-portfolio</a>. Every project except Topo-Logic works fully offline; Topo-Logic loads its graph-drawing library from a CDN, so it needs an internet connection.<br>SET® is a registered trademark of its owner; Triples Lab is not affiliated with or endorsed by the makers of SET, and its card designs are original.</footer>
   </div>
 </body>
 </html>
