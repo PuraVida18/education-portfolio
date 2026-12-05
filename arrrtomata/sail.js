@@ -162,8 +162,12 @@ const SailMode = (() => {
   function renderTask() {
     const box = $('sail-task');
     const tasks = state.level.goal.tasks || [];
-    box.hidden = !tasks.length;
-    if (!tasks.length) return;
+    box.hidden = false;
+    if (!tasks.length) {
+      // No quest: the goal of every sail level.
+      box.replaceChildren(U.htmlEl('strong', {}, t('build.goal')), document.createTextNode(t('task.win')));
+      return;
+    }
     box.replaceChildren(
       U.htmlEl('strong', {}, t('task.label', { n: state.task + 1, total: tasks.length })),
       document.createTextNode(` ${t(`task.${currentTask()}`)}`),

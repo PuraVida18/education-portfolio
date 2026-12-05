@@ -42,6 +42,9 @@
   const levelById = (id) => ArghLevels.LEVELS.find((l) => l.id === id);
   const status = () => Campaign.status(ArghChapters, U.progress, { unlockAll });
   const seenKey = (chapterId) => `arghhtomata:concept-seen:${chapterId}`;
+  const howToKey = (type) => `arghhtomata:howto-seen:${type}`;
+  /** The level's play type: impossible levels are played in the map editor. */
+  const playType = (level) => (level.goal.type === 'impossible' ? 'build' : level.goal.type);
   const state = { chapter: null, level: null, hintsShown: 0 };
 
   function show(screen) {
@@ -109,6 +112,7 @@
     $('level-nav').replaceChildren(
       U.button(t('level.back'), () => { location.hash = ch.track === 'custom' ? '#/' : `#/chapter/${ch.id}`; }),
       ...(ch.track === 'custom' ? [] : [U.button(t('level.concept'), () => HomeScreen.showConcept(ch.id))]),
+      U.button(t('level.howto'), () => HomeScreen.showHowTo(playType(lv), lv)),
       U.button(t('level.prev'), () => { location.hash = `#/level/${prev}`; }, { enabled: !!prev }),
       // On a chapter's last level there is no next level; "Chapter map" is already the first button.
       ...(next ? [U.button(t('level.next'), () => { location.hash = `#/level/${next}`; }, { primary: solved })] : []),
@@ -125,7 +129,7 @@
     state.chapter = ch.id;
     state.hintsShown = 0;
     show('level');
-    const type = level.goal.type === 'impossible' ? 'build' : level.goal.type; // impossible levels use the chart editor
+    const type = playType(level);
     $('intro').textContent = level.intro;
     const panels = { sail: 'sail-panel', build: 'build-panel', regex: 'regex-panel', predict: 'predict-panel', differ: 'differ-panel', merge: 'merge-panel' };
     for (const [k, id] of Object.entries(panels)) $(id).hidden = k !== type;
@@ -147,10 +151,16 @@
       merge: () => MergeMode.enter(level),
       sail: () => SailMode.enter(level, options),
     })[type]();
+    // First time in a chapter: its concept card. First time with a level type: how to play it
+    // (after the concept card, if both are due).
+    const howTo = !localStorage.getItem(howToKey(type));
+    if (howTo) localStorage.setItem(howToKey(type), '1');
+    const showHowTo = () => HomeScreen.showHowTo(type, level);
     if (ch.track !== 'custom' && !localStorage.getItem(seenKey(ch.id))) {
       localStorage.setItem(seenKey(ch.id), '1');
       HomeScreen.showConcept(ch.id);
-    }
+      if (howTo) $('concept').addEventListener('close', () => setTimeout(showHowTo, 0), { once: true });
+    } else if (howTo) showHowTo();
   }
 
   // ---------------------------------------------------------------- routing

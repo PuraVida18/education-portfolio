@@ -103,6 +103,9 @@ const PredictMode = (() => {
     return box;
   }
 
+  /** The endings a voyage on this map can have (no "lost at sea" when every island has every route). */
+  const choices = (m) => ['treasure', 'stranded', ...(Automaton.missingRoutes(m).length ? ['lost'] : [])];
+
   function renderPanel() {
     const box = $('predict-panel');
     const total = state.order.length;
@@ -116,8 +119,12 @@ const PredictMode = (() => {
       box.lastChild.appendChild(U.button(t('predict.again'), () => startRun(true), { primary: !perfect }));
       return;
     }
+    const goal = U.htmlEl('div', { class: 'goal' });
+    goal.append(U.htmlEl('strong', {}, t('build.goal')), t(ask() === 'fleet' ? 'predict.goalFleet' : 'predict.goal'));
+    const head = U.htmlEl('div', { class: 'deck-head' }, '');
     const parts = [
-      U.htmlEl('div', { class: 'deck-head' }, ''),
+      goal,
+      head,
       U.htmlEl('p', { class: 'level-chapter' }, t('predict.round', { n: state.i + 1, total })),
       wordView(word()),
     ];
@@ -125,7 +132,13 @@ const PredictMode = (() => {
       if (ask() === 'outcome') {
         parts.push(U.htmlEl('p', {}, t('predict.askOutcome')));
         const row = U.htmlEl('div', { class: 'buttons predict-choices' });
-        for (const o of ['treasure', 'stranded', 'lost']) row.appendChild(U.button(t(`predict.choice.${o}`), () => lockIn({ outcome: o })));
+        // "Lost at sea" is a choice only where it can happen: on maps with a missing route.
+        for (const o of choices(map())) {
+          const b = U.button(t(`predict.choice.${o}`), () => lockIn({ outcome: o }));
+          b.title = t(`howto.option.${o}`);
+          b.setAttribute('aria-description', t(`howto.option.${o}`));
+          row.appendChild(b);
+        }
         parts.push(row);
       } else {
         parts.push(U.htmlEl('p', {}, t('predict.askFleet')));
@@ -149,7 +162,7 @@ const PredictMode = (() => {
         parts[parts.length - 1].appendChild(U.button(t(last ? 'predict.finish' : 'predict.next'), next, { primary: true }));
       }
     }
-    parts[0].append(U.htmlEl('span'), U.notationToggle());
+    head.append(U.htmlEl('span'), U.notationToggle());
     box.replaceChildren(...parts);
   }
 
@@ -160,5 +173,5 @@ const PredictMode = (() => {
 
   document.addEventListener('arghh:notation', () => { if (state.level && !$('predict-panel').hidden) renderPanel(); });
 
-  return { enter, leave };
+  return { enter, leave, choices };
 })();

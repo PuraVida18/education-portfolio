@@ -20,6 +20,7 @@
  *     sunk ships bubble, currents drift), then the map is drawn as with draw(). Skipped when the
  *     player prefers reduced motion. A later draw() or animate() on the same svg cancels it.
  *   MapView.point(svg, event) → {x, y} in map coordinates.
+ *   MapView.cancelHold() forgets a pending press and hold (e.g. once the press turned into a drag).
  */
 const MapView = (() => {
   const NS = 'http://www.w3.org/2000/svg';
@@ -137,7 +138,8 @@ const MapView = (() => {
       const g = el('g', { class: 'island', tabindex: 0, role: 'button', 'data-focus-key': `i:${isl.id}`, 'aria-label': isl.treasure ? I18n.t('map.treasureAria', { island: label || isl.id }) : label || isl.id });
       if (opts.onIsland) g.addEventListener('pointerdown', (e) => opts.onIsland(isl.id, e));
       if (opts.onIslandKey) g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); opts.onIslandKey(isl.id, e); } });
-      if (opts.onIslandMenu) islandMenu(g, () => opts.onIslandMenu(isl.id, g));
+      // The map may be redrawn during the press, so the menu anchors to the island's live element.
+      if (opts.onIslandMenu) islandMenu(g, () => opts.onIslandMenu(isl.id, (g.isConnected ? g : svg.querySelector(`[data-focus-key="i:${isl.id}"]`)) || g));
       if (opts.marked?.has(isl.id)) g.appendChild(el('circle', { cx: isl.x, cy: isl.y, r: R + 13, fill: 'none', stroke: '#7c3aed', 'stroke-width': 3, 'stroke-dasharray': '6 4' }));
       g.appendChild(T.island(isl.x, isl.y, R, { id: isl.id, treasure: !!isl.treasure, fleet: fleet.has(isl.id), selected: opts.selected === isl.id }));
       g.appendChild(el('circle', { cx: isl.x, cy: isl.y, r: coarse() ? R + 12 : R, fill: 'transparent', class: 'island-hit' })); // stable click target (bigger for fingers)
@@ -165,17 +167,49 @@ const MapView = (() => {
    * or the Context Menu key / Shift+F10 on a focused island.
    */
   function islandMenu(g, open) {
-    g.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); open(); });
-    let timer = null;
-    let start = null;
+    g.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      // A touch long-press also fires contextmenu: our own hold handles that (and only while still).
+      if (hold.recent && performance.now() - hold.recent < 1500) return;
+      if (hold.timer) return;
+      open();
+    });
     g.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse') return;
-      start = { x: e.clientX, y: e.clientY };
-      timer = setTimeout(() => { timer = null; open(); }, 550);
+      cancelHold();
+      hold.id = e.pointerId;
+      hold.x = e.clientX;
+      hold.y = e.clientY;
+      hold.timer = setTimeout(() => {
+        hold.timer = null;
+        hold.recent = performance.now();
+        open();
+      }, HOLD_MS);
     });
-    g.addEventListener('pointermove', (e) => { if (timer && start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) (clearTimeout(timer), (timer = null)); });
-    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) g.addEventListener(ev, () => { if (timer) (clearTimeout(timer), (timer = null)); });
     g.addEventListener('keydown', (e) => { if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); open(); } });
+  }
+
+  /**
+   * The pending press and hold (one at a time). Its end is watched on the window, not on the island:
+   * a tap often redraws the map (replacing the island's element) or captures the pointer elsewhere,
+   * and then the island itself never hears the finger lift.
+   */
+  const HOLD_MS = 550;
+  const HOLD_SLOP = 10; // px: moving further means a drag, not a hold
+  const hold = { id: null, x: 0, y: 0, timer: null, recent: 0 };
+  function cancelHold() {
+    if (hold.timer) clearTimeout(hold.timer);
+    hold.timer = null;
+    hold.id = null;
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pointermove', (e) => {
+      if (hold.timer && e.pointerId === hold.id && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > HOLD_SLOP) cancelHold();
+    }, true);
+    for (const ev of ['pointerup', 'pointercancel']) {
+      window.addEventListener(ev, (e) => { if (e.pointerId === hold.id) cancelHold(); }, true);
+    }
   }
 
   /** An island's name on one line, or two if it is long (split at a space near the middle). */
@@ -292,5 +326,5 @@ const MapView = (() => {
     return { x: q.x, y: q.y };
   }
 
-  return { draw, animate, describe, point, RADIUS: R };
+  return { draw, animate, describe, point, cancelHold, RADIUS: R };
 })();

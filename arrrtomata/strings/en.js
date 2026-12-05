@@ -73,6 +73,45 @@ ArghStrings.en = {
   'level.noHints': 'The parrot has no hints for this level.',
   'level.allHints': 'That was the last hint.',
   'level.concept': '📜 Concept card',
+  'level.howto': "❓ How to play",
+  'howto.sail': [
+    "Press a parrot button: the ship follows that color's route at once. Add as many parrots as you like.",
+    "When you're done, press “{anchor}”: the voyage ends where the ship is.",
+    "You win if the voyage ends on treasure (an island with a red X). “{undo}” takes back the last parrot; “{restart}” starts a new voyage.",
+    "Prefer to plan ahead? Switch to “{whole}”, load the parrots, then press “{setSail}”.",
+  ],
+  'howto.predict.read': "The parrots for each voyage are already chosen: you'll see them on deck.",
+  'howto.predict.outcome': "Before the ship sails, choose how the voyage will end:",
+  'howto.predict.fleet': "Before the ship sails, tap every island where a ship will be when the parrots are done (tap again to unselect). Then press “{lock}”.",
+  'howto.predict.watch': "Watch the voyage, then go on to the next one. Get every voyage right in one run to finish the level.",
+  'howto.option.treasure': "the voyage ends on an island with treasure (a red X)",
+  'howto.option.stranded': "the voyage ends on an island without treasure",
+  'howto.option.lost': "a parrot calls a color that has no route from the ship's island, so the ship is lost",
+  'howto.build': [
+    "{island}: choose this tool, then click the sea.",
+    "{route}: choose this tool and a parrot color, then click the island where the route starts and the island where it ends, or drag from one to the other. Ending on the same island makes a loop.",
+    "{move}: click an island to bury treasure on it or make it the starting harbor; drag it to move it. {del} removes an island or a route.",
+    "Try voyages under “{test}”, below the map. When you're ready, press “{check}”.",
+  ],
+  'howto.buildClones': "On this map, cloning machines are allowed: draw two routes of the same color from one island. To draw a sea current, choose the grey “{current}” color.",
+  'howto.differ': [
+    "Choose a voyage: type the parrots' letters, or press the parrot buttons.",
+    "Press “{differSail}”: the same voyage sails on {mapA} and on {mapB}.",
+    "You win when the voyage finds treasure on one map but not on the other.",
+  ],
+  'howto.regex': [
+    "Write parrot code in the code box: type it, or press the buttons. Press and hold a button to see what it means.",
+    "To test it, type a voyage under “{compare}”: you'll see what the map does with it, and whether your code matches it.",
+    "When you're ready, press “{codeCheck}”.",
+  ],
+  'howto.merge': [
+    "Click two islands: a dashed ring marks each one.",
+    "Press “{merge}”. If the two behave the same, they become one island; if not, you'll see a voyage that tells them apart.",
+    "Keep merging until no two islands are alike.",
+  ],
+  'howto.rename': "On every level: right-click an island (or press and hold it) to give it a name of your own.",
+  'predict.goal': "Predict how every voyage ends, all of them right in one run.",
+  'predict.goalFleet': "Predict where the ships end up after every voyage, all of them right in one run.",
 
   'concept.inCs': 'In computer science',
   'concept.close': "Let's sail",
@@ -152,7 +191,7 @@ ArghStrings.en = {
   'build.tool.delete': '🗑 Delete',
   'build.hint.move': 'Drag islands to move them. Click an island to edit it.',
   'build.hint.island': 'Click the sea to add an island.',
-  'build.hint.routeStart': 'Click the island where the {color} route starts.',
+  'build.hint.routeStart': "Click the island where the {color} route starts, or drag from it to the island where it ends.",
   'build.hint.routeEnd': 'From {island}: click the island this {color} route goes to (the same island makes a loop). Esc cancels.',
   'build.hint.delete': 'Click an island, or a route’s letter, to delete it.',
   'build.undo': '↶ Undo',
@@ -229,7 +268,7 @@ ArghStrings.en = {
   'refs.complement': 'The map to turn around',
   'refs.clone': 'The clone map',
   'labels.note': 'Name each island by a set of clone-map islands, like {A,B} (click an island, then edit its name).',
-  'impossible.goal': 'Treasure exactly when there are as many red parrots as blue ones (any number).',
+  'impossible.goal': "Find out whether a map can find treasure exactly when there are as many red parrots as blue ones (any number).",
   'impossible.giveUp': '🏳 No map can do this',
   'impossible.giveUpNote': 'Check at least one map first.',
   'impossible.solved': 'Right: no map can do it. A map only remembers which island the ship is on, so among r, rr, rrr, … two different counts always end in the same place, and from there it treats rⁱbⁱ and rʲbⁱ alike.',
@@ -262,7 +301,7 @@ ArghStrings.en = {
   'level.label-memory.island.P2': "2 reds (mod 5)",
   'level.label-memory.island.P1': "1 red (mod 5)",
   'level.label-memory.island.P0': "0 reds (mod 5)",
-  'level.label-memory.intro': "A map can only remember one thing: which island the ship is on. Here, every red parrot moves the ship one island around the circle, and blue parrots don’t count, so each island remembers the number of reds so far, modulo 5. Four islands already have names that say what they remember. One has no name yet: right-click it (or press and hold) and give it a name of your own. You can rename islands like this on every map in the game.",
+  'level.label-memory.intro': "A map can only remember one thing: which island the ship is on. Here, each red parrot moves the ship one island around the circle, and blue parrots don’t count. So each island remembers how many reds there have been, counted like a clock with 5 hours: after 5 reds the ship is back where it started (in math: the number of reds modulo 5). Four islands already have names that say what they remember. The fifth has no name under it: right-click it (or press and hold it) and give it a name of your own.",
   'level.label-memory.hints': [
     "Count the red parrots: each one moves the ship one island along the circle.",
     "The unnamed island is reached after 4 reds (or 9, or 14, …). What would you call it?",
@@ -566,8 +605,8 @@ ArghStrings.en = {
   'chapter.drawing-charts.story': 'A storm has soaked Ada’s maps, but she remembers which voyages found treasure. Now she has to draw new maps that lead to treasure for exactly the right voyages. Paper is scarce, so the fewer islands and routes, the better.',
   'chapter.drawing-charts.conceptTitle': 'What does each island remember?',
   'chapter.drawing-charts.concept': [
-    'A map can’t remember the whole voyage. It only knows which island the ship is on. So each island stands for one thing worth remembering, like “the last parrot was red” or “an odd number of reds so far”.',
-    'Write that down in each island’s notes. If two islands would remember the same thing, one of them is enough.',
+    "A map can’t remember the whole voyage. It only knows which island the ship is on. So each island stands for one thing worth remembering, like “the last parrot was red” or “an odd number of reds so far”.",
+    "Write that down as the island’s name: right-click it, or press and hold. If two islands would remember the same thing, one of them is enough.",
   ],
   'chapter.drawing-charts.cs': [
     'Designing a DFA means deciding what each state remembers about the input so far.',
@@ -751,7 +790,7 @@ ArghStrings.en = {
   ],
 
   'level.chart-three-lagoons.title': "Bermuda Triangle",
-  'level.chart-three-lagoons.intro': 'The three lagoons are drawn and their clues are written in. Finish the map: every lagoon needs a red and a blue route. The treasure is found when the number of red parrots is a multiple of 3.',
+  'level.chart-three-lagoons.intro': "The three lagoons are already drawn and locked (🔒). Click a lagoon to read its clue. Finish the map: every lagoon needs a red and a blue route. The treasure is found when the number of red parrots is a multiple of 3.",
   'level.chart-three-lagoons.describe': 'Treasure exactly when the number of red parrots is 0, 3, 6, …',
   'level.chart-three-lagoons.island.Z': 'Lagoon 0',
   'level.chart-three-lagoons.island.O': 'Lagoon 1',
@@ -766,7 +805,7 @@ ArghStrings.en = {
   ],
 
   'level.chart-cloning.title': "Build Your Own Cloning Machine",
-  'level.chart-cloning.intro': 'This map may use cloning machines: an island can have several routes of the same color, and you win if any clone ends on treasure. Treasure exactly when the second-to-last parrot is red. Clones let you do it with fewer islands than any DFA.',
+  'level.chart-cloning.intro': "This map may use cloning machines: draw two routes of the same color from one island, and the ship splits there. You win if any clone ends on treasure. Here: treasure exactly when the second-to-last parrot is red. Clones let you do it with fewer islands than a map without them.",
   'level.chart-cloning.describe': 'Treasure exactly when the second-to-last parrot is red.',
   'level.chart-cloning.island.A': 'Old Harbor',
   'level.chart-cloning.hints': [
@@ -776,7 +815,7 @@ ArghStrings.en = {
   ],
 
   'level.code-concat.title': "Find the Expression",
-  'level.code-concat.intro': 'The rival captain’s map has only one winning voyage. Write it in parrot code: letters stand for parrots, in order.',
+  'level.code-concat.intro': "The rival captain’s map has only one winning voyage. Write it in parrot code, in the code box: letters stand for parrots, in order (type them, or press the buttons).",
   'level.code-concat.island.A': "",
   'level.code-concat.island.B': "",
   'level.code-concat.island.C': "",
@@ -852,14 +891,14 @@ ArghStrings.en = {
   ],
 
   'level.predict-red-sky.title': "Predict: Last Parrot Standing",
-  'level.predict-red-sky.intro': 'Before the ship sails, say how each voyage will end: on treasure, stranded on an island without treasure, or lost at sea. Then watch it sail.',
+  'level.predict-red-sky.intro': "The parrots for each voyage are already chosen. Before the ship sails, predict how the voyage will end: 💰 on treasure (it ends on an island with a red X) or 🏝 stranded (it ends on an island without treasure). Then watch it sail.",
   'level.predict-red-sky.hints': [
     'On this map, only the last parrot matters.',
     'No parrots at all is a voyage too: the ship never leaves the Harbor.',
   ],
 
   'level.predict-straits.title': "Predict: Lost at Sea",
-  'level.predict-straits.intro': 'Not every island here has a route of every color. Say how each voyage ends before you watch it.',
+  'level.predict-straits.intro': "Not every island here has a route of every color, so a voyage can end a third way: 🫧 lost at sea, when a parrot calls a color that has no route from the ship’s island. Predict how each voyage ends before you watch it.",
   'level.predict-straits.hints': [
     'From the start there is only a red route, so a voyage that starts with blue is lost at once.',
     'From the middle island only blue leads on; from the treasure only red.',
@@ -889,7 +928,7 @@ ArghStrings.en = {
   ],
 
   'level.differ-lagoons.title': 'Two Kinds of Even',
-  'level.differ-lagoons.intro': 'Both maps have the treasure in East Lagoon, but they count different things. Find a voyage on which they disagree.',
+  'level.differ-lagoons.intro': "Both maps have the treasure on Island 0, but they count different things. Find a voyage on which they disagree.",
   'level.differ-lagoons.hints': [
     'On map A, only red parrots move the ship. On map B, blue ones move it too.',
     'Map A counts reds; map B counts all parrots.',
@@ -940,7 +979,7 @@ ArghStrings.en = {
   ],
 
   'level.captains-and.title': "Intersection Island",
-  'level.captains-and.intro': 'Captain Red digs only when the last parrot was red. Captain Blue digs only after an even number of blue parrots. Draw one map that finds treasure exactly when both of them would dig.',
+  'level.captains-and.intro': "Captain Red digs only when the last parrot was red: that’s Map 1, below the editor. Captain Blue digs only after an even number of blue parrots: Map 2. Draw one map that finds treasure exactly when both of them would dig.",
   'level.captains-and.describe': 'Treasure exactly when both reference maps end on treasure.',
   'level.captains-and.island.A': 'Harbor',
   'level.captains-and.hints': [
@@ -950,7 +989,7 @@ ArghStrings.en = {
   ],
 
   'level.captains-or.title': "Union Harbor",
-  'level.captains-or.intro': 'Same two captains, but now they’ll dig if either one of them wants to. Draw one map that finds treasure when at least one of the two maps ends on treasure.',
+  'level.captains-or.intro': "Same two captains (Map 1 and Map 2, below the editor), but now they’ll dig if either one of them wants to. Draw one map that finds treasure when at least one of the two maps ends on treasure.",
   'level.captains-or.describe': 'Treasure exactly when at least one reference map ends on treasure.',
   'level.captains-or.island.A': 'Harbor',
   'level.captains-or.hints': [
@@ -959,7 +998,7 @@ ArghStrings.en = {
   ],
 
   'level.captains-not.title': "Opposite Day",
-  'level.captains-not.intro': "On Opposite Day, the captain digs exactly where the Lost at Sea map says not to. Draw a map for every voyage that map does not reward, including the ones that are lost at sea there.",
+  'level.captains-not.intro': "On Opposite Day, the captain digs exactly where the Lost at Sea map (shown below the editor) says not to. Draw a map for every voyage that map does not reward, including the ones that are lost at sea there.",
   'level.captains-not.describe': 'Treasure exactly when the reference map does not end on treasure.',
   'level.captains-not.island.P': "",
   'level.captains-not.hints': [
@@ -969,7 +1008,7 @@ ArghStrings.en = {
   ],
 
   'level.one-ship-bet.title': "Dismantle the Cloning Machine",
-  'level.one-ship-bet.intro': 'Here is the clone map from “Build Your Own Cloning Machine”. Redraw it for a single ship, and name each of your islands by the set of clone islands it stands for, like {A} or {A,B}.',
+  'level.one-ship-bet.intro': "Below the editor is the clone map from “Build Your Own Cloning Machine”; its islands are A, B and C. Redraw it for a single ship, and name each of your islands (right-click, or press and hold) by the set of clone islands it stands for, like {A} or {A,B}.",
   'level.one-ship-bet.describe': 'The same voyages as the clone map, with one ship, and every island named by its set.',
   'level.one-ship-bet.island.S': "{A}",
   'level.one-ship-bet.hints': [
@@ -979,7 +1018,7 @@ ArghStrings.en = {
   ],
 
   'level.one-ship-current.title': "ε-Closure Cove",
-  'level.one-ship-current.intro': 'This clone map has a sea current right at the harbor. Redraw it for a single ship, naming each island by its set of clone islands. Remember that currents act straight away.',
+  'level.one-ship-current.intro': "The clone map below the editor (islands P, R and G) has a sea current right at the harbor. Redraw it for a single ship, and name each of your islands (right-click, or press and hold) by its set of clone islands. Remember that currents act straight away.",
   'level.one-ship-current.describe': 'The same voyages as the clone map, with one ship, and every island named by its set.',
   'level.one-ship-current.island.S': 'Start',
   'level.one-ship-current.hints': [
@@ -998,7 +1037,7 @@ ArghStrings.en = {
   ],
 
   'level.hoard-endless.title': "A Treasure with No Possible Map",
-  'level.hoard-endless.intro': 'The legend: treasure whenever the parrots have squawked as many reds as blues, with no limit at all. Draw a map and check it. Then try again, bigger. When you think you know the truth, say so.',
+  'level.hoard-endless.intro': "The legend: treasure whenever the parrots have squawked as many reds as blues, with no limit at all. Draw a map and check it. Then try again, bigger. When you think you know the truth, press “🏳 No map can do this” (it works after your first check).",
   'level.hoard-endless.island.A': "",
   'level.hoard-endless.hints': [
     'Try maps that count: one island for “one more red than blue”, one for “two more”, and so on.',

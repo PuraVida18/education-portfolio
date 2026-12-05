@@ -188,5 +188,53 @@ const HomeScreen = (() => {
     close.focus();
   }
 
-  return { drawMap, renderDetail, renderCustom, showConcept, badge };
+  /**
+   * The "How to play" card for a level type (sail, predict, build, differ, regex, merge): which
+   * buttons to press, in what order. Lines depend on the level's map, so the card never mentions
+   * something the level doesn't have (e.g. "lost at sea" on a map where it can't happen).
+   */
+  function showHowTo(type, level) {
+    const dlg = $('concept');
+    // Button names are filled in from their own strings, so the card always matches the screen.
+    const L = {
+      anchor: t('sail.anchor'), undo: t('sail.undo'), restart: t('sail.restart'), whole: t('sail.modeWhole'), setSail: t('sail.setSail'),
+      lock: t('predict.lock'), island: t('build.tool.island'), route: t('build.tool.route'), move: t('build.tool.move'), del: t('build.tool.delete'),
+      test: t('test.title'), check: t('build.check'), current: t('parrot.current'), differSail: t('differ.sail'), mapA: t('differ.chartA'),
+      mapB: t('differ.chartB'), compare: t('code.compare'), codeCheck: t('code.check'), merge: t('merge.button'),
+    };
+    const steps = U.htmlEl('ol', { class: 'howto-steps' });
+    const item = (text) => { const li = U.htmlEl('li', {}, text); steps.appendChild(li); return li; };
+    if (type === 'predict') {
+      item(t('howto.predict.read'));
+      if ((level.goal.ask || (level.kind === 'nfa' ? 'fleet' : 'outcome')) === 'fleet') item(t('howto.predict.fleet', L));
+      else {
+        const li = item(t('howto.predict.outcome'));
+        const options = U.htmlEl('ul', { class: 'howto-options' });
+        for (const o of PredictMode.choices(level.map)) {
+          const row = U.htmlEl('li');
+          row.append(U.htmlEl('strong', {}, t(`predict.choice.${o}`)), `: ${t(`howto.option.${o}`)}`);
+          options.appendChild(row);
+        }
+        li.appendChild(options);
+      }
+      item(t('howto.predict.watch'));
+    } else {
+      for (const s of [].concat(t(`howto.${type}`, L))) item(s);
+      if (type === 'build' && level.kind === 'nfa') item(t('howto.buildClones', L));
+    }
+    const opener = document.activeElement;
+    dlg.addEventListener('close', () => { if (opener && document.contains(opener)) opener.focus(); }, { once: true });
+    const close = U.button(t('concept.close'), () => dlg.close(), { primary: true });
+    $('concept-body').replaceChildren(
+      U.htmlEl('p', { class: 'concept-chapter' }, t('level.howto')),
+      U.htmlEl('h2', {}, t(`designer.type.${type}`)),
+      steps,
+      U.htmlEl('p', { class: 'muted small-text' }, t('howto.rename')),
+      close,
+    );
+    if (!dlg.open) dlg.showModal();
+    close.focus();
+  }
+
+  return { drawMap, renderDetail, renderCustom, showConcept, showHowTo, badge };
 })();

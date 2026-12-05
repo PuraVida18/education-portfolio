@@ -24,6 +24,8 @@ A DFA level can set `requireComplete: true` to ask for the textbook definition: 
 ## The campaign
 The game opens on a **chapter map**. The main voyage has four chapters (First Voyages, Drawing Treasure Maps, The Cloning Machine, Regularrr Expressions). The optional **Captain's Academy** has four more that give the formal names of the ideas and go deeper. A chapter opens when the one before it is finished. Each chapter starts with a short story and a **concept card**, which explains the idea in game terms and then "in computer science" terms. Inside a level, **🦜 Ask the parrot** reveals the designer's hints one at a time. They are free.
 
+Every level tells the player two things. The **goal** is a "Goal:" line at the top of the side panel, on every level type. **How to play** is a card for each level type (sail, predict, draw, spot the difference, code, merge). It opens by itself the first time a player meets that type, after the chapter's concept card if both are due, and the **❓ How to play** button in the level bar reopens it. The card's lines follow the level: it names the real buttons, adds the cloning and current line only on NFA maps, and lists only the predict endings the map can have. A level's intro adds one sentence for any mechanic its type's card doesn't cover. Rule: never mention or offer an idea before the game has introduced it. For example, "Lost at sea" is a predict choice only on maps with a missing route.
+
 The Captain's Academy has four chapters, each unlocking after the main chapter it builds on:
 - **Merge the Islands** (minimization): pick two islands and merge them. If they don't behave the same, the game shows the shortest voyage that tells them apart. A level is done when the chart is as small as it can be.
 - **Two Captains** (closure properties): draw one chart for two charts at once (both, either) or for the opposite of one chart (which needs a sink island first). The reference charts are shown under the editor.
@@ -103,7 +105,7 @@ Every piece of text a player sees, including the engine's own messages, is a key
   - Maps are groups, not pictures, so their buttons stay reachable.
   - The concept card returns focus to where it was opened.
 - **Colors** are always paired with letters, and the palette is safe for color-blind players. Animation respects reduced motion.
-- **Touch:** on touch screens, buttons are at least 44 px tall and islands and route letters have larger tap areas. Routes are drawn by tapping two islands. Operator tips show on press-and-hold. The map only blocks page scrolling while a chart is being edited.
+- **Touch:** on touch screens, buttons are at least 44 px tall and islands and route letters have larger tap areas. Routes are drawn by tapping two islands, or by dragging from one island to another (ending on the start island makes a loop); this works with a mouse too. Press and hold an island, keeping it still, to rename it. A press that moves becomes a drag. A tap never opens the menu, even when it redraws the map. Operator tips show on press-and-hold. The map only blocks page scrolling while a chart is being edited.
 
 ## How routes are drawn
 `routing.js` decides each route's shape. A route never passes through an island other than its own two, never runs along another route, and keeps its line and letter off islands' names. Loops point up, nested when an island has several, and other routes bend around them. A test checks every map in the game, and random maps of the density players draw.

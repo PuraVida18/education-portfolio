@@ -1,7 +1,8 @@
 /*
  * Arrrtomata — an editable chart on an SVG: the tools (select & move, add island, draw route,
  * delete, and for designers lock), the parrot colors to draw with, dragging, route drawing with a
- * ghost line, and keyboard shortcuts. Every change goes through a MapEditor (editor.js).
+ * ghost line (tap the start island then the end island, or drag from one to the other; ending on
+ * the start island makes a loop), and keyboard shortcuts. Every change goes through a MapEditor (editor.js).
  * Used by chart levels (build.js) and by the designer page (designer.js).
  *
  *   const canvas = ChartCanvas.create({
@@ -19,7 +20,7 @@ const ChartCanvas = (() => {
     const { t } = U;
     const svg = o.svg;
     const tools = o.tools || ['move', 'island', 'route', 'delete'];
-    const st = { active: false, tool: 'move', color: null, selected: null, routeFrom: null, pointer: null, drag: null };
+    const st = { active: false, tool: 'move', color: null, selected: null, routeFrom: null, pointer: null, drag: null, routeDrag: null };
     const ed = () => o.editor();
     const changed = (res) => o.onChange(res);
     const rerender = () => (o.onRender ? o.onRender() : draw());
@@ -30,6 +31,8 @@ const ChartCanvas = (() => {
 
     function draw() {
       const from = st.routeFrom && ed().island(st.routeFrom);
+      const extra = o.mapOptions ? o.mapOptions() : {};
+      const menu = extra.onIslandMenu;
       MapView.draw(svg, ed().map, {
         parrots: U.PARROTS,
         selected: st.selected,
@@ -37,8 +40,29 @@ const ChartCanvas = (() => {
         onIslandKey,
         onRoute,
         ghost: from && st.pointer ? { from, to: st.pointer, color: st.color } : null,
-        ...(o.mapOptions ? o.mapOptions() : {}),
+        ...extra,
+        // Opening an island's menu (a press and hold) cancels whatever that press started.
+        ...(menu ? {
+          onIslandMenu: (id, element) => {
+            const pending = st.routeFrom || st.drag;
+            Object.assign(st, { drag: null, routeDrag: null, routeFrom: null, pointer: null });
+            if (pending) draw();
+            menu(id, (element.isConnected ? element : svg.querySelector(`[data-focus-key="i:${id}"]`)) || element);
+          },
+        } : {}),
       });
+    }
+
+    /** The island under a point of the map (within its click target), or null. */
+    function islandAt(p) {
+      const reach = MapView.RADIUS + (window.matchMedia?.('(pointer: coarse)').matches ? 12 : 0);
+      let best = null;
+      let bestD = Infinity;
+      for (const isl of ed().map.islands) {
+        const d = Math.hypot(isl.x - p.x, isl.y - p.y);
+        if (d <= reach && d < bestD) (best = isl), (bestD = d);
+      }
+      return best ? best.id : null;
     }
 
     function onIsland(id, e) {
@@ -47,7 +71,7 @@ const ChartCanvas = (() => {
       switch (st.tool) {
         case 'move':
           select(id);
-          st.drag = { id, moved: false, x0: e.clientX, y0: e.clientY };
+          st.drag = { id, moved: false, x0: e.clientX, y0: e.clientY, slop: e.pointerType === 'mouse' ? 4 : 8 };
           svg.setPointerCapture(e.pointerId);
           rerender();
           break;
@@ -57,9 +81,14 @@ const ChartCanvas = (() => {
           break;
         case 'route':
           if (!st.routeFrom) {
+            // Start a route: finish it by tapping the end island, or by dragging there and letting go.
             st.routeFrom = id;
             select(id);
             st.pointer = MapView.point(svg, e);
+            if (e.pointerId !== undefined) {
+              st.routeDrag = { pointerId: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, slop: e.pointerType === 'mouse' ? 4 : 8 };
+              svg.setPointerCapture(e.pointerId);
+            }
             rerender();
           } else {
             const from = st.routeFrom;
@@ -139,9 +168,14 @@ const ChartCanvas = (() => {
     svg.addEventListener('pointermove', (e) => {
       if (!st.active) return;
       const d = st.drag;
+      const rd = st.routeDrag;
+      if (rd && e.pointerId === rd.pointerId && !rd.moved && Math.hypot(e.clientX - rd.x0, e.clientY - rd.y0) >= rd.slop) {
+        rd.moved = true;
+        MapView.cancelHold(); // a drag, not a press and hold
+      }
       if (d) {
-        if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 4) return;
-        if (!d.moved) (ed().beginMove(), (d.moved = true));
+        if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < d.slop) return;
+        if (!d.moved) (ed().beginMove(), (d.moved = true), MapView.cancelHold());
         const p = MapView.point(svg, e);
         ed().moveIsland(d.id, p.x, p.y);
         draw();
@@ -150,11 +184,33 @@ const ChartCanvas = (() => {
         draw();
       }
     });
-    svg.addEventListener('pointerup', () => {
-      if (!st.active || !st.drag) return;
+    svg.addEventListener('pointerup', (e) => {
+      if (!st.active) return;
+      const rd = st.routeDrag;
+      if (rd && e.pointerId === rd.pointerId) {
+        st.routeDrag = null;
+        // A tap leaves the route waiting for its end island; a drag ends where the finger lifts.
+        if (rd.moved && st.routeFrom) {
+          const from = st.routeFrom;
+          const to = islandAt(MapView.point(svg, e));
+          st.routeFrom = null;
+          st.pointer = null;
+          if (to) changed(ed().addRoute(from, to, st.color));
+          else rerender(); // let go on the open sea: no route
+        }
+        return;
+      }
+      if (!st.drag) return;
       const moved = st.drag.moved;
       st.drag = null;
       if (moved && o.onMoved) o.onMoved(); // moving never changes which voyages win
+    });
+    svg.addEventListener('pointercancel', (e) => {
+      if (!st.active) return;
+      if (st.routeDrag && e.pointerId === st.routeDrag.pointerId) {
+        Object.assign(st, { routeDrag: null, routeFrom: null, pointer: null });
+        rerender();
+      }
     });
     svg.addEventListener('keydown', (e) => {
       // Enter on the chart itself (not on an island) with the add-island tool: add one in a free spot.
@@ -218,11 +274,12 @@ const ChartCanvas = (() => {
       deactivate() {
         st.active = false;
         st.drag = null;
+        st.routeDrag = null;
         svg.classList.remove('editing');
         svg.removeAttribute('tabindex');
         svg.setAttribute('aria-label', t('map.aria'));
       },
-      reset(color) { Object.assign(st, { tool: 'move', color, selected: null, routeFrom: null, pointer: null, drag: null }); },
+      reset(color) { Object.assign(st, { tool: 'move', color, selected: null, routeFrom: null, pointer: null, drag: null, routeDrag: null }); },
       get selected() { return st.selected; },
       set selected(id) { st.selected = id; },
     };

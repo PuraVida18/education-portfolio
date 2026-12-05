@@ -438,6 +438,17 @@ const ArghTests = (() => {
       const right = lv.goal.ask === 'fleet' ? { fleet: [...truth.fleet].reverse() } : { outcome: truth.outcome };
       const wrong = lv.goal.ask === 'fleet' ? { fleet: truth.fleet.slice(1) } : { outcome: truth.outcome === 'lost' ? 'treasure' : 'lost' };
       check(`predict "${lv.id}": a right guess passes (in any order), a wrong one doesn't`, G.checkPredict(lv, w, right).pass && !G.checkPredict(lv, w, wrong).pass);
+      // "Lost at sea" is offered only on maps with a missing route (predict.js choices), so every
+      // round must end in a way the player can choose.
+      if (lv.goal.ask !== 'fleet') {
+        const offered = ['treasure', 'stranded', ...(A.missingRoutes(lv.map).length ? ['lost'] : [])];
+        check(`predict "${lv.id}": every voyage ends in an offered choice (${offered.join(', ')})`, outcomes.every((o) => offered.includes(o)), outcomes.join());
+      }
+    }
+    {
+      const complete = L.LEVELS.find((l) => l.id === 'predict-red-sky');
+      const partial = L.LEVELS.find((l) => l.id === 'predict-straits');
+      check('predict: "lost at sea" is not offered on Last Parrot Standing (complete map), and is on Lost at Sea', !A.missingRoutes(complete.map).length && A.missingRoutes(partial.map).length > 0);
     }
     for (const lv of [...L.LEVELS.filter((l) => l.goal.rules), RULE_LEVEL]) {
       let both = lv.map;
