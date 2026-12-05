@@ -62,6 +62,26 @@ const HomeScreen = (() => {
       g.appendChild(svgEl('text', { x: ch.x, y: ch.y + 68, 'text-anchor': 'middle', class: 'chapter-sub' }, sub));
       svg.appendChild(g);
     }
+    // On narrow screens the map scrolls sideways: bring the selected chapter into view.
+    const wrap = svg.parentElement;
+    const sel = byId(selected);
+    if (sel && wrap && wrap.scrollWidth > wrap.clientWidth) {
+      wrap.scrollLeft = Math.max(0, (sel.x / 900) * wrap.scrollWidth - wrap.clientWidth / 2);
+    }
+  }
+
+  /**
+   * The start box at the top of the chapter map: one big button to the next level to play
+   * ("Start the voyage" before any level is solved, then "Continue"), so a newcomer knows where to go.
+   */
+  function renderStart(box, next, { onPlay }) {
+    if (!next) {
+      box.replaceChildren(U.htmlEl('p', { class: 'start-note' }, t('home.allDone')));
+      return;
+    }
+    const title = t(`level.${next.levelId}.title`);
+    const go = U.button(next.started ? t('home.continue', { level: title }) : t('home.start', { level: title }), () => onPlay(next.levelId), { primary: true, cls: 'start-btn' });
+    box.replaceChildren(go, U.htmlEl('p', { class: 'start-note' }, t(next.started ? 'home.continueNote' : 'home.startNote')));
   }
 
   /** The panel under the map for the selected chapter. */
@@ -82,6 +102,7 @@ const HomeScreen = (() => {
       parts.push(U.htmlEl('p', { class: 'muted' }, t('home.progress', { done: s.done, total: s.total })));
       parts.push(U.button(t('home.concept'), () => onConcept(ch.id)));
       const list = U.htmlEl('ol', { class: 'level-list' });
+      const nextId = ch.levels.find((l) => U.progress(l) === null); // the chapter's next level to play
       for (const id of ch.levels) {
         const lv = levelById(id);
         const p = U.progress(id);
@@ -89,8 +110,11 @@ const HomeScreen = (() => {
         const kind = t(rules ? 'home.levelRules' : { sail: 'home.levelSail', build: 'home.levelChart', regex: 'home.levelCode', predict: 'home.levelPredict', differ: 'home.levelDiffer', merge: 'home.levelMerge', impossible: 'home.levelImpossible' }[lv.goal.type]);
         const mark = p === null ? '' : lv.goal.type === 'build' && p > 0 ? ` ${'★'.repeat(p)}` : ' ✓';
         const li = U.htmlEl('li');
-        const b = U.button(`${t(`level.${id}.title`)}${mark}`, () => onPlay(id), { cls: 'level-btn' });
-        li.append(b, U.htmlEl('span', { class: 'level-kind' }, `${kind} · ${lv.kind.toUpperCase()}`));
+        const isNext = id === nextId;
+        const b = U.button(`${isNext ? '▶ ' : ''}${t(`level.${id}.title`)}${mark}`, () => onPlay(id), { cls: 'level-btn', primary: isNext });
+        li.append(b);
+        if (isNext) li.appendChild(U.htmlEl('span', { class: 'next-tag' }, t('home.next')));
+        li.appendChild(U.htmlEl('span', { class: 'level-kind' }, `${kind} · ${lv.kind.toUpperCase()}`));
         list.appendChild(li);
       }
       parts.push(list);
@@ -107,7 +131,7 @@ const HomeScreen = (() => {
     const head = U.htmlEl('div', { class: 'custom-head' });
     head.append(U.htmlEl('h2', {}, t('custom.title')), U.htmlEl('p', { class: 'muted small-text' }, t('custom.intro')));
     const actions = U.htmlEl('div', { class: 'buttons' });
-    const create = U.htmlEl('a', { class: 'button-link primary', href: 'designer.html' }, t('custom.create'));
+    const create = U.htmlEl('a', { class: 'button-link', href: 'designer.html' }, t('custom.create'));
     const file = U.htmlEl('input', { type: 'file', accept: '.json,application/json', hidden: '' });
     file.onchange = async () => {
       const f = file.files[0];
@@ -236,5 +260,5 @@ const HomeScreen = (() => {
     close.focus();
   }
 
-  return { drawMap, renderDetail, renderCustom, showConcept, showHowTo, badge };
+  return { drawMap, renderStart, renderDetail, renderCustom, showConcept, showHowTo, badge };
 })();

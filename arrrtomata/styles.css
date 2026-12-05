@@ -258,7 +258,20 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 @media (prefers-reduced-motion: reduce) { .switch-track, .switch-track::after { transition: none; } }
 
 /* ---- your levels ---- */
-.custom-levels h2 { margin: 0 0 4px; }
+.custom-levels h2 { margin: 0 0 4px; font-size: 1.2rem; }
+/* Landing: one clear way in (the start box), a hint over the map, the next level marked. */
+.start-box { margin: 14px 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.start-btn { font-size: 1.15rem; padding: 12px 22px; border-radius: 10px; }
+.start-note { margin: 0; color: #475569; }
+.map-hint { margin: 0 0 6px; font-size: 0.9rem; color: #64748b; }
+.narrow-only { display: none; }
+.next-tag { margin-inline-start: 8px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0369a1; }
+@media (max-width: 700px) {
+  .chapter-map-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; direction: ltr; } /* the map reads left to right in every language */
+  #chapter-map { min-width: 760px; }
+  .narrow-only { display: inline; }
+  .start-btn { width: 100%; }
+}
 .custom-list { list-style: none; padding: 0; margin: 10px 0; }
 .custom-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
 .custom-title { font-weight: 600; }

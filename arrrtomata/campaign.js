@@ -56,7 +56,24 @@ const Campaign = (() => {
     return ch.levels[ch.levels.indexOf(levelId) + step] || null;
   }
 
-  return { validate, status, chapterOf, neighbor };
+  /**
+   * Where to go next: the first unsolved level of an open chapter, main voyage first, then the
+   * Academy (in chapter order). Null when every open level is solved. `started` says whether any
+   * level has been solved yet (start vs. continue).
+   */
+  function nextLevel(chapters, progress, opts = {}) {
+    const st = status(chapters, progress, opts);
+    const playable = (track) => chapters.filter((c) => c.track === track && !c.hidden && st.get(c.id).unlocked);
+    const all = [...playable('main'), ...playable('academy')];
+    const started = all.some((c) => c.levels.some((id) => progress(id) !== null));
+    for (const ch of all) {
+      const id = ch.levels.find((l) => progress(l) === null);
+      if (id) return { levelId: id, chapterId: ch.id, started };
+    }
+    return null;
+  }
+
+  return { validate, status, chapterOf, neighbor, nextLevel };
 })();
 
 if (typeof module !== 'undefined') module.exports = Campaign;

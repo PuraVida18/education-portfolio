@@ -721,6 +721,23 @@ const ArghTests = (() => {
       check('campaign: chapters with no levels are "coming soon", never complete', soon.comingSoon && !soon.complete);
       check('campaign: next and previous levels stay inside a chapter',
         C.neighbor(CH, 'red-sky', 1) === 'predict-red-sky' && C.neighbor(CH, 'red-sky', -1) === null && C.neighbor(CH, 'label-memory', 1) === null);
+      {
+        // Where the landing page's start button goes.
+        const done = new Set();
+        const prog = (id) => (done.has(id) ? 0 : null);
+        const n0 = C.nextLevel(CH, prog);
+        done.add('red-sky');
+        const n1 = C.nextLevel(CH, prog);
+        for (const id of CH[0].levels) done.add(id);
+        const n2 = C.nextLevel(CH, prog);
+        for (const ch of CH) for (const id of ch.levels) done.add(id);
+        check('campaign: next level starts at the first level, then continues; a finished chapter moves on; all solved → null',
+          n0.levelId === 'red-sky' && !n0.started && n1.levelId === 'predict-red-sky' && n1.started
+          && n2.levelId === CH[1].levels[0] && C.nextLevel(CH, prog) === null, JSON.stringify([n0, n1, n2]));
+        done.clear();
+        for (const ch of CH.filter((c) => c.track === 'main')) for (const id of ch.levels) done.add(id);
+        check('campaign: after the main voyage, next level is in the Academy', CH.find((c) => c.id === C.nextLevel(CH, prog).chapterId).track === 'academy');
+      }
       const cyc = [{ id: 'a', track: 'main', unlockAfter: 'b', levels: [] }, { id: 'b', track: 'main', unlockAfter: 'a', levels: [] }];
       check('campaign: an unlock cycle is reported', C.validate(cyc, []).some((p) => p.includes('cycle')));
     }

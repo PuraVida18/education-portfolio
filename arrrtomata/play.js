@@ -67,6 +67,7 @@
     state.chapter = chapterId || state.chapter || defaultChapter(st);
     show('home');
     const select = (id) => { location.hash = `#/chapter/${id}`; };
+    HomeScreen.renderStart($('start-box'), Campaign.nextLevel(ArghChapters, U.progress, { unlockAll }), { onPlay: (id) => { location.hash = `#/level/${id}`; } });
     HomeScreen.drawMap($('chapter-map'), { status: st, selected: state.chapter, onSelect: select });
     HomeScreen.renderCustom($('my-levels'), {
       notice,
