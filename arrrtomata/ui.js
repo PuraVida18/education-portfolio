@@ -41,6 +41,15 @@ const ArghUI = (() => {
     document.documentElement.lang = I18n.lang;
     document.documentElement.dir = I18n.dir;
     document.title = t('page.title');
+    // The portfolio's contact line (../contact.js), in this page's language. Absent if the game
+    // is opened on its own, outside the portfolio folder.
+    const contact = document.getElementById('contact-footer');
+    if (contact && typeof PortfolioContact !== 'undefined') {
+      PortfolioContact.render(contact, {
+        project: 'Arrrtomata',
+        text: { lead: t('contact.lead'), email: t('contact.email'), linkedin: t('contact.linkedin'), emailAria: t('contact.emailAria'), body: t('contact.body') },
+      });
+    }
   }
 
   const parrot = (c) => ({

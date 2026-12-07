@@ -104,7 +104,12 @@
       </article>
     </div>
 
+    <h2 class="section-title" id="contact">Get in touch</h2>
+    <p class="section-lede contact-lede" id="contact-box"></p>
+
     <footer>Built with plain HTML, CSS and JavaScript, with no build step. Source code: <a href="https://github.com/puravida18/education-portfolio">github.com/puravida18/education-portfolio</a>. Every project except Topo-Logic works fully offline; Topo-Logic loads its graph-drawing library from a CDN, so it needs an internet connection.<br>SET® is a registered trademark of its owner; Triples Lab is not affiliated with or endorsed by the makers of SET, and its card designs are original.</footer>
   </div>
+  <script src="contact.js"></script>
+  <script>PortfolioContact.render(document.getElementById('contact-box'), { text: { lead: 'Questions about a project, feedback, a bug report, or an opportunity to talk about? Write to me; I read everything.' } });</script>
 </body>
 </html>

@@ -18,6 +18,9 @@ Five browser-based interactive lessons and a math animation. Each lesson is buil
 ## Running locally
 There is no build step and nothing to install. Open `index.html` (or any project's `index.html`) in a browser. DP Studio, LP Wind Studio, Triples Lab and Arrrtomata work offline. Topo-Logic loads Tailwind CSS, vis-network and Font Awesome from pinned CDN versions, so it needs an internet connection.
 
+## Contact
+Every page ends with a way to reach me: an email link and LinkedIn, for questions, feedback, bug reports or opportunities. The email opens with the project's name in the subject and a short template for bug reports. All pages share one file, `contact.js`. It assembles the address in the browser, so the address isn't written in any page. Arrrtomata shows the same line in English and Hebrew.
+
 ## Checking the math
 - Triples Lab: open `triples-lab/tests.html`. Its title says PASS or FAIL.
 - Arrrtomata: open `arrrtomata/tests.html` (the title says PASS or FAIL), or run `node arrrtomata/tests.js`.

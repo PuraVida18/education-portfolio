@@ -13,6 +13,11 @@ ArghStrings.en = {
   'app.title': 'Arrrtomata',
   'app.subtitle': 'Parrots call out colors, the ship follows the routes. End the voyage on treasure.',
   'app.byline': 'by Ari Wonsover Malca',
+  'contact.lead': "Questions, feedback, found a bug, or have an opportunity in mind? I’d love to hear from you.",
+  'contact.email': "✉ Email me",
+  'contact.linkedin': "LinkedIn",
+  'contact.emailAria': "Email Ari Wonsover Malca",
+  'contact.body': "Hi Ari,\n\nThis is about (a question / feedback / a bug / an opportunity):\n\n\n\nIf it’s a bug: which level, what did you do, what happened, and which device and browser?\n\n",
 
   // ------------------------------------------------------------------ chapter map
   'home.main': 'The main voyage',
