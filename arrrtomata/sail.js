@@ -16,6 +16,7 @@ const SailMode = (() => {
     state.voyage = null;
     state.task = 0;
     state.prevWord = null;
+    state.won = false;
     U.designerTools(level, level.map);
     newVoyage();
     for (const c of parrots) {
@@ -71,10 +72,27 @@ const SailMode = (() => {
     };
   }
 
+  /**
+   * goal.beside: a second map (goal.maps[i]) whose own ship sails the same voyage, for comparison.
+   * With goal.besideAfterWin it appears only once the level is won (review note F039).
+   */
+  function drawBeside() {
+    const v = state.voyage;
+    const beside = state.level.goal.beside;
+    if (!v || beside === undefined) return;
+    const shown = !state.level.goal.besideAfterWin || state.won || U.progress(state.level.id) !== null;
+    for (const id of ['map-label-a', 'map-label-b', 'map2', 'map2-text-box']) $(id).toggleAttribute('hidden', !shown);
+    if (!shown) return;
+    const other = state.level.goal.maps[beside];
+    MapView.draw($('map2'), other, { sea: 'b', parrots: U.PARROTS, fleet: Automaton.run(other, v.word).fleet,
+      onIslandMenu: (id, el) => IslandText.edit(state.level, id, el, drawBeside) });
+  }
+
   /** Draw the map; right after a parrot, sail the step instead. */
   function drawMap() {
     const v = state.voyage;
     if (!v) return;
+    drawBeside();
     if (state.animate) {
       state.animate = false;
       MapView.animate($('map'), map(), v.lastStep, mapOptions());
@@ -123,11 +141,11 @@ const SailMode = (() => {
       const last = state.task === tasks.length - 1;
       status.classList.add(res.pass ? 'win' : 'lose');
       const lines = [U.outcomeText(map(), res.outcome, v.fleet)];
-      if (res.outcome === 'treasure' || !res.patternOk) lines.push(res.message);
+      if (res.outcome === 'treasure' || !res.patternOk || (typeof currentTask() === 'object' && currentTask().lose)) lines.push(res.message);
       if (res.pass && last) lines.push(t('task.allDone'));
       status.replaceChildren(...lines.map((l) => U.htmlEl('div', {}, l)));
       if (res.pass && !last) status.appendChild(U.button(t('task.next'), () => { state.prevWord = v.word; state.task++; newVoyage(); }, { primary: true, cls: 'below' }));
-      if (res.pass && last) U.markSolved(state.level.id);
+      if (res.pass && last && !v.reported) { v.reported = true; U.markSolved(state.level.id); }
     } else if (v.isOver && labelling) {
       status.classList.add(v.status === 'treasure' ? 'win' : 'lose');
       status.textContent = U.outcomeText(map(), v.status, v.fleet);
@@ -136,7 +154,7 @@ const SailMode = (() => {
       status.classList.add(res.pass ? 'win' : 'lose');
       const text = U.outcomeText(map(), res.outcome, v.fleet);
       status.textContent = res.patternOk ? text : `${text} ${res.message}`;
-      if (res.pass) U.markSolved(state.level.id);
+      if (res.pass && !v.reported) { v.reported = true; state.won = true; drawBeside(); U.markSolved(state.level.id); } // once per voyage (render runs again)
     } else if (composing) {
       status.textContent = t('sail.composing');
     } else {
@@ -155,22 +173,25 @@ const SailMode = (() => {
   /** The current task's kind; a task can fork on the previous answer ({ ifEmpty, otherwise }). */
   function currentTask() {
     const task = (state.level.goal.tasks || [])[state.task];
-    return typeof task === 'string' || !task ? task : state.prevWord === '' ? task.ifEmpty : task.otherwise;
+    if (typeof task === 'string' || !task || task.pattern !== undefined) return task;
+    return state.prevWord === '' ? task.ifEmpty : task.otherwise;
   }
+
+  /** A task's text: the level's own (always for a task with a rule; level.<id>.task.<kind> may replace a shared one). */
+  const taskText = (task) => (typeof task === 'object'
+    ? t(`level.${state.level.id}.task.${task.id}`)
+    : I18n.opt(`level.${state.level.id}.task.${task}`, t(`task.${task}`)));
 
   /** The current task of a quest level ("Task 1 of 2: …"). */
   function renderTask() {
     const box = $('sail-task');
     const tasks = state.level.goal.tasks || [];
-    box.hidden = false;
-    if (!tasks.length) {
-      // No quest: the goal of every sail level.
-      box.replaceChildren(U.htmlEl('strong', {}, t('build.goal')), document.createTextNode(t('task.win')));
-      return;
-    }
+    // No quest: the goal ("end on treasure") is in Captain Ada's bubble, and there is no task box.
+    box.hidden = !tasks.length;
+    if (!tasks.length) return;
     box.replaceChildren(
       U.htmlEl('strong', {}, t('task.label', { n: state.task + 1, total: tasks.length })),
-      document.createTextNode(` ${t(`task.${currentTask()}`)}`),
+      document.createTextNode(` ${taskText(currentTask())}`),
     );
     if (currentTask() === 'labelAll' && IslandText.allLabelled(state.level)) {
       box.append(U.htmlEl('div', { class: 'task-done' }, t('task.labelDone')),
@@ -218,5 +239,7 @@ const SailMode = (() => {
     radio.onchange = () => { state.wholeWord = radio.value === 'whole' && radio.checked; newVoyage(); };
   }
 
-  return { enter };
+  /** Where the player is, for "Show the answer" (answers.js, review note F054). */
+  const where = () => ({ task: state.task || 0, prevWord: state.prevWord });
+  return { enter, where };
 })();

@@ -1,5 +1,8 @@
+/* Set signs (∪ ∩ ᶜ ∅) from a math font, so "r∪b" never reads like the letter u. Only these
+   characters use it (unicode-range); everything else keeps the page fonts. */
+@font-face { font-family: "SetSigns"; src: local("STIX Two Math"), local("STIXTwoMath-Regular"), local("Cambria Math"), local("Noto Sans Math"), local("Apple Symbols"), local("Segoe UI Symbol"); unicode-range: U+222A, U+2229, U+1D9C, U+2205; size-adjust: 125%; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; background: #f8fafc; }
+body { margin: 0; font-family: "SetSigns", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; background: #f8fafc; }
 .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
 header h1 { margin: 6px 0 4px; }
 .badge { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #0369a1; font-weight: 600; }
@@ -9,8 +12,21 @@ header h1 { margin: 6px 0 4px; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 20px 0 8px; }
 .toolbar select { margin-inline-start: 6px; padding: 4px 6px; font: inherit; }
 .mode { border: none; display: flex; gap: 16px; padding: 0; margin: 0; }
-.intro { background: #fff; border-inline-start: 4px solid #0369a1; padding: 10px 14px; margin: 8px 0 16px; display: flex; gap: 12px; align-items: center; }
+.intro { background: #fff; border-inline-start: 4px solid #0369a1; padding: 10px 14px; margin: 8px 0 16px; display: flex; gap: 12px; align-items: flex-start; }
 .intro p { margin: 0; }
+/* Captain Ada's bubble: story, goal, how to play; after a win, the debrief. */
+.bubble { flex: 1; min-width: 0; }
+.goal-line { margin: 8px 0 0 !important; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 6px 10px; }
+.howto-box { margin-top: 8px; }
+.howto-box > summary { cursor: pointer; font-weight: 700; color: #0369a1; width: fit-content; }
+.howto-box .howto-steps { margin: 6px 0 4px; }
+.howto-rename { margin: 0 !important; }
+.intro:has(#bubble-won:not([hidden])) { border-inline-start-color: #15803d; background: #f0fdf4; }
+.debrief-title { margin: 0 0 4px; font-size: 1.3rem; color: #166534; }
+.debrief p { margin: 4px 0; }
+.debrief-chapter { font-weight: 700; }
+.debrief-buttons { margin-top: 12px; align-items: center; }
+.debrief-next { font-size: 1.15rem; padding: 12px 22px; border-radius: 10px; }
 .pirate-avatar { width: 64px; height: 64px; flex: none; background: #fdf6e3; border-radius: 50%; border: 2px solid #e7d3a1; }
 
 .layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 16px; }
@@ -24,8 +40,12 @@ header h1 { margin: 6px 0 4px; }
 .island:focus { outline: none; }
 .island:focus circle:nth-of-type(1) { stroke: #0f172a; }
 .island-id { font-weight: 700; font-size: 15px; fill: #3f2d1f; pointer-events: none; }
+.route-code { font: 600 14px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.frame-label { font-size: 15px; font-weight: 700; font-style: italic; fill: #5b4636; }
 .island-name { font-size: 13px; font-weight: 600; fill: #3f2d1f; paint-order: stroke; stroke: #f6ead0; stroke-width: 4px; pointer-events: none; }
 .route-label { font-weight: 700; font-size: 12px; pointer-events: none; }
+/* Formula blocks (theme G3): the formula inside the box. */
+.block-formula { font-size: 16px; font-weight: 700; fill: #3f2d1f; font-family: 'Cambria Math', 'STIX Two Math', Georgia, serif; pointer-events: none; }
 .small { font-size: 12px; fill: #334155; }
 .ship { font-size: 20px; }
 
@@ -111,6 +131,16 @@ button.primary { background: #0369a1; color: #fff; border-color: #0369a1; }
 .hints { margin: 0 0 16px; }
 .hint-list { margin: 8px 0 0; padding-inline-start: 0; list-style: none; }
 .hint-list li { background: #ecfdf5; border-inline-start: 4px solid #059669; padding: 6px 10px; margin: 6px 0; border-start-end-radius: 8px; border-end-end-radius: 8px; }
+/* Getting unstuck (F054): show the answer after the last hint. */
+.answer-row { margin-top: 8px; }
+.answer-confirm { margin-top: 8px; padding: 8px 10px; background: #fffbeb; border: 1px solid #f59e0b; border-radius: 8px; }
+.answer-confirm p { margin: 0 0 6px; }
+.answer-box { margin-top: 8px; padding: 8px 10px; background: #f5f3ff; border-inline-start: 4px solid #7c3aed; border-start-end-radius: 8px; border-end-end-radius: 8px; }
+.answer-box p { margin: 4px 0; }
+.answer-map { display: block; width: 100%; max-width: 480px; height: auto; background: #f0f9ff; border-radius: 8px; margin-top: 4px; }
+.answer-code { font: 600 1rem/1.4 ui-monospace, monospace; }
+.answer-table { margin: 4px 0; padding-inline-start: 18px; font: 0.95rem/1.5 ui-monospace, monospace; }
+.debrief-helped { color: #6d28d9; font-weight: 600; }
 .hint-count { font-weight: 700; color: #065f46; }
 
 .concept-card { max-width: 620px; width: calc(100% - 32px); border: none; border-radius: 14px; padding: 22px 24px; box-shadow: 0 20px 60px rgba(15, 23, 42, 0.35); }
@@ -127,12 +157,12 @@ button.primary { background: #0369a1; color: #fff; border-color: #0369a1; }
 
 /* ---- parrot code (regex) ---- */
 .regex-input { margin-top: 12px; }
-.regex-text { width: 100%; font: 1.1rem ui-monospace, Menlo, monospace; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; }
+.regex-text { width: 100%; font: 1.1rem "SetSigns", ui-monospace, Menlo, monospace; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; }
 .regex-keys { margin-top: 8px; }
-.op-btn { font: 700 1.05rem ui-monospace, Menlo, monospace; min-width: 42px; }
+.op-btn { font: 700 1.05rem "SetSigns", ui-monospace, Menlo, monospace; min-width: 42px; }
 .regex-preview { margin-top: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 30px; }
 .regex-view { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px; }
-.regex-op { font: 700 1.15rem ui-monospace, Menlo, monospace; color: #334155; padding: 0 2px; }
+.regex-op { font: 700 1.15rem "SetSigns", ui-monospace, Menlo, monospace; color: #334155; padding: 0 2px; }
 .regex-op.eps { color: #7c3aed; }
 .regex-error { outline: 2px solid #dc2626; outline-offset: 1px; border-radius: 4px; text-decoration: underline wavy #dc2626; }
 .regex-missing { color: #dc2626; }
@@ -188,8 +218,21 @@ button.primary { background: #0369a1; color: #fff; border-color: #0369a1; }
 .designer-form label.inline { display: flex; align-items: center; gap: 4px; }
 .designer-form input[type="text"], .designer-form textarea, .designer-form select { width: 100%; font: inherit; padding: 5px 7px; border-radius: 6px; border: 1px solid #cbd5e1; margin-top: 2px; }
 .designer-form input[type="number"] { width: 70px; font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid #cbd5e1; }
-.designer-form input.mono { font-family: ui-monospace, Menlo, monospace; }
+.designer-form input.mono { font-family: "SetSigns", ui-monospace, Menlo, monospace; }
 .rule-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin: 6px 0; }
+/* Designer: question cards (questions.js cards) */
+.q-card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; margin: 10px 0; background: #f8fafc; }
+.q-card-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.q-card-head strong { flex: 1; }
+.q-answers { margin: 6px 0; }
+.q-answers > p { margin: 4px 0; }
+.designer-form .q-pair { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8px; }
+.q-want, .q-two { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
+.designer-form .q-two select, .designer-form .q-two input { min-width: 0; }
+.designer-form .q-want select, .designer-form .q-want input, .designer-form .q-two select, .designer-form .q-two input { width: auto; flex: 1; margin-top: 0; }
+.q-preview { margin-top: 8px; padding: 10px; border: 1px dashed #94a3b8; border-radius: 8px; background: #fff; }
+.q-add { margin-top: 8px; }
+.designer-form .q-add select { width: auto; }
 .rule-row input { font: inherit; padding: 5px 7px; border-radius: 6px; border: 1px solid #cbd5e1; }
 .par-row { display: flex; align-items: center; gap: 6px; }
 .check-list { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
@@ -244,6 +287,13 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 #text-edit-toggle { margin-top: 6px; }
 .task-done { margin-top: 6px; font-weight: 600; color: #166534; }
 .rules.task { background: #eff6ff; border-color: #bfdbfe; }
+.block-pop { width: 340px; }
+.block-menu { width: auto; min-width: 200px; display: flex; flex-direction: column; gap: 4px; padding: 6px; }
+.block-menu-item { text-align: start; }
+.block-peek { width: 360px; }
+.block-peek-map { width: 100%; height: auto; display: block; border-radius: 8px; margin-bottom: 6px; }
+.block-pop-title { margin: 0 0 6px; font-weight: 700; }
+.block-pop .formula-key.formula-map { font-weight: 700; }
 .island-pop { position: absolute; z-index: 60; width: 300px; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25); }
 .island-pop label { display: block; margin: 4px 0; font-size: 0.85rem; }
 .island-pop input[type="text"] { width: 100%; font: inherit; padding: 5px 7px; border-radius: 6px; border: 1px solid #cbd5e1; margin-top: 2px; }
@@ -261,7 +311,6 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .custom-levels h2 { margin: 0 0 4px; font-size: 1.2rem; }
 /* Landing: one clear way in (the start box), a hint over the map, the next level marked. */
 .start-box { margin: 14px 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.start-btn { font-size: 1.15rem; padding: 12px 22px; border-radius: 10px; }
 .start-note { margin: 0; color: #475569; }
 .map-hint { margin: 0 0 6px; font-size: 0.9rem; color: #64748b; }
 .narrow-only { display: none; }
@@ -270,7 +319,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   .chapter-map-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; direction: ltr; } /* the map reads left to right in every language */
   #chapter-map { min-width: 760px; }
   .narrow-only { display: inline; }
-  .start-btn { width: 100%; }
+  .debrief-next { width: 100%; }
 }
 .custom-list { list-style: none; padding: 0; margin: 10px 0; }
 .custom-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
@@ -284,3 +333,285 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 /* The portfolio's contact line (filled in by ../contact.js through ui.js applyDom). */
 .contact-footer { max-width: 1100px; margin: 28px auto 24px; padding: 12px 16px; border-top: 1px solid #e2e8f0; color: #475569; font-size: 0.9rem; line-height: 1.6; text-align: center; }
 .contact-footer:empty { display: none; }
+
+/* The level dots under a level's title: solved, this one, not yet. */
+.level-dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.level-dot { width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid #94a3b8; background: #fff; color: #475569; font: 700 0.8rem/1 system-ui, sans-serif; cursor: pointer; }
+.level-dot.solved { background: #0369a1; border-color: #0369a1; color: #fff; }
+.level-dot.helped { background: #bae6fd; border-color: #0369a1; color: #0c4a6e; }
+.level-dot.current { outline: 3px solid #f59e0b; outline-offset: 2px; cursor: default; }
+.level-dot:focus-visible { outline: 3px solid #0f172a; outline-offset: 2px; }
+
+/* The way on, drawn on the chapter map: a pulsing ring, the ship, and a "▶ Play" button. */
+.next-ring { fill: none; stroke: #f59e0b; stroke-width: 4; pointer-events: none; animation: next-ring 1.8s ease-in-out infinite; }
+@keyframes next-ring { 0%, 100% { stroke-opacity: 0.9; stroke-width: 4; } 50% { stroke-opacity: 0.3; stroke-width: 9; } }
+.next-callout { overflow: visible; }
+.next-callout-box { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
+.next-callout-btn { font-size: 15px; padding: 8px 16px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.3); }
+.new-pill { fill: #dc2626; pointer-events: none; }
+.new-pill-text { fill: #fff; font-size: 12px; font-weight: 800; pointer-events: none; }
+
+/* After a win, the nav's Next button pulses a few times. */
+.nav-next.pulse { animation: nav-pulse 1s ease-in-out 3; }
+@keyframes nav-pulse { 50% { box-shadow: 0 0 0 6px rgba(3, 105, 161, 0.35); } }
+@media (prefers-reduced-motion: reduce) { .next-ring, .nav-next.pulse { animation: none; } }
+
+/* The class notes in the game: Ada's "In CS terms" line, the debrief's CS part, the exam. */
+.cs-line { margin: 8px 0 0 !important; background: #eff6ff; border-inline-start: 4px solid #2563eb; border-radius: 6px; padding: 6px 10px; line-height: 1.5; }
+.cs-line code, .debrief-cs code, .notes-body code, .exam-list code { font-family: "SetSigns", ui-monospace, Menlo, monospace; background: #f1f5f9; border-radius: 4px; padding: 0 3px; }
+.notes-link { white-space: nowrap; font-weight: 600; color: #1d4ed8; }
+.debrief-cs { background: #fff; border: 1px solid #bbf7d0; border-radius: 8px; padding: 6px 12px 8px; margin: 8px 0; line-height: 1.5; }
+.debrief-summary { line-height: 1.5; }
+.notes-row { margin: 10px 0 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.exam-list { padding-inline-start: 22px; }
+.exam-q { margin: 14px 0; padding: 6px 10px; border-radius: 8px; }
+.exam-q.had { background: #f0fdf4; }
+.exam-q.not-yet { background: #fff7ed; }
+.exam-q p { margin: 4px 0; }
+.exam-from { font-size: 0.8rem; font-weight: 700; color: #b45309; text-transform: uppercase; letter-spacing: 0.04em; }
+.exam-answer { border-inline-start: 3px solid #94a3b8; padding-inline-start: 10px; margin: 6px 0; color: #334155; }
+.exam-answer ol, .exam-answer ul { padding-inline-start: 20px; }
+.exam-score { font-weight: 700; }
+.concept-card { max-height: calc(100vh - 40px); overflow-y: auto; }
+
+/* The notes page. */
+.notes-page main { display: grid; grid-template-columns: 1fr; gap: 24px; }
+.notes-body { max-width: 760px; line-height: 1.6; font-size: 1.02rem; }
+.notes-body h1 { font-size: 2rem; margin: 10px 0; }
+.notes-body h2 { margin: 36px 0 8px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
+.notes-body h3 { margin: 22px 0 6px; }
+.notes-body pre { background: #fffdf7; border: 1px solid #e7d3a1; border-radius: 8px; padding: 10px 12px; overflow-x: auto; line-height: 1.25; }
+/* Drawn automata in the notes (F004): plain textbook style, black on white, printable. */
+.notes-body figure.nf { margin: 14px 0; }
+.nf-row { display: flex; flex-wrap: wrap; gap: 12px 36px; align-items: flex-start; overflow-x: auto; }
+.nf-svg { display: block; overflow: visible; }
+.nf-state { fill: #fff; stroke: #1e293b; stroke-width: 1.6; }
+.nf-inner { fill: none; }
+.nf-name { font: 15px "SetSigns", ui-sans-serif, system-ui, sans-serif; fill: #0f172a; }
+.nf-edge { fill: none; stroke: #1e293b; stroke-width: 1.5; }
+.nf-head { fill: #1e293b; }
+.nf-label { font: italic 15px "SetSigns", ui-serif, Georgia, serif; fill: #0f172a; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.nf-group { fill: #eef2f7; stroke: #94a3b8; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.nf-edge.nf-hi { stroke: #0369a1; stroke-width: 3; }
+.nf-head.nf-hi { fill: #0369a1; }
+.nf-label.nf-hi { fill: #0369a1; font-weight: 700; }
+.nf-title { font: 600 15px ui-sans-serif, system-ui, sans-serif; fill: #334155; }
+.notes-body figure.nf figcaption { font-size: 0.92rem; color: #475569; margin-top: 4px; }
+.notes-body pre code { background: none; padding: 0; font-family: ui-monospace, Menlo, monospace; }
+.notes-body blockquote { margin: 12px 0; padding: 6px 14px; border-inline-start: 4px solid #0369a1; background: #f0f9ff; }
+.notes-body details { margin: 10px 0; padding: 6px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+.notes-body summary { cursor: pointer; font-weight: 700; color: #0369a1; }
+.notes-table { overflow-x: auto; margin: 10px 0; }
+.notes-table table { border-collapse: collapse; }
+.notes-table th, .notes-table td { border: 1px solid #e2e8f0; padding: 4px 10px; text-align: start; vertical-align: top; }
+.notes-table th { background: #f1f5f9; }
+.notes-ahead { display: inline-block; margin: 0 0 6px; padding: 2px 10px; border-radius: 999px; background: #fef3c7; color: #92400e; font-size: 0.85rem; font-weight: 600; }
+.notes-toc { display: none; }
+@media (min-width: 1100px) {
+  .notes-page .container { max-width: 1160px; }
+  .notes-page main { grid-template-columns: 240px 1fr; }
+  .notes-toc:not([hidden]) { display: block; position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 24px); overflow-y: auto; font-size: 0.9rem; }
+  .notes-toc h2 { font-size: 1rem; margin: 0 0 6px; }
+  .notes-toc ul { list-style: none; padding: 0; margin: 0; }
+  .notes-toc li { margin: 4px 0; }
+}
+
+/* CS view: state names on the map, and the 5-tuple and δ table under it. */
+.map-head { display: flex; justify-content: flex-end; margin: 0 0 6px; }
+.cs-state { font: italic 700 14px "Cambria Math", "STIX Two Math", Georgia, serif; fill: #1e3a8a; paint-order: stroke; stroke: #f6ead0; stroke-width: 4px; pointer-events: none; }
+.cs-view { margin: 10px 0 0; padding: 8px 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; font-size: 0.92rem; }
+.cs-view p { margin: 4px 0; }
+.cs-facts { list-style: none; padding: 0; margin: 4px 0 8px; display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: "Cambria Math", "STIX Two Math", Georgia, serif; }
+.cs-table-wrap { overflow-x: auto; }
+.merge-table tr.picked th { background: #ede9fe; }
+.merge-table td.cell-same { background: #dcfce7; }
+.merge-table td.cell-later { background: #fef9c3; }
+.merge-table td.cell-diff { background: #fee2e2; font-weight: 700; }
+.cs-table { border-collapse: collapse; font-family: "Cambria Math", "STIX Two Math", Georgia, serif; background: #fff; }
+.cs-table th, .cs-table td { border: 1px solid #bfdbfe; padding: 3px 12px; text-align: center; }
+.cs-table thead th { background: #dbeafe; }
+.cs-table tbody th { text-align: center; white-space: nowrap; }
+.cs-isle { font: 400 0.8rem system-ui, sans-serif; color: #64748b; }
+.cs-now { font-weight: 700; color: #1e3a8a; }
+
+/* Word levels (chapter 2): no map, the panel takes the whole width. */
+.layout.no-map { grid-template-columns: minmax(0, 1fr); }
+.layout.no-map .map-wrap { display: none; }
+.words-panel { max-width: 860px; }
+.words-question { font-size: 1.05rem; }
+.words-body { display: grid; gap: 12px; margin: 10px 0; }
+.word { display: inline-flex; align-items: center; gap: 2px; min-height: 30px; }
+.word.big .chip { transform: scale(1.15); margin: 0 3px; }
+.word-empty { font-style: italic; color: #475569; }
+.words-current { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border: 1px dashed #94a3b8; border-radius: 8px; background: #fff; min-height: 48px; }
+.words-sort-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.words-sort-list li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 8px; border: 1px solid transparent; }
+.words-sort-list li .word { min-width: 150px; }
+.words-sort-list li.wrong, .words-pick.wrong { border-color: #dc2626; background: #fef2f2; }
+.words-yn[aria-pressed="true"].yes { background: #15803d; border-color: #15803d; color: #fff; }
+.words-yn[aria-pressed="true"].no { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+.words-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.words-group-label { min-width: 70px; }
+.words-pick { padding: 4px 8px; border: 2px solid #cbd5e1; border-radius: 8px; background: #fff; cursor: pointer; }
+.words-pick { position: relative; }
+.words-pick[aria-pressed="true"] { border-color: #0369a1; background: #e0f2fe; box-shadow: inset 0 0 0 1px #0369a1; }
+.words-pick[aria-pressed="true"]::after { content: '✓'; position: absolute; top: -8px; right: -8px; width: 18px; height: 18px; border-radius: 50%; background: #0369a1; color: #fff; font-size: 12px; line-height: 18px; text-align: center; }
+.words-pick.wrong, .words-pick.wrong[aria-pressed="true"] { border-color: #dc2626; background: #fef2f2; box-shadow: inset 0 0 0 1px #dc2626; }
+.words-pick.wrong[aria-pressed="true"]::after { background: #dc2626; content: '✗'; }
+.words-body > button, .words-body > .buttons { justify-self: start; }
+.words-option { font-size: 1.3rem; min-width: 70px; font-family: 'SetSigns', system-ui, sans-serif; }
+
+.words-options-text { flex-direction: column; align-items: stretch; }
+.words-option-text { text-align: start; }
+/* Table levels (chapter 3) */
+.table-quiz td, .table-quiz th { text-align: center; }
+.table-quiz select { font: inherit; font-size: 1rem; min-width: 4.2em; padding: 3px 6px; }
+.table-quiz td.wrong { background: #fef2f2; box-shadow: inset 0 0 0 2px #dc2626; }
+.cs-facts-line { font-family: 'SetSigns', system-ui, sans-serif; white-space: pre; }
+
+/* Name the islands (chapter 4) */
+.name-list { display: grid; gap: 10px; margin: 12px 0; }
+.name-row { display: grid; gap: 4px; padding: 6px 8px; border-radius: 8px; }
+.name-row select { font: inherit; padding: 4px 6px; max-width: 100%; }
+.name-row.wrong { background: #fef2f2; box-shadow: inset 0 0 0 2px #dc2626; }
+.name-q { font-weight: 600; }
+/* The design method checklist (chapter 4) */
+
+/* Test voyages (chapter 5) */
+.tests-tabs button.caught { border-color: #16a34a; }
+.tests-tabs button.missed { border-color: #dc2626; }
+.tests-words { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tests-words li { display: flex; align-items: center; gap: 4px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 2px 4px 2px 8px; }
+.tests-remove { padding: 0 6px; min-height: 0; }
+.find-step input, .tests-panel input { font: inherit; padding: 4px 6px; width: 8em; }
+
+/* Two maps at once (chapter 6) */
+.pairs-now { font-weight: 600; }
+.pairs-pick { margin-bottom: 6px; }
+.pairs-visited { list-style: none; padding: 0; margin: 4px 0 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.pairs-visited li { border: 1px solid #cbd5e1; border-radius: 8px; padding: 2px 8px; font-size: 0.95rem; }
+.pairs-visited li.wrong { border-color: #dc2626; background: #fef2f2; }
+
+/* Split the groups (chapter 11) */
+.split-groups { display: grid; gap: 6px; margin: 8px 0; }
+.split-group { display: flex; align-items: center; gap: 8px; text-align: start; justify-content: flex-start; }
+.split-group[aria-pressed="true"] { outline: 3px dashed #7c3aed; outline-offset: 1px; }
+.split-dot { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 0.8rem; flex: none; }
+.split-where { margin: 4px 0 0; padding-inline-start: 20px; }
+
+/* Voyages only: witness sets, endings, the duel, regular or not (chapters 11–12) */
+.limits-builder { display: grid; gap: 8px; margin: 8px 0; }
+.witness-list:empty { display: none; }
+.sep-pair { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 10px; }
+.duel-split { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+.duel-part { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px; border: 2px solid #94a3b8; background: #fff; }
+.duel-y { border-color: #7c3aed; background: #f5f3ff; }
+.duel-label { font-weight: 700; font-style: italic; color: #475569; }
+.duel-i { min-width: 64px; }
+
+/* A chosen option in a row of buttons (pairs, test maps, …). Parrot buttons color themselves. */
+.buttons > button[aria-pressed="true"]:not(.parrot-btn):not(.words-yn) { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+/* Questions after a level's task (questions.js): the chosen option turns green or red. */
+.q-text { font-weight: 600; }
+.q-options > button.right { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+.q-options > button.wrong { background: #fef2f2; border-color: #dc2626; color: #7f1d1d; }
+.q-options > button.right:disabled { opacity: 1; }
+.buttons.q-options > button.wrong, .buttons.q-options > button.wrong[aria-pressed="true"] { background: #fef2f2; border-color: #dc2626; color: #7f1d1d; }
+.buttons.q-options > button.right, .buttons.q-options > button.right[aria-pressed="true"] { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+.status.partial { background: #fef9c3; color: #713f12; font-weight: 600; }
+.q-body { display: grid; gap: 8px; justify-items: start; }
+.q-body .q-options, .q-body .words-current { justify-self: stretch; }
+.q-map { width: 100%; max-width: 480px; height: auto; background: #f8f1dc; border-radius: 10px; }
+.q-maps { display: flex; flex-wrap: wrap; gap: 10px; }
+.q-figure { flex: 1 1 240px; margin: 0; text-align: center; }
+.q-figure .q-map { max-width: none; }
+.q-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; justify-self: stretch; align-items: end; }
+@media (max-width: 520px) { .q-grid { grid-template-columns: 1fr; } }
+.q-grid-name { font-weight: 700; margin-top: 2px; }
+.q-number { width: 7em; font-size: 1.1rem; padding: 6px 8px; }
+.q-order { margin: 0; padding-inline-start: 1.5em; display: grid; gap: 6px; justify-self: stretch; }
+.q-order li { display: flex; align-items: center; gap: 6px; }
+.q-order li.right { color: #14532d; }
+.q-order-text { flex: 1; }
+.q-move { min-width: 40px; }
+.q-match { display: grid; gap: 6px; justify-self: stretch; }
+.q-match-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 8px; border-radius: 8px; border: 1px solid #e2e8f0; }
+.q-match-row.wrong { border-color: #dc2626; background: #fef2f2; }
+.q-match-row.right { border-color: #16a34a; background: #f0fdf4; }
+.q-match-left { flex: 1; }
+
+/* The column next to the map (review notes F016, F029, F032): the goal and how to play on top, then
+   the level's panel, with the hints right after its Check. On phones the goal goes above the map. */
+.side { display: flex; flex-direction: column; gap: 12px; min-width: 0; align-self: start; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
+.side > .panel { border: 0; padding: 0; border-radius: 0; background: none; }
+.level-task .goal-line { margin: 0 !important; }
+.level-task .howto-box { margin-top: 6px; }
+.side .hints { margin: 10px 0 0; }
+.layout.no-map .side { max-width: 900px; }
+@media (max-width: 800px) {
+  .side { display: contents; }
+  .level-task { order: -1; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
+  .side > .panel { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; background: #fff; }
+  .side > .hints { margin: 0; }
+}
+/* A level reworked after the review: the bubble's one line is "You'll learn" (no intro). */
+.cs-line.learn-line { margin-top: 0 !important; }
+/* Lesson levels: a step of explanation, then its question. */
+.lesson-count { margin: 0; }
+.lesson-step p { margin: 0 0 8px; line-height: 1.5; }
+.lesson-page-title { margin: 4px 0 8px; }
+.words-given { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+
+/* Chapter quizzes (quizmode.js, review notes F026, F052): every item on one page, handed in at the end. */
+.quiz-intro p { margin: 4px 0; }
+.quiz-rule { font-weight: 600; }
+.quiz-record.passed { color: #047857; font-weight: 600; }
+.quiz-items { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 14px; }
+.quiz-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; }
+.quiz-item.right { border-color: #059669; box-shadow: inset 4px 0 0 #059669; }
+.quiz-item.wrong { border-color: #dc2626; box-shadow: inset 4px 0 0 #dc2626; }
+[dir="rtl"] .quiz-item.right { box-shadow: inset -4px 0 0 #059669; }
+[dir="rtl"] .quiz-item.wrong { box-shadow: inset -4px 0 0 #dc2626; }
+.quiz-item-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.9rem; color: #475569; }
+.quiz-num { font-weight: 600; }
+.quiz-tag { background: #fef3c7; color: #92400e; border-radius: 999px; padding: 1px 10px; font-weight: 600; }
+.quiz-mark { margin-inline-start: auto; font-weight: 700; }
+.quiz-item.right .quiz-mark { color: #047857; }
+.quiz-item.wrong .quiz-mark { color: #b91c1c; }
+.quiz-map { display: block; width: 100%; max-width: 640px; height: auto; background: #f0f9ff; border-radius: 8px; touch-action: none; }
+.quiz-editing .island-editor { margin-top: 6px; }
+.quiz-test { margin-top: 8px; }
+.quiz-test input { width: 10em; }
+.quiz-why p { margin: 6px 0 0; }
+.quiz-submit { margin: 16px 0 24px; }
+.quiz-result p { margin: 4px 0; }
+.quiz-score { font-size: 1.1rem; font-weight: 700; }
+.quiz-heading { margin-top: 18px; }
+.formula-view { font-size: 1.4rem; font-weight: 600; line-height: 1.6; min-height: 2.2rem; padding: 2px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; min-width: 12rem; }
+.formula-view.empty { color: #94a3b8; }
+.formula-key { min-width: 2.6rem; font-size: 1.1rem; }
+.formula-view sup { font-size: 0.7em; margin-left: 1px; }
+.formula-key sup { font-size: 0.9em; }
+.formula-key.formula-del { font-size: 1.4rem; line-height: 1; }
+
+/* Selecting several islands (theme G) */
+.group-actions { margin-top: 6px; gap: 6px; align-items: center; flex-wrap: wrap; }
+.small-btn { font-size: 0.85rem; padding: 4px 10px; }
+
+/* The shelf: maps to copy into a chart (theme G) */
+.shelf-panel { margin-top: 8px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.shelf-title { flex-basis: 100%; margin: 0; font-weight: 600; font-size: 0.9rem; }
+.shelf-group { flex-basis: 100%; margin: 4px 0 0; }
+.shelf-card { position: relative; }
+.shelf-pick { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; cursor: pointer; }
+.shelf-pick:hover, .shelf-pick:focus-visible { border-color: #2563eb; }
+.shelf-thumb { width: 132px; height: 78px; border-radius: 6px; }
+.shelf-name { font-size: 0.85rem; max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shelf-forget { position: absolute; top: -6px; right: -6px; padding: 0 6px; border-radius: 999px; }
+.shelf-rename { position: absolute; top: -6px; right: 22px; padding: 0 6px; border-radius: 999px; }
+.level-btn.locked:disabled { opacity: 1; color: #64748b; background: #f8fafc; cursor: not-allowed; }
+.locked-tag { margin-inline-start: 8px; }
+.shelf-rename-form { flex-basis: 100%; }
+.shelf-replace { align-items: center; }
+.shelf-name-input { padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 6px; min-width: 12rem; }

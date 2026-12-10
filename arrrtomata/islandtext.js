@@ -13,11 +13,11 @@ const IslandText = (() => {
   const U = ArghUI;
   const { t } = U;
   const MAX_NAME = 20;
-  const SYMBOLS = ['|', '&', '¬', '*', '+', '?', '(', ')', 'ε', '∅', '{', '}', ',', '…', '≡'];
+  const SYMBOLS = ['∪', '∩', 'ᶜ', '*', '+', '?', '(', ')', 'ε', '∅', '{', '}', ',', '…', '≡'];
   const key = (levelId) => `arghhtomata:islandtext:${levelId}`;
   const load = (levelId) => { try { return JSON.parse(localStorage.getItem(key(levelId))) || {}; } catch (e) { return {}; } };
   const store = (levelId, all) => localStorage.setItem(key(levelId), JSON.stringify(all));
-  const maps = (level) => [level.map, level.goal && level.goal.other].filter(Boolean);
+  const maps = (level) => [level.map, level.goal && level.goal.other, ...((level.goal && level.goal.maps) || [])].filter(Boolean);
 
   /** The level's maps with the player's texts; remembers the defaults for "reset". */
   function apply(level) {

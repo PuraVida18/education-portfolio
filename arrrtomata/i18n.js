@@ -81,6 +81,8 @@ const I18n = (() => {
     const target = L.goal && L.goal.target;
     if (target && target.charts) target.charts.forEach((m, n) => m.islands.forEach((isl) => { isl.name = opt(k(`chart${n}.${isl.id}`), isl.name || isl.id); }));
     if (target && target.map) target.map.islands.forEach((isl) => { isl.name = isl.name || isl.id; });
+    // Several maps in one level (predict rounds on different maps): names from level.<id>.map<n>.island.<islandId>.
+    if (L.goal && L.goal.maps) L.goal.maps.forEach((m, n) => m.islands.forEach((isl) => { isl.name = opt(k(`map${n}.island.${isl.id}`), isl.name || ''); }));
     if (L.goal && L.goal.rules) L.goal.rules.forEach((r, i) => { r.hint = opt(k(`rule.${i}`), r.hint || ''); });
     return L;
   }

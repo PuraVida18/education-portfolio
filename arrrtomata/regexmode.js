@@ -3,19 +3,32 @@
  * the voyages that end on treasure. Checked by Goals.checkRegex; any equivalent code wins.
  * A wrong answer comes with a shortest voyage on which the chart and the code disagree, and the
  * player can sail it, or compare any voyage of their own.
+ *
+ * goal.more: [{ map: i }] adds rounds after the first map, on goal.maps[i] (one code per map).
  */
 const RegexMode = (() => {
   const U = ArghUI;
   const { $, t } = U;
-  const state = { level: null, input: null, result: null, voyage: null, selected: null };
-  const map = () => state.level.map;
+  const state = { level: null, input: null, result: null, voyage: null, selected: null, round: 0 };
+  const rounds = () => 1 + (state.level.goal.more || []).length;
+  const map = () => (state.round ? state.level.goal.maps[state.level.goal.more[state.round - 1].map] : state.level.map);
 
   function enter(level) {
-    Object.assign(state, { level, result: null, voyage: null, selected: null });
-    $('code-goal').replaceChildren(U.htmlEl('strong', {}, t('build.goal')), document.createTextNode(t('code.goal')));
+    Object.assign(state, { level, round: 0 });
+    startRound();
+  }
+
+  function startRound() {
+    const level = state.level;
+    Object.assign(state, { result: null, voyage: null, selected: null });
+    // The goal is in Captain Ada's bubble; with several rounds, this box says which one.
+    const head = $('code-goal');
+    head.hidden = rounds() < 2;
+    head.textContent = rounds() < 2 ? '' : `${t('words.round', { n: state.round + 1, total: rounds() })} ${I18n.opt(`level.${level.id}.round.${state.round}`, '')}`;
     state.input = null;
     state.input = RegexInput.create($('code-input'), {
-      alphabet: level.map.alphabet,
+      alphabet: map().alphabet,
+      ops: level.goal.ops || null,
       onSubmit: check,
       // Editing the code makes the last check stale, and re-reads the compared voyage.
       onChange: () => {
@@ -29,11 +42,11 @@ const RegexMode = (() => {
     const word = $('code-word');
     word.value = '';
     $('code-compare').replaceChildren(
-      ...level.map.alphabet.map((c) => U.parrotButton(c, () => { word.value += c; })),
+      ...map().alphabet.map((c) => U.parrotButton(c, () => { word.value += c; })),
       U.button('⌫', () => { word.value = word.value.slice(0, -1); }),
       U.button(t('code.compareSail'), () => sail(word.value), { primary: true }),
     );
-    U.designerTools(level, level.map);
+    U.designerTools(level, map());
     render();
   }
 
@@ -41,8 +54,8 @@ const RegexMode = (() => {
     const src = state.input.value;
     if (!src.trim()) state.result = { pass: false, message: t('code.empty') };
     else {
-      state.result = Goals.checkRegex(src, map());
-      if (state.result.pass) U.markSolved(state.level.id, 0);
+      state.result = Goals.checkRegex(src, map(), state.level.goal.ops || null);
+      if (state.result.pass && state.round === rounds() - 1) U.markSolved(state.level.id, 0);
     }
     render();
   }
@@ -76,6 +89,9 @@ const RegexMode = (() => {
     if (!res) return;
     out.className = `status ${res.pass ? 'win' : 'lose'}`;
     out.replaceChildren(document.createTextNode(res.message));
+    const note = res.pass ? I18n.opt(`level.${state.level.id}.roundDone.${state.round}`, '') : '';
+    if (note) out.appendChild(U.htmlEl('div', {}, note));
+    if (res.pass && state.round < rounds() - 1) out.appendChild(U.button(t('words.next'), () => { state.round++; startRound(); }, { primary: true, cls: 'below' }));
     if (res.counterexample !== undefined && res.counterexample !== null) {
       const w = res.counterexample;
       const b = U.button(t('code.sailCounter', { word: t('word.quoted', { w: U.word(w) }) }), () => sail(w), { cls: 'below' });
@@ -120,5 +136,7 @@ const RegexMode = (() => {
 
   $('code-word').addEventListener('keydown', (e) => { if (e.key === 'Enter') sail(e.target.value); });
 
-  return { enter };
+  /** Where the player is, for "Show the answer" (answers.js, review note F054). */
+  const where = () => ({ round: state.round });
+  return { enter, where };
 })();

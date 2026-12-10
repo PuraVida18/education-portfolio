@@ -45,19 +45,24 @@
       <aside class="panel designer-form">
         <h2 data-i18n="designer.basics"></h2>
         <label><span data-i18n="designer.id"></span> <input type="text" id="d-id" autocomplete="off" /></label>
-        <label><span data-i18n="designer.chapter"></span> <select id="d-chapter"></select></label>
         <label><span data-i18n="designer.type"></span> <select id="d-type"></select></label>
+        <p class="muted small-text" id="d-type-help"></p>
         <label><span data-i18n="designer.kind"></span> <select id="d-kind"><option value="dfa">DFA</option><option value="nfa">NFA</option></select></label>
-        <label class="inline"><input type="checkbox" id="d-complete" /> <span data-i18n="designer.complete"></span></label>
+        <label class="inline"><input type="checkbox" id="d-complete" /> <span id="d-complete-label"></span></label>
         <div><span data-i18n="designer.colors"></span> <span class="buttons" id="d-alphabet"></span></div>
 
         <h2 data-i18n="designer.text"></h2>
         <label><span data-i18n="designer.titleLabel"></span> <input type="text" id="d-title" /></label>
         <label><span data-i18n="designer.introLabel"></span> <textarea id="d-intro" rows="3"></textarea></label>
         <label><span data-i18n="designer.hintsLabel"></span> <textarea id="d-hints" rows="3"></textarea></label>
+        <label><span data-i18n="designer.goalLine"></span> <input type="text" id="d-goal-line" /></label>
 
         <h2 data-i18n="designer.goal"></h2>
         <div id="d-goal"></div>
+
+        <h2 data-i18n="designer.questions"></h2>
+        <p class="muted small-text" id="d-questions-help"></p>
+        <div id="d-questions"></div>
 
         <h2 data-i18n="designer.checks"></h2>
         <ul class="check-list" id="d-checks"></ul>
@@ -79,11 +84,15 @@
   <script src="i18n.js"></script>
   <script src="automaton.js"></script>
   <script src="regex.js"></script>
+  <script src="blocks.js"></script>
   <script src="voyage.js"></script>
   <script src="goals.js"></script>
   <script src="editor.js"></script>
   <script src="levels.js"></script>
   <script src="chapters.js"></script>
+  <script src="words.js"></script>
+  <script src="limits.js"></script>
+  <script src="questions.js"></script>
   <script src="levelcheck.js"></script>
   <script src="custom.js"></script>
   <script src="theme.js"></script>
@@ -91,6 +100,7 @@
   <script src="mapview.js"></script>
   <script src="ui.js"></script>
   <script src="islandtext.js"></script>
+  <script src="blockedit.js"></script>
   <script src="chartcanvas.js"></script>
   <script src="designer.js"></script>
 </body>

@@ -6,8 +6,10 @@
 const BuildMode = (() => {
   const U = ArghUI;
   const { $, t } = U;
-  const state = { active: false, level: null, editor: null, message: null, result: null, test: null, attempts: 0 };
+  const state = { active: false, level: null, editor: null, message: null, result: null, test: null, attempts: 0, found: null, tried: null };
   const saveKey = (id) => `arghhtomata:chart:${id}`;
+  const foundKey = (id) => `arghhtomata:found:${id}`; // "fix the map": the wrong voyage the player found (step 1)
+  const locked = () => !!state.level.goal.findFirst && state.found === null;
   const ed = () => state.editor;
 
   function enter(level) {
@@ -23,9 +25,10 @@ const BuildMode = (() => {
       }
     }
     state.editor = new MapEditor(level, saved);
-    Object.assign(state, { message: null, result: null, test: null, attempts: 0 });
+    Object.assign(state, { message: null, result: null, test: null, attempts: 0, tried: null, found: localStorage.getItem(foundKey(level.id)) });
     canvas.reset(level.map.alphabet[0]);
-    canvas.activate();
+    if (locked()) canvas.deactivate();
+    else canvas.activate();
     renderRefs();
     render();
   }
@@ -49,6 +52,33 @@ const BuildMode = (() => {
 
   // ---------------------------------------------------------------- the editable chart
 
+  /**
+   * The maps the player can copy into this chart (theme G): the level's own (goal.shelf entries
+   * { name, map }), the player's maps from solved chart levels (when goal.shelf has 'solved'), and
+   * the maps they saved. Only maps whose parrots this level has.
+   */
+  function shelf() {
+    const level = state.level;
+    const offer = level.goal.shelf || [];
+    const fits = (m) => m && m.islands && m.islands.length && m.alphabet.every((c) => level.map.alphabet.includes(c));
+    const own = offer.filter((e) => typeof e === 'object').map((e) => ({ name: e.name, map: e.map, group: 'level' }));
+    const solved = !offer.includes('solved') ? [] : ArghLevels.LEVELS
+      .filter((l) => l.id !== level.id && l.goal && l.goal.type === 'build' && U.progress(l.id) !== null)
+      .map((l) => {
+        let map = null;
+        try { map = JSON.parse(localStorage.getItem(saveKey(l.id))); } catch (e) { map = null; }
+        return { name: t(`level.${l.id}.title`), map, group: 'solved' };
+      });
+    const saved = U.savedMaps().map((s, index) => ({ name: s.name, map: s.map, group: 'saved', index }));
+    return [...own, ...solved, ...saved].filter((e) => fits(e.map));
+  }
+  /** The level's frames (also on a map saved before they existed) and those of maps pasted in. */
+  function frames() {
+    const all = [...(state.level.map.frames || []), ...(ed().map.frames || [])];
+    const seen = new Set();
+    return all.filter((f) => { const k = JSON.stringify([f.label, f.islands]); return !seen.has(k) && seen.add(k); });
+  }
+
   const canvas = ChartCanvas.create({
     svg: $('map'),
     editor: ed,
@@ -56,6 +86,7 @@ const BuildMode = (() => {
     allowCurrents: () => state.level.kind === 'nfa',
     boxes: { tools: $('build-tools'), colors: $('build-colors'), hint: $('build-hint') },
     mapOptions: () => ({
+      frames: frames(),
       fleet: state.test ? state.test.fleet : [],
       lastStep: state.test ? state.test.last : null,
       // Right-click / hold: the island's name and tag, saved in the player's map.
@@ -67,6 +98,10 @@ const BuildMode = (() => {
         });
       },
     }),
+    shelf,
+    // Formula blocks (theme G3): a level opts in with goal.blocks; each operation opens with its quiz.
+    blocks: () => (state.level.goal.blocks ? { allowed: Blocks.ops(U.quizPassed) } : null),
+    onNote: (text) => { state.message = { text, error: false }; render(); },
     onChange: changed,
     onMoved: () => (save(), renderPanel()),
     onRender: () => render(),
@@ -90,9 +125,10 @@ const BuildMode = (() => {
   function renderGoal() {
     const { goal, kind, requireComplete } = state.level;
     const box = $('build-goal');
-    const impossible = goal.type === 'impossible';
-    box.replaceChildren(U.htmlEl('strong', {}, t('build.goal')), document.createTextNode(impossible ? t('impossible.goal') : goal.describe));
+    // The goal itself is in Captain Ada's bubble (play.js); this box holds what the goal refers to.
+    box.replaceChildren();
     if (goal.labels) box.appendChild(U.htmlEl('p', { class: 'muted small-text' }, t('labels.note')));
+    if (goal.pairs) box.appendChild(U.htmlEl('p', { class: 'muted small-text' }, t('pairs.note')));
     if (goal.target && goal.target.accept) {
       const yes = U.htmlEl('p', { class: 'log-entry' }, t('build.found'));
       yes.appendChild(wordChips(goal.target.accept));
@@ -105,10 +141,62 @@ const BuildMode = (() => {
       line.appendChild(RegexInput.render(goal.target.regex, state.level.map.alphabet));
       box.appendChild(line);
     }
+    if (goal.showTable && goal.target && goal.target.map) {
+      // "Draw the map from its table": the target DFA as M = (Q, Σ, δ, q₀, F).
+      const wrap = U.htmlEl('div', { class: 'cs-table-wrap' });
+      wrap.appendChild(CsView.table(goal.target.map));
+      box.append(U.htmlEl('p', { class: 'log-entry' }, t('build.fromTable')), wrap, U.htmlEl('p', { class: 'muted small-text' }, t('csview.legend')));
+    }
+    if (goal.findFirst) box.appendChild(findStep());
     if (goal.par) box.appendChild(U.htmlEl('p', { class: 'muted' }, t('build.par', U.sizeText(goal.par))));
+    box.hidden = !box.childNodes.length;
+    // Terms appear only from the chapter that introduces them (DFA in First Voyages; NFAs and sea currents in The Cloning Machine).
+    const knows = (chapterId) => Campaign.reached(ArghChapters, state.level.id, chapterId);
     $('build-rules').textContent = kind === 'dfa'
-      ? `${t('build.rulesDfa')} ${t(requireComplete ? 'build.rulesComplete' : 'build.rulesPartial')}`
+      ? [t(knows('first-voyages') ? 'build.rulesDfa' : 'build.rulesOne'), ...(knows('cloning-machine') ? [t('build.rulesNoCurrents')] : []), t(requireComplete ? 'build.rulesComplete' : 'build.rulesPartial')].join(' ')
       : t('build.rulesNfa');
+  }
+
+  /**
+   * "Fix the map", step 1: before editing, find a voyage that the given (broken) map gets wrong:
+   * the map and the rule (goal.target.regex) disagree on it. Always checked against the map as given.
+   */
+  function findStep() {
+    const level = state.level;
+    const alphabet = level.map.alphabet;
+    const says = (yes) => t(yes ? 'build.find.win' : 'build.find.lose');
+    const verdict = (w) => {
+      const map = Automaton.accepts(level.map, w);
+      const rule = Regex.matches(level.goal.target.regex, w, alphabet);
+      return { map, rule, wrong: map !== rule };
+    };
+    const wrap = U.htmlEl('div', { class: 'find-step' });
+    if (state.found !== null) {
+      const v = verdict(state.found);
+      wrap.append(
+        U.htmlEl('p', { class: 'log-entry' }, t('build.find.found', { word: t('word.quoted', { w: U.word(state.found) }), map: says(v.map), rule: says(v.rule) })),
+        U.htmlEl('p', { class: 'log-entry' }, t('build.find.step2')),
+      );
+      return wrap;
+    }
+    const input = U.htmlEl('input', { type: 'text', dir: 'ltr', autocomplete: 'off', 'aria-label': t('differ.wordAria'), placeholder: t('test.placeholder') });
+    const tryIt = () => {
+      const w = [...input.value].filter((c) => alphabet.includes(c)).join('');
+      const v = verdict(w);
+      if (v.wrong) {
+        state.found = w;
+        localStorage.setItem(foundKey(level.id), w);
+        canvas.activate();
+      } else state.tried = t('build.find.agree', { word: t('word.quoted', { w: U.word(w) }), map: says(v.map) });
+      render();
+    };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryIt(); });
+    const row = U.htmlEl('div', { class: 'buttons' });
+    row.append(input, ...alphabet.map((c) => U.parrotButton(c, () => { input.value += c; })),
+      U.button('⌫', () => { input.value = input.value.slice(0, -1); }), U.button(t('build.find.try'), tryIt, { primary: true }));
+    wrap.append(U.htmlEl('p', { class: 'log-entry' }, t('build.find.step1')), row);
+    if (state.tried) wrap.appendChild(U.htmlEl('p', { class: 'status lose' }, state.tried));
+    return wrap;
   }
 
   function renderTools() {
@@ -131,7 +219,8 @@ const BuildMode = (() => {
     box.hidden = !isl;
     if (!isl) return;
     const id = isl.id;
-    const title = U.htmlEl('h3', {}, t('build.islandTitle', { id }) + (isl.fixed ? t('build.fixedTag') : ''));
+    const block = Blocks.isBlock(isl);
+    const title = U.htmlEl('h3', {}, (block ? t('blocks.title', { formula: isl.formula || '…' }) : t('build.islandTitle', { id })) + (isl.fixed ? t('build.fixedTag') : ''));
     const tLabel = U.htmlEl('label', { class: 'inline' });
     const tBox = U.htmlEl('input', { type: 'checkbox' });
     tBox.checked = !!isl.treasure;
@@ -143,18 +232,33 @@ const BuildMode = (() => {
       : button(t('build.makeHarbor'), () => changed(ed().setStart(id)));
 
     const parts = [title];
+    if (block) {
+      parts.push(U.htmlEl('p', { class: 'muted small-text' }, t('blocks.meaning')));
+      if (state.level.goal.blocks) parts.push(button(t('blocks.editButton'), () => canvas.editFormula(id)));
+      parts.push(U.htmlEl('p', { class: 'muted small-text' }, t('blocks.menuHint')));
+    }
+    // An island of an opened-up block: it can close back while the group is unchanged.
+    if (ed().openedFrame(id)) {
+      const closable = ed().canClose(id);
+      parts.push(button(t('blocks.close'), () => canvas.closeBlock(id), { enabled: closable }));
+      if (!closable) parts.push(U.htmlEl('p', { class: 'muted small-text' }, t('blocks.cantClose')));
+    }
     if (isl.note) parts.push(U.htmlEl('p', { class: 'designer-note' }, t('notes.clue', { note: isl.note })));
-    parts.push(U.htmlEl('p', { class: 'muted small-text' }, t('islandtext.renameHint')), tLabel, harbor);
+    if (!block) parts.push(U.htmlEl('p', { class: 'muted small-text' }, t('islandtext.renameHint')));
+    parts.push(tLabel, harbor);
     box.replaceChildren(...parts);
   }
 
   function renderCheck() {
-    const size = Automaton.size(ed().map);
+    // Counted like the stars: a formula block counts the islands and routes inside it.
+    const size = Automaton.size(ed().toMap());
     $('build-size').textContent = t('build.size', U.sizeText(size));
     const check = $('build-check');
     const impossible = state.level.goal.type === 'impossible';
     check.replaceChildren(button(t('build.check'), () => {
+      const blockProblems = Blocks.problems(ed().map, Blocks.ops(U.quizPassed));
       state.result = !ed().map.islands.length ? { pass: false, message: t('build.addFirst') }
+        : blockProblems.length ? { pass: false, message: blockProblems[0], problems: blockProblems }
         : impossible ? Goals.checkImpossible(state.level, ed().toMap())
         : Goals.checkChart(state.level, ed().toMap());
       state.attempts++;
@@ -219,7 +323,7 @@ const BuildMode = (() => {
     status.hidden = !test;
     $('test-log').replaceChildren();
     if (!test) return;
-    const map = ed().map;
+    const map = ed().toMap(); // the map the voyage sailed: blocks opened up into their islands
     status.className = `status ${test.outcome === 'treasure' ? 'win' : 'lose'}`;
     status.textContent = t('test.result', { word: U.word(test.word), outcome: U.outcomeText(map, test.outcome, test.fleet) });
     $('test-log').replaceChildren(...test.trace.map((rec, i) => U.htmlEl('li', {}, U.describeStep(map, rec, i))));
@@ -252,6 +356,11 @@ const BuildMode = (() => {
     renderIsland();
     renderCheck();
     renderTest();
+    // "Fix the map": the drawing tools and the check appear once a wrong voyage is found.
+    const lock = locked();
+    for (const id of ['build-tools', 'build-colors', 'build-hint', 'build-history', 'build-size', 'build-check']) $(id).hidden = lock;
+    if (lock) ($('build-island').hidden = true, $('build-result').hidden = true);
+    $('build-extra').hidden = lock;
   }
 
   function render() {
@@ -264,5 +373,8 @@ const BuildMode = (() => {
   document.addEventListener('arghh:notation', () => { if (state.active) renderPanel(); });
   $('test-word').addEventListener('keydown', (e) => { if (e.key === 'Enter') runTest(e.target.value); });
 
-  return { enter, leave };
+  /** The map the player has drawn (for the debrief). */
+  const map = () => (state.active ? ed().toMap() : null);
+
+  return { enter, leave, map };
 })();

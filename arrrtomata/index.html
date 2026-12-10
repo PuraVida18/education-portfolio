@@ -20,10 +20,11 @@
 
     <!-- Chapter map -->
     <section id="home-screen" hidden>
-      <div class="start-box" id="start-box"></div>
+      <div class="start-box" id="start-box" hidden></div>
+      <p class="notes-row"><a class="button-link" href="#/level/welcome" data-i18n="home.howItWorks"></a> <a class="button-link" href="notes.html" data-i18n="notes.open"></a> <span class="muted small-text" data-i18n="notes.openNote"></span></p>
       <p class="map-hint"><span data-i18n="home.mapHint"></span> <span class="narrow-only" data-i18n="home.mapSwipe"></span></p>
       <div class="map-wrap chapter-map-wrap">
-        <svg id="chapter-map" viewBox="0 0 900 380" role="group" data-i18n-aria="home.mapAria"></svg>
+        <svg id="chapter-map" viewBox="0 0 900 424" role="group" data-i18n-aria="home.mapAria"></svg>
       </div>
       <section class="chapter-detail" id="chapter-detail"></section>
       <section class="chapter-detail custom-levels" id="my-levels"></section>
@@ -35,6 +36,7 @@
         <div>
           <p class="level-chapter" id="level-chapter"></p>
           <h2 class="level-title" id="level-title"></h2>
+          <div class="level-dots" id="level-dots" role="group"></div>
         </div>
         <nav class="buttons level-nav" id="level-nav"></nav>
       </div>
@@ -46,22 +48,41 @@
         </fieldset>
       </section>
 
-      <div class="intro">
+      <!-- Captain Ada's bubble: what the level is about (in CS terms); after a win, its questions and the debrief. -->
+      <div class="intro" id="ada">
         <svg class="pirate-avatar" id="intro-pirate" viewBox="-34 -34 68 68" aria-hidden="true"></svg>
-        <p id="intro"></p>
+        <div class="bubble">
+          <div id="bubble-play">
+            <p id="intro"></p>
+            <p class="cs-line" id="level-cs" hidden></p>
+          </div>
+          <div class="debrief" id="bubble-won" hidden></div>
+        </div>
       </div>
-      <div class="hints" id="hints"></div>
-
       <div class="layout">
         <div class="map-wrap">
           <p class="map-label" id="map-label-a" hidden data-i18n="differ.chartA"></p>
-          <svg id="map" viewBox="0 0 640 380" role="group" data-i18n-aria="map.aria" data-text-target="map-text"></svg>
+          <div class="map-head" id="map-head"></div>
+          <svg id="map" viewBox="0 0 640 380" role="group" data-i18n-aria="map.aria" data-text-target="map-text" data-cs-target="cs-view"></svg>
           <details class="map-text"><summary data-i18n="map.text.summary"></summary><ul id="map-text"></ul></details>
           <p class="map-label" id="map-label-b" hidden data-i18n="differ.chartB"></p>
-          <svg id="map2" viewBox="0 0 640 380" role="group" data-i18n-aria="differ.chartB" data-text-target="map2-text" hidden></svg>
+          <div class="cs-view" id="cs-view" hidden></div>
+          <svg id="map2" viewBox="0 0 640 380" role="group" data-i18n-aria="differ.chartB" data-text-target="map2-text" data-cs-target="cs-view2" hidden></svg>
+          <div class="cs-view" id="cs-view2" hidden></div>
           <details class="map-text" id="map2-text-box" hidden><summary data-i18n="map.text.summary"></summary><ul id="map2-text"></ul></details>
           <p class="legend" id="legend"></p>
         </div>
+
+        <!-- Next to the map: the goal and how to play, the level's own panel, and the hints (near Check). -->
+        <div class="side" id="side">
+        <div class="level-task" id="level-task">
+          <p class="goal-line" id="level-goal"></p>
+          <details class="howto-box" id="level-howto" open>
+            <summary data-i18n="level.howtoSummary"></summary>
+            <div id="level-howto-body"></div>
+          </details>
+        </div>
+        <div class="hints" id="hints"></div>
 
         <!-- Sail mode -->
         <aside class="panel" id="sail-panel">
@@ -77,6 +98,28 @@
           <div class="status" id="status" aria-live="polite"></div>
           <ol class="log" id="log"></ol>
         </aside>
+
+        <!-- Table levels (chapter 3): write a map down as (Q, Σ, δ, q₀, F) -->
+        <aside class="panel" id="table-panel" hidden></aside>
+
+        <!-- Name the islands, find the broken route (chapter 4) -->
+        <aside class="panel" id="name-panel" hidden></aside>
+        <aside class="panel" id="broken-panel" hidden></aside>
+        <!-- Test voyages (chapter 5) -->
+        <aside class="panel" id="tests-panel" hidden></aside>
+        <!-- Two maps at once (chapter 6) -->
+        <aside class="panel" id="pairs-panel" hidden></aside>
+        <!-- Remove an island (chapter 10), split the groups (chapter 11) -->
+        <aside class="panel" id="elim-panel" hidden></aside>
+        <aside class="panel" id="split-panel" hidden></aside>
+        <!-- Voyages only: witness sets, endings, the duel, regular or not (chapters 11–12) -->
+        <aside class="panel words-panel" id="limits-panel" hidden></aside>
+
+        <!-- Lesson levels: a few steps, each with a question (lessonmode.js) -->
+        <aside class="panel words-panel" id="lesson-panel" hidden></aside>
+
+        <!-- Word levels (chapter 2): rounds about voyages, no map -->
+        <aside class="panel words-panel" id="words-panel" hidden></aside>
 
         <!-- Chart (build) mode -->
         <aside class="panel" id="build-panel" hidden>
@@ -125,6 +168,7 @@
           <div class="status" id="code-voyage" hidden aria-live="polite"></div>
           <ol class="log" id="code-log"></ol>
         </aside>
+        </div>
       </div>
 
       <section class="notes" id="refs" hidden>
@@ -143,11 +187,25 @@
         <ol class="log" id="test-log"></ol>
       </section>
 
-      <details class="tools">
+      <details class="tools" id="tools-box">
         <summary data-i18n="tools.summary"></summary>
         <dl id="tools"></dl>
         <p><a href="designer.html" data-i18n="tools.designer"></a></p>
       </details>
+    </section>
+
+    <!-- A chapter's quiz (quizmode.js): every item on one page, handed in at the end -->
+    <section id="quiz-screen" hidden>
+      <div class="level-head">
+        <div>
+          <p class="level-chapter" id="quiz-chapter"></p>
+          <h2 class="level-title" id="quiz-title"></h2>
+        </div>
+        <nav class="buttons level-nav" id="quiz-nav"></nav>
+      </div>
+      <div class="quiz-intro" id="quiz-intro"></div>
+      <ol class="quiz-items" id="quiz-items"></ol>
+      <div class="quiz-submit" id="quiz-submit"></div>
     </section>
   </div>
   <footer class="contact-footer" id="contact-footer"></footer>
@@ -162,6 +220,7 @@
   <script src="i18n.js"></script>
   <script src="automaton.js"></script>
   <script src="regex.js"></script>
+  <script src="blocks.js"></script>
   <script src="voyage.js"></script>
   <script src="goals.js"></script>
   <script src="editor.js"></script>
@@ -171,9 +230,11 @@
   <script src="custom.js"></script>
   <script src="theme.js"></script>
   <script src="routing.js"></script>
+  <script src="csview.js"></script>
   <script src="mapview.js"></script>
   <script src="ui.js"></script>
   <script src="islandtext.js"></script>
+  <script src="blockedit.js"></script>
   <script src="sail.js"></script>
   <script src="chartcanvas.js"></script>
   <script src="build.js"></script>
@@ -182,6 +243,25 @@
   <script src="predict.js"></script>
   <script src="differ.js"></script>
   <script src="merge.js"></script>
+  <script src="words.js"></script>
+  <script src="wordsmode.js"></script>
+  <script src="tablemode.js"></script>
+  <script src="namemode.js"></script>
+  <script src="brokenmode.js"></script>
+  <script src="testsmode.js"></script>
+  <script src="pairsmode.js"></script>
+  <script src="elimmode.js"></script>
+  <script src="limits.js"></script>
+  <script src="splitmode.js"></script>
+  <script src="limitsmode.js"></script>
+  <script src="questions.js"></script>
+  <script src="answers.js"></script>
+  <script src="lessonmode.js"></script>
+  <script src="quizzes.js"></script>
+  <script src="quiz.js"></script>
+  <script src="quizmode.js"></script>
+  <script src="notesfigure.js"></script>
+  <script src="notes.js"></script>
   <script src="home.js"></script>
   <script src="play.js"></script>
 </body>

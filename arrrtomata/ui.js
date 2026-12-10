@@ -58,7 +58,8 @@ const ArghUI = (() => {
   });
   const word = (w) => (w === '' ? t('word.empty') : w);
   const islandName = (map, id) => map.islands.find((i) => i.id === id)?.name || id;
-  const names = (map, ids) => ids.map((id) => islandName(map, id)).join(', ');
+  // Each name once: the inner islands of a formula block all carry the block's name.
+  const names = (map, ids) => [...new Set(ids.map((id) => islandName(map, id)))].join(', ');
   const sizeText = (s) => ({ islands: I18n.plural('count.island', s.islands), routes: I18n.plural('count.route', s.routes) });
 
   // -- notation: parrots as pictures (with a small letter) or as letter circles (formal)
@@ -124,10 +125,11 @@ const ArghUI = (() => {
   }
   // One listener keeps every switch on the page in step (and their labels in the current language).
   document.addEventListener('arghh:notation', () => {
-    for (const sw of document.querySelectorAll('.switch[role="switch"]')) sw.setAttribute('aria-checked', String(notation() === 'parrots'));
+    for (const sw of document.querySelectorAll('.switch[role="switch"]:not(.cs-switch)')) sw.setAttribute('aria-checked', String(notation() === 'parrots'));
   });
   document.addEventListener('arghh:lang', () => {
-    for (const sw of document.querySelectorAll('.switch[role="switch"]')) (sw.title = t('notation.hint'), (sw.querySelector('.switch-label').textContent = t('notation.switch')));
+    for (const sw of document.querySelectorAll('.switch[role="switch"]:not(.cs-switch)')) (sw.title = t('notation.hint'), (sw.querySelector('.switch-label').textContent = t('notation.switch')));
+    for (const sw of document.querySelectorAll('.cs-switch')) (sw.title = t('csview.hint'), (sw.querySelector('.switch-label').textContent = t('csview.switch')));
   });
 
   function button(label, fn, { enabled = true, primary = false, pressed = null, cls = '' } = {}) {
@@ -140,7 +142,7 @@ const ArghUI = (() => {
 
   function parrotButton(c, onclick, enabled = true, pressed = null) {
     const p = parrot(c);
-    const b = htmlEl('button', { class: 'parrot-btn' }, c === null ? p.name : `${p.name} (${c})`);
+    const b = htmlEl('button', { class: 'parrot-btn' }, c === null ? `${p.name} (ε)` : `${p.name} (${c})`);
     b.style.borderColor = p.hex;
     b.style.color = p.hex;
     if (pressed !== null) {
@@ -156,24 +158,27 @@ const ArghUI = (() => {
   function describeStep(map, rec, i) {
     if (i === 0) {
       const parts = [t('log.setsOut', { island: islandName(map, map.start) })];
-      const drifted = rec.set.filter((id) => id !== map.start);
+      const drifted = rec.set.filter((id) => islandName(map, id) !== islandName(map, map.start));
       if (drifted.length) parts.push(t('log.drift', { islands: names(map, drifted) }));
       return parts.join(' ');
     }
     const parts = [];
     const byFrom = new Map();
+    // By name, so ships moving inside one formula block read as one move.
     for (const m of rec.moves) {
-      if (!byFrom.has(m.from)) byFrom.set(m.from, []);
-      byFrom.get(m.from).push(m.to);
+      const from = islandName(map, m.from);
+      if (!byFrom.has(from)) byFrom.set(from, new Set());
+      byFrom.get(from).add(islandName(map, m.to));
     }
     for (const [from, tos] of byFrom) {
-      parts.push(tos.length > 1
-        ? t('log.split', { island: islandName(map, from), islands: names(map, tos) })
-        : t('log.move', { from: islandName(map, from), to: islandName(map, tos[0]) }));
+      parts.push(tos.size > 1
+        ? t('log.split', { island: from, islands: [...tos].join(', ') })
+        : t('log.move', { from, to: [...tos][0] }));
     }
-    for (const id of rec.sunk) parts.push(t('log.sunk', { color: I18n.color(rec.color, true), island: islandName(map, id) }));
+    for (const island of new Set(rec.sunk.map((id) => islandName(map, id)))) parts.push(t('log.sunk', { color: I18n.color(rec.color, true), island }));
     if (rec.currents.length) {
-      parts.push(t('log.currents', { list: rec.currents.map((c) => t('log.currentPair', { from: islandName(map, c.from), to: islandName(map, c.to) })).join(', ') }));
+      const pairs = [...new Set(rec.currents.map((c) => t('log.currentPair', { from: islandName(map, c.from), to: islandName(map, c.to) })))];
+      parts.push(t('log.currents', { list: pairs.join(', ') }));
     }
     return t('log.parrot', { color: I18n.color(rec.color), parts: parts.join(' ') });
   }
@@ -256,23 +261,87 @@ const ArghUI = (() => {
     return el;
   }
 
+  /** The color of a verdict: green (right), yellow (partly right, review note F031) or red. */
+  const verdict = (res) => (res.pass ? 'win' : res.partial ? 'partial' : 'lose');
+
   // -- progress (stored per level in this browser)
 
   const progressKey = (id) => `arghhtomata:progress:${id}`;
+  // play.js can step in before a win is recorded (the level's questions, questions.js): it returns
+  // true when it takes over, and calls finish() once the player is done.
+  let beforeWin = null;
   function markSolved(levelId, stars = 0) {
-    const old = progress(levelId);
-    if (old === null || stars > old) {
-      localStorage.setItem(progressKey(levelId), String(stars));
-      document.dispatchEvent(new CustomEvent('arghh:progress', { detail: { levelId } }));
-    }
+    if (beforeWin && beforeWin(levelId, stars, () => record(levelId, stars))) return;
+    record(levelId, stars);
   }
+  // -- getting unstuck (review note F054). A level whose answer was shown in this visit is won "with
+  // help": at most 1 star, and marked. Winning it again without help clears the mark.
+  const helpedKey = (id) => `arghhtomata:helped:${id}`;
+  const helpNow = new Set();
+  function record(levelId, stars) {
+    const old = progress(levelId);
+    const withHelp = helpNow.has(levelId);
+    const better = withHelp ? old === null : old === null || stars > old || helped(levelId);
+    if (better) {
+      localStorage.setItem(progressKey(levelId), String(withHelp ? Math.min(stars, 1) : Math.max(stars, old === null || helped(levelId) ? 0 : old)));
+      if (withHelp) localStorage.setItem(helpedKey(levelId), '1');
+      else localStorage.removeItem(helpedKey(levelId));
+    }
+    if (better) document.dispatchEvent(new CustomEvent('arghh:progress', { detail: { levelId } }));
+    // Every win, not only the first: the level screen shows its debrief and the way on.
+    document.dispatchEvent(new CustomEvent('arghh:won', { detail: { levelId, stars, first: old === null } }));
+  }
+  // Maps the player saved (theme G: "Save as a map"), to copy into any chart: [{ name, map }].
+  const SHELF_KEY = 'arghhtomata:shelf';
+  function savedMaps() {
+    try { return JSON.parse(localStorage.getItem(SHELF_KEY)) || []; } catch (e) { return []; }
+  }
+  function saveMap(name, map) { localStorage.setItem(SHELF_KEY, JSON.stringify([...savedMaps(), { name, map }])); }
+  /**
+   * A challenge that needs a quiz passed first (`needsQuiz: '<chapter>'`, e.g. one built from
+   * constructions the quiz proves): locked until then, except in designer mode (?unlock=all).
+   */
+  function levelLocked(id) {
+    const lv = typeof ArghLevels !== 'undefined' && ArghLevels.LEVELS.find((l) => l.id === id);
+    return !designer && !!lv && !!lv.needsQuiz && !quizPassed(lv.needsQuiz);
+  }
+  function forgetMap(index) { localStorage.setItem(SHELF_KEY, JSON.stringify(savedMaps().filter((_, i) => i !== index))); }
+  /** Change a saved map's name, or its map (saving an edited copy under the same name). */
+  function renameMap(index, name) { localStorage.setItem(SHELF_KEY, JSON.stringify(savedMaps().map((s, i) => (i === index ? { ...s, name } : s)))); }
+  function replaceMap(index, map) { localStorage.setItem(SHELF_KEY, JSON.stringify(savedMaps().map((s, i) => (i === index ? { ...s, map } : s)))); }
+
   function progress(levelId) {
     const v = localStorage.getItem(progressKey(levelId));
     return v === null ? null : Number(v);
+  }
+  const helped = (levelId) => localStorage.getItem(helpedKey(levelId)) !== null;
+  /** The answer of this level was shown in this visit (its next win is "with help"). */
+  function useHelp(levelId) { helpNow.add(levelId); }
+  const usedHelp = (levelId) => helpNow.has(levelId);
+  /** A new visit to a level: no help used yet. */
+  function freshVisit(levelId) { helpNow.delete(levelId); }
+  /** Levels the player has opened: Continue moves past an unsolved level once a later one is opened. */
+  const openedKey = (id) => `arghhtomata:level-opened:${id}`;
+  const markLevelOpened = (levelId) => localStorage.setItem(openedKey(levelId), '1');
+  const levelOpened = (levelId) => localStorage.getItem(openedKey(levelId)) !== null;
+
+  // -- chapter quizzes (review note F026): { passed, best, total } per chapter, best = most right.
+  const quizKey = (chapterId) => `arghhtomata:quiz:${chapterId}`;
+  function quizRecord(chapterId) {
+    try { return JSON.parse(localStorage.getItem(quizKey(chapterId))) || null; } catch (e) { return null; }
+  }
+  const quizPassed = (chapterId) => !!(quizRecord(chapterId) || {}).passed;
+  /** Keep a handed-in quiz: passed stays passed; best is the most right answers so far. */
+  function recordQuiz(chapterId, grade) {
+    const old = quizRecord(chapterId) || { passed: false, best: 0 };
+    localStorage.setItem(quizKey(chapterId), JSON.stringify({ passed: old.passed || grade.passed, best: Math.max(old.best, grade.right), total: grade.total }));
+    document.dispatchEvent(new CustomEvent('arghh:progress', { detail: { quiz: chapterId } }));
   }
 
   return {
     get designer() { return designer; },
     set designer(v) { designer = !!v; },
-    tip, hideTip, setupLanguage, notationToggle, notation, deck, $, t, htmlEl, applyDom, parrot, word, islandName, names, sizeText, chip, button, parrotButton, describeStep, outcomeText, designerTools, markSolved, progress, PARROTS };
+    set beforeWin(fn) { beforeWin = fn; },
+    verdict, tip, hideTip, setupLanguage, notationToggle, notation, deck, $, t, htmlEl, applyDom, parrot, word, islandName, names, sizeText, chip, button, parrotButton, describeStep, outcomeText, designerTools, markSolved, progress,
+    helped, useHelp, usedHelp, freshVisit, markLevelOpened, levelOpened, quizRecord, quizPassed, recordQuiz, savedMaps, saveMap, forgetMap, renameMap, replaceMap, levelLocked, PARROTS };
 })();

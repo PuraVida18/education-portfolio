@@ -8,6 +8,13 @@
  * route, and avoids islands' names. Routes between the same two islands fan out (both directions on their own side),
  * and a route that would clip an island or another route is bent further until it is clear. Loops
  * (routes from an island to itself) point up, nested when there are several, and turn only if up is blocked.
+ * A formula block (blocks.js) is a box, not a circle: as tall as an island and as wide as its formula
+ * (Routing.blockHalf); routes end at its edge and keep clear of the whole box.
+ *
+ * Island size (Routing.radius): islands keep R = 26 until the map is crowded, then shrink in fixed
+ * steps, chosen by the size experiment of 2026-12-10 (contact sheets, Ari's choice): R 26 up to a
+ * load of 16, R 22 up to 22, R 19 beyond. The load counts an island as 1 and a block by its width
+ * in island widths (at full size). Labels, names and formulas shrink with R (MapView).
  */
 const Routing = (() => {
   const CLEAR = 9;       // extra space around an island a route must keep (beyond its radius)
@@ -25,11 +32,43 @@ const Routing = (() => {
   };
   const SAMPLES = Array.from({ length: 25 }, (_, i) => (i + 1) / 26);
 
+  // Formula blocks: a box R high on each side of the center, and as wide as the formula (at most 3½ islands).
+  const isBlock = (isl) => typeof isl.formula === 'string';
+  const BLOCK_CHAR = 9.5;            // width of one formula character (at full size)
+  const blockMax = (R) => 3.5 * R;    // half width at most: 3½ island widths in all
+  /** Half the width of an island's box: R for an island, more for a block (by its formula's length). */
+  function blockHalf(isl, R = 26) {
+    if (!isBlock(isl)) return R;
+    const chars = [...(isl.formula || '?')].length;
+    const ch = BLOCK_CHAR * Math.max(11 / 16, R / 26); // the formula's font shrinks with R, never below 11px
+    const mark = isl.treasure ? 18 * Math.max(0.8, R / 26) : 0; // room for the treasure X at the right end
+    return Math.min(blockMax(R), Math.max(R + 8, (chars * ch + 30 + mark) / 2));
+  }
+  /** How crowded a map is: an island counts 1, a block its width in island widths (at full size). */
+  const load = (map) => map.islands.reduce((n, isl) => n + (isBlock(isl) ? Math.ceil((2 * blockHalf(isl, 26)) / 52) : 1), 0);
+  /** The island radius for this map: 26, then 22 and 19 as it fills up. */
+  const radius = (map) => { const n = load(map); return n <= 16 ? 26 : n <= 22 ? 22 : 19; };
+  /** How many of a formula's characters fit in its block (the rest is cut with "…"). */
+  const blockChars = (R = 26) => Math.floor((2 * blockMax(R) - 30) / (BLOCK_CHAR * Math.max(11 / 16, R / 26)));
+  /** Is p within `pad` of the island (its circle, or a block's box)? */
+  function near(p, isl, R, pad) {
+    if (!isBlock(isl)) return Math.hypot(p.x - isl.x, p.y - isl.y) < R + pad;
+    return Math.abs(p.x - isl.x) < blockHalf(isl, R) + pad && Math.abs(p.y - isl.y) < R + pad;
+  }
+  /** Where a line from the island's center toward q leaves it, `pad` beyond its edge. */
+  function edge(u, q, R, pad) {
+    if (!isBlock(u)) return towards(u, q, R + pad);
+    const dx = q.x - u.x, dy = q.y - u.y;
+    const hw = blockHalf(u, R) + pad, hh = R + pad;
+    const s = Math.min(dx ? hw / Math.abs(dx) : Infinity, dy ? hh / Math.abs(dy) : Infinity);
+    return Number.isFinite(s) ? { x: u.x + dx * s, y: u.y + dy * s } : { x: u.x, y: u.y - hh };
+  }
+
   /** A route between two different islands, bent by `curve` (perpendicular offset of the control point). */
   function arc(u, w, curve, R) {
     const dx = w.x - u.x, dy = w.y - u.y, len = Math.hypot(dx, dy) || 1;
     const c = { x: (u.x + w.x) / 2 - (dy / len) * curve, y: (u.y + w.y) / 2 + (dx / len) * curve };
-    const a = towards(u, c, R + 2), b = towards(w, c, R + 4);
+    const a = edge(u, c, R, 2), b = edge(w, c, R, 4);
     return { d: `M${a.x},${a.y} Q${c.x},${c.y} ${b.x},${b.y}`, label: quad(a, c, b, 0.5), points: SAMPLES.map((t) => quad(a, c, b, t)) };
   }
 
@@ -50,10 +89,12 @@ const Routing = (() => {
   /** How badly a drawn shape clashes with the map: islands it crosses, and placed routes it runs along. */
   /** The box an island's name takes up below it (names wrap at about 16 characters). */
   function nameBox(isl, R) {
+    if (isBlock(isl)) return null; // a block shows its formula inside, and no name below
     const name = isl.name ?? isl.id ?? '';
     const chars = Math.min([...name].length, 16);
     const lines = [...name].length > 16 ? 2 : 1;
-    return chars ? { x0: isl.x - chars * 3.8 - 4, x1: isl.x + chars * 3.8 + 4, y0: isl.y + R + 6, y1: isl.y + R + 12 + lines * 13 } : null;
+    const f = Math.max(10.5, 13 * (R / 26)) / 13; // names shrink with the islands (MapView)
+    return chars ? { x0: isl.x - chars * 3.8 * f - 4, x1: isl.x + chars * 3.8 * f + 4, y0: isl.y + R + 6, y1: isl.y + R + 12 + lines * 13 * f } : null;
   }
   const inBox = (p, b) => b && p.x >= b.x0 && p.x <= b.x1 && p.y >= b.y0 && p.y <= b.y1;
 
@@ -65,8 +106,8 @@ const Routing = (() => {
       if (shape.points.some((p) => inBox(p, box))) cost += 60;
       if (inBox(shape.label, box) || (box && shape.label.x > box.x0 - 9 && shape.label.x < box.x1 + 9 && shape.label.y > box.y0 - 9 && shape.label.y < box.y1 + 9)) cost += 60;
       if (ends.includes(isl.id)) continue;
-      if (shape.points.some((p) => Math.hypot(p.x - isl.x, p.y - isl.y) < R + CLEAR)) cost += 100;
-      if (Math.hypot(shape.label.x - isl.x, shape.label.y - isl.y) < R + LABEL) cost += 20;
+      if (shape.points.some((p) => near(p, isl, R, CLEAR))) cost += 100;
+      if (near(shape.label, isl, R, LABEL)) cost += 20;
     }
     for (const other of placed) {
       let run = 0;
@@ -165,7 +206,7 @@ const Routing = (() => {
     for (const { r, pts } of shapes) {
       for (const isl of map.islands) {
         if (isl.id === r.from || isl.id === r.to) continue;
-        if (pts.some((p) => Math.hypot(p.x - isl.x, p.y - isl.y) < R + 2)) found.push(`route ${r.from}→${r.to} (${r.color ?? '~'}) crosses ${isl.id}`);
+        if (pts.some((p) => near(p, isl, R, 2))) found.push(`route ${r.from}→${r.to} (${r.color ?? '~'}) crosses ${isl.id}`);
         if (pts.some((p) => inBox(p, nameBox(isl, R)))) found.push(`route ${r.from}→${r.to} (${r.color ?? '~'}) crosses ${isl.id}'s name`);
       }
       for (const isl of map.islands) if (inBox(r.label, nameBox(isl, R))) found.push(`the letter of ${r.from}→${r.to} sits on ${isl.id}'s name`);
@@ -183,7 +224,7 @@ const Routing = (() => {
     return found;
   }
 
-  return { layout, problems };
+  return { layout, problems, blockHalf, blockChars, isBlock, load, radius };
 })();
 
 if (typeof module !== 'undefined') module.exports = Routing;

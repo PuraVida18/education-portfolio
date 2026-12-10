@@ -137,6 +137,22 @@ const ArghTheme = (() => {
     return g;
   }
 
+  /**
+   * A formula block (blocks.js): a sandy box, half width hw and half height R, with the same
+   * treasure ring, ship glow and selection outline as an island; `broken` (a formula that doesn't
+   * work yet) draws it dashed red.
+   */
+  function block(x, y, hw, R, state) {
+    const g = el('g', { class: 'theme-block' });
+    const box = (pad, attrs) => el('rect', { x: x - hw - pad, y: y - R - pad, width: 2 * (hw + pad), height: 2 * (R + pad), rx: 14 + pad, ...attrs });
+    if (state.fleet) g.appendChild(box(9, { fill: '#fde68a', opacity: 0.75 }));
+    g.appendChild(box(0, { fill: SAND, stroke: state.broken ? '#b91c1c' : INK, 'stroke-width': 1.8, ...(state.broken ? { 'stroke-dasharray': '6 4' } : {}) }));
+    g.appendChild(box(-5, { fill: 'none', stroke: GRASS, 'stroke-width': 2, opacity: 0.55 }));
+    if (state.treasure) g.appendChild(box(7, { fill: 'none', stroke: '#b45309', 'stroke-width': 2.6, 'stroke-dasharray': '1 5', 'stroke-linecap': 'round' }));
+    if (state.selected) g.appendChild(box(3.5, { fill: 'none', stroke: '#0f172a', 'stroke-width': 2.5 }));
+    return g;
+  }
+
   /** A ship centred at (x, y). */
   function ship(x, y, { faded = false } = {}) {
     const g = el('g', { class: 'theme-ship', 'pointer-events': 'none', opacity: faded ? 0.5 : 1 });
@@ -296,5 +312,5 @@ const ArghTheme = (() => {
     return g;
   }
 
-  return { ASSETS, INK, sea, compass, island, mark, chest, pirate, deckShip, ship, parrot, bubbles, routeStyle, chapterIsle, blob };
+  return { ASSETS, INK, sea, compass, island, block, mark, chest, pirate, deckShip, ship, parrot, bubbles, routeStyle, chapterIsle, blob };
 })();

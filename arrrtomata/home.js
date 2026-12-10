@@ -1,6 +1,7 @@
 /*
  * Arrrtomata — the chapter map (home screen) and the concept-card dialog.
- * Chapters are islands on a voyage route; the Captain's Academy sits below the main voyage.
+ * Chapters are islands on one voyage route; each chapter's card lists its levels and its
+ * Captain's Academy challenges.
  * Placeholder look: Phase 5 (art) replaces the drawing, not the logic.
  */
 const HomeScreen = (() => {
@@ -9,6 +10,17 @@ const HomeScreen = (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const levelById = (id) => ArghLevels.LEVELS.find((l) => l.id === id);
 
+  // ---------------------------------------------------------------- the class notes
+  // Loaded by play.js (Notes.load); null until they arrive, or if they can't be loaded.
+  let notes = null;
+  const setNotes = (n) => { notes = n; };
+  /** "#dfa" in the notes' text → a link to that section of the notes page. */
+  const notesHref = (h) => (h.startsWith('#') ? `notes.html${h}` : h);
+  /** Inline Markdown pieces from the notes, as nodes to append. */
+  const csNodes = (pieces) => [...NotesMd.toDom([{ t: 'p', c: pieces }], { link: notesHref })[0].childNodes];
+  const notesLink = (anchor, label = t('cs.readMore')) => U.htmlEl('a', { class: 'notes-link', href: notesHref(`#${anchor}`) }, label);
+  const chapterNotes = (id) => (notes && notes.game.chapters[id]) || null;
+
   function svgEl(tag, attrs = {}, text) {
     const e = document.createElementNS(NS, tag);
     for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
@@ -16,36 +28,48 @@ const HomeScreen = (() => {
     return e;
   }
 
-  /** Number shown on a chapter's island: 1, 2, … on the main voyage; A1, A2, … in the Academy; ★ for your own levels. */
+  /** Number shown on a chapter's island: 1, 2, … on the voyage; ★ for your own levels. */
   function badge(chapter) {
-    if (chapter.track === 'custom') return '★';
-    const same = ArghChapters.filter((c) => c.track === chapter.track);
-    const n = same.indexOf(chapter) + 1;
-    return chapter.track === 'main' ? String(n) : `A${n}`;
+    if (chapter.track !== 'main') return '★';
+    return String(ArghChapters.filter((c) => c.track === 'main').indexOf(chapter) + 1);
   }
 
-  /** Draw the chapter map. options: { status, selected, onSelect(chapterId) } */
-  function drawMap(svg, { status, selected, onSelect }) {
-    svg.replaceChildren();
-    svg.appendChild(ArghTheme.sea(svg, 900, 380));
-    svg.appendChild(ArghTheme.compass(862, 50));
+  /** A chapter title in one line, or two (split at the space nearest the middle) when it is long. */
+  function titleLines(title, max = 16) {
+    if (title.length <= max || !title.includes(' ')) return [title];
+    let best = -1;
+    for (let i = title.indexOf(' '); i >= 0; i = title.indexOf(' ', i + 1)) if (best < 0 || Math.abs(i - title.length / 2) < Math.abs(best - title.length / 2)) best = i;
+    return [title.slice(0, best), title.slice(best + 1)];
+  }
+
+  /** Room above the chapters (in map units) for the "Play" callout over the top row. */
+  const TOP = 44;
+
+  /**
+   * Draw the chapter map. options: { status, selected, onSelect(chapterId), next, onNext(next), isNew(chapterId) }.
+   * `next` (Campaign.nextLevel: a level, or a chapter's quiz) gets a ship, a pulsing ring and a
+   * "▶ Play" callout over its chapter.
+   */
+  function drawMap(rootSvg, { status, selected, onSelect, next = null, onNext = () => {}, isNew = () => false }) {
+    rootSvg.replaceChildren();
+    rootSvg.appendChild(ArghTheme.sea(rootSvg, 900, 380 + TOP));
+    // Everything else is drawn in the chapters' own 900 × 380 box, shifted down to leave the top free.
+    const svg = svgEl('g', { transform: `translate(0,${TOP})` });
+    rootSvg.appendChild(svg);
+    svg.appendChild(ArghTheme.compass(450, 196));
     const main = ArghChapters.filter((c) => c.track === 'main');
     const byId = (id) => ArghChapters.find((c) => c.id === id);
 
-    svg.appendChild(svgEl('text', { x: 20, y: 28, class: 'track-label' }, t('home.main')));
-    svg.appendChild(svgEl('text', { x: 20, y: 250, class: 'track-label' }, t('home.academy')));
+    svg.appendChild(svgEl('text', { x: 20, y: 22 - TOP, class: 'track-label' }, t('home.main')));
 
-    // The main voyage route, then dotted paths down to the Academy.
+    // The voyage route: waves along each row, and a wide turn where it changes rows.
     const d = main.map((c, i) => {
       if (i === 0) return `M${c.x},${c.y}`;
       const p = main[i - 1];
-      return `Q${(p.x + c.x) / 2},${(p.y + c.y) / 2 + (i % 2 ? -50 : 50)} ${c.x},${c.y}`;
+      if (p.y !== c.y) return `Q${p.x + 70},${(p.y + c.y) / 2} ${c.x},${c.y}`;
+      return `Q${(p.x + c.x) / 2},${(p.y + c.y) / 2 + (i % 2 ? -40 : 40)} ${c.x},${c.y}`;
     }).join(' ');
     svg.appendChild(svgEl('path', { d, class: 'voyage-route' }));
-    for (const c of ArghChapters.filter((x) => x.track === 'academy')) {
-      const p = byId(c.unlockAfter);
-      svg.appendChild(svgEl('path', { d: `M${p.x},${p.y} L${c.x},${c.y}`, class: 'academy-route' }));
-    }
 
     for (const ch of ArghChapters.filter((c) => !c.hidden)) {
       const s = status.get(ch.id);
@@ -54,16 +78,46 @@ const HomeScreen = (() => {
       g.addEventListener('click', () => onSelect(ch.id));
       g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(ch.id); } });
       const look = s.complete ? 'complete' : s.unlocked ? 'open' : 'locked';
-      g.appendChild(ArghTheme.chapterIsle(ch.x, ch.y, ch.id, look, ch.track === 'academy'));
+      g.appendChild(ArghTheme.chapterIsle(ch.x, ch.y, ch.id, look, false));
       g.appendChild(svgEl('circle', { cx: ch.x, cy: ch.y, r: 40, class: 'chapter-ring' }));
       g.appendChild(svgEl('text', { x: ch.x, y: ch.y + 6, 'text-anchor': 'middle', class: 'chapter-num' }, badge(ch)));
-      g.appendChild(svgEl('text', { x: ch.x, y: ch.y + 52, 'text-anchor': 'middle', class: 'chapter-title' }, t(`chapter.${ch.id}.title`)));
-      const sub = !s.unlocked ? '🔒' : s.comingSoon ? t('home.comingSoon') : `${s.done}/${s.total}${s.complete ? ' ✓' : ''}`;
-      g.appendChild(svgEl('text', { x: ch.x, y: ch.y + 68, 'text-anchor': 'middle', class: 'chapter-sub' }, sub));
+      // Islands sit close together: a long title takes two lines.
+      const lines = titleLines(t(`chapter.${ch.id}.title`));
+      const title = svgEl('text', { x: ch.x, y: ch.y + 52, 'text-anchor': 'middle', class: 'chapter-title' });
+      lines.forEach((line, k) => title.appendChild(svgEl('tspan', { x: ch.x, dy: k ? 16 : 0 }, line)));
+      g.appendChild(title);
+      // Three separate counts (F027): main levels, the Academy, and a passed quiz.
+      const sub = !s.unlocked ? '🔒' : s.comingSoon ? t('home.comingSoon')
+        : `${s.done}/${s.total}${s.complete ? ' ✓' : ''}${s.challengesTotal ? ` · ⚓ ${s.challengesDone}/${s.challengesTotal}` : ''}${s.quizPassed ? ' · 🎓 ✓' : ''}`;
+      g.appendChild(svgEl('text', { x: ch.x, y: ch.y + 52 + 16 * lines.length, 'text-anchor': 'middle', class: 'chapter-sub' }, sub));
+      if (s.unlocked && !s.complete && !s.comingSoon && isNew(ch.id)) {
+        // A chapter that has just opened and hasn't been looked at yet.
+        g.appendChild(svgEl('rect', { x: ch.x + 16, y: ch.y - 46, width: 46, height: 20, rx: 10, class: 'new-pill' }));
+        g.appendChild(svgEl('text', { x: ch.x + 39, y: ch.y - 32, 'text-anchor': 'middle', class: 'new-pill-text' }, t('home.new')));
+      }
       svg.appendChild(g);
     }
+
+    // Where to go next: a ship at the chapter, a pulsing ring, and a real button above it.
+    const nextCh = next && byId(next.chapterId);
+    if (nextCh && !nextCh.hidden) {
+      svg.appendChild(svgEl('circle', { cx: nextCh.x, cy: nextCh.y, r: 46, class: 'next-ring' }));
+      svg.appendChild(ArghTheme.ship(nextCh.x - 44, nextCh.y - 30));
+      const W = 400;
+      const H = 44;
+      const cx = Math.min(900 - W / 2, Math.max(W / 2, nextCh.x));
+      const fo = svgEl('foreignObject', { x: cx - W / 2, y: nextCh.y - 50 - H, width: W, height: H, class: 'next-callout' });
+      const box = document.createElement('div');
+      box.className = 'next-callout-box';
+      const title = next.quiz ? t('home.quizCallout', { chapter: t(`chapter.${next.quiz}.title`) }) : t(`level.${next.levelId}.title`);
+      const go = U.button(next.started ? t('home.continue', { level: title }) : t('home.start', { level: title }), () => onNext(next), { primary: true, cls: 'next-callout-btn' });
+      box.appendChild(go);
+      fo.appendChild(box);
+      svg.appendChild(fo);
+    }
+
     // On narrow screens the map scrolls sideways: bring the selected chapter into view.
-    const wrap = svg.parentElement;
+    const wrap = rootSvg.parentElement;
     const sel = byId(selected);
     if (sel && wrap && wrap.scrollWidth > wrap.clientWidth) {
       wrap.scrollLeft = Math.max(0, (sel.x / 900) * wrap.scrollWidth - wrap.clientWidth / 2);
@@ -71,28 +125,23 @@ const HomeScreen = (() => {
   }
 
   /**
-   * The start box at the top of the chapter map: one big button to the next level to play
-   * ("Start the voyage" before any level is solved, then "Continue"), so a newcomer knows where to go.
+   * The line above the chapter map. The way on is the "▶ Play" callout on the map itself; this
+   * box only welcomes a newcomer, or says when every open level is solved.
    */
-  function renderStart(box, next, { onPlay }) {
-    if (!next) {
-      box.replaceChildren(U.htmlEl('p', { class: 'start-note' }, t('home.allDone')));
-      return;
-    }
-    const title = t(`level.${next.levelId}.title`);
-    const go = U.button(next.started ? t('home.continue', { level: title }) : t('home.start', { level: title }), () => onPlay(next.levelId), { primary: true, cls: 'start-btn' });
-    box.replaceChildren(go, U.htmlEl('p', { class: 'start-note' }, t(next.started ? 'home.continueNote' : 'home.startNote')));
+  function renderStart(box, next) {
+    const note = !next ? 'home.allDone' : !next.started ? 'home.startNote' : null; // a word of welcome before the first level
+    box.hidden = !note;
+    box.replaceChildren(...(note ? [U.htmlEl('p', { class: 'start-note' }, t(note))] : []));
   }
 
   /** The panel under the map for the selected chapter. */
-  function renderDetail(box, chapterId, { status, onPlay, onConcept }) {
+  function renderDetail(box, chapterId, { status, onPlay, onQuiz = () => {}, opened = () => false }) {
     const ch = ArghChapters.find((c) => c.id === chapterId);
     const s = status.get(chapterId);
     const parts = [
       U.htmlEl('h2', {}, `${badge(ch)}. ${t(`chapter.${ch.id}.title`)}`),
       U.htmlEl('p', { class: 'story' }, t(`chapter.${ch.id}.story`)),
     ];
-    if (ch.track === 'academy') parts.push(U.htmlEl('p', { class: 'muted small-text' }, t('home.academyNote')));
     if (!s.unlocked) {
       const after = ArghChapters.find((c) => c.id === ch.unlockAfter);
       parts.push(U.htmlEl('p', { class: 'locked-note' }, t('home.locked', { chapter: t(`chapter.${after.id}.title`) })));
@@ -100,26 +149,57 @@ const HomeScreen = (() => {
       parts.push(U.htmlEl('p', { class: 'locked-note' }, t('home.comingSoon')));
     } else {
       parts.push(U.htmlEl('p', { class: 'muted' }, t('home.progress', { done: s.done, total: s.total })));
-      parts.push(U.button(t('home.concept'), () => onConcept(ch.id)));
-      const list = U.htmlEl('ol', { class: 'level-list' });
-      const nextId = ch.levels.find((l) => U.progress(l) === null); // the chapter's next level to play
-      for (const id of ch.levels) {
-        const lv = levelById(id);
-        const p = U.progress(id);
-        const rules = lv.goal.type === 'sail' && (lv.goal.rules || lv.goal.wordPattern);
-        const kind = t(rules ? 'home.levelRules' : { sail: 'home.levelSail', build: 'home.levelChart', regex: 'home.levelCode', predict: 'home.levelPredict', differ: 'home.levelDiffer', merge: 'home.levelMerge', impossible: 'home.levelImpossible' }[lv.goal.type]);
-        const mark = p === null ? '' : lv.goal.type === 'build' && p > 0 ? ` ${'★'.repeat(p)}` : ' ✓';
-        const li = U.htmlEl('li');
-        const isNext = id === nextId;
-        const b = U.button(`${isNext ? '▶ ' : ''}${t(`level.${id}.title`)}${mark}`, () => onPlay(id), { cls: 'level-btn', primary: isNext });
-        li.append(b);
-        if (isNext) li.appendChild(U.htmlEl('span', { class: 'next-tag' }, t('home.next')));
-        li.appendChild(U.htmlEl('span', { class: 'level-kind' }, `${kind} · ${lv.kind.toUpperCase()}`));
-        list.appendChild(li);
+      const row = U.htmlEl('div', { class: 'buttons' });
+      // A chapter without a quiz yet keeps the self-checked exam, once its levels are done.
+      if (!s.quiz && chapterNotes(ch.id) && s.complete) row.appendChild(U.button(t('exam.button'), () => showExam(ch.id)));
+      if (row.childNodes.length) parts.push(row);
+      const nextId = Campaign.firstOpen(ch.levels, U.progress, opened); // the chapter's next level to play
+      parts.push(levelList(ch.levels, nextId, onPlay));
+      if (s.quiz) {
+        // The chapter's quiz (F026): any time; passing it opens the next chapter.
+        const rec = U.quizRecord(ch.id);
+        const next = ArghChapters.find((c) => c.unlockAfter === ch.id && !c.hidden);
+        const quiz = ArghQuizzes.find((q) => q.chapter === ch.id);
+        const line = rec && rec.passed ? t('home.quizPassed')
+          : `${next ? t('home.quizOpens', { chapter: t(`chapter.${next.id}.title`) }) : ''}${rec ? ` ${t('quiz.best', { n: rec.best, total: quiz.items.length })}` : ''}`;
+        const qrow = U.htmlEl('div', { class: 'buttons' });
+        qrow.appendChild(U.button(t(rec && rec.passed ? 'home.quizAgain' : 'home.quiz'), () => onQuiz(ch.id), { primary: !nextId && !(rec && rec.passed) }));
+        parts.push(U.htmlEl('h3', { class: 'panel-heading quiz-heading' }, t('home.quizHeading')), U.htmlEl('p', { class: 'muted small-text' }, line.trim()), qrow);
       }
-      parts.push(list);
+      if ((ch.challenges || []).length) {
+        // The Captain's Academy: optional, harder practice; never needed to go on.
+        parts.push(
+          U.htmlEl('h3', { class: 'panel-heading challenges-heading' }, `⚓ ${t('home.challenges')} (${s.challengesDone}/${s.challengesTotal})`),
+          U.htmlEl('p', { class: 'muted small-text' }, t('home.challengesNote')),
+          levelList(ch.challenges, null, onPlay, 'challenge-list'),
+        );
+      }
     }
     box.replaceChildren(...parts);
+  }
+
+  /** A list of level buttons; `nextId` is marked as the one to play next. */
+  function levelList(ids, nextId, onPlay, cls = '') {
+    const list = U.htmlEl('ol', { class: `level-list ${cls}`.trim() });
+    for (const id of ids) {
+      const lv = levelById(id);
+      const p = U.progress(id);
+      const rules = lv.goal.type === 'sail' && (lv.goal.rules || lv.goal.wordPattern);
+      const kind = t(rules ? 'home.levelRules' : { sail: 'home.levelSail', build: 'home.levelChart', regex: 'home.levelCode', predict: 'home.levelPredict', differ: 'home.levelDiffer', merge: 'home.levelMerge', impossible: 'home.levelImpossible', words: 'home.levelWords', lesson: cls === 'challenge-list' ? 'home.levelQuestions' : 'home.levelLesson', table: 'home.levelTable', name: 'home.levelName', broken: 'home.levelBroken', tests: 'home.levelTests', pairs: 'home.levelPairs', eliminate: 'home.levelElim', split: 'home.levelSplit', witness: 'home.levelWitness', separate: 'home.levelWitness', duel: 'home.levelDuel', regornot: 'home.levelRegOrNot' }[lv.goal.type]);
+      const mark = p === null ? '' : `${lv.goal.type === 'build' && p > 0 ? ` ${'★'.repeat(p)}` : ' ✓'}${U.helped(id) ? ` ${t('level.withHelp')}` : ''}`;
+      const li = U.htmlEl('li');
+      const isNext = id === nextId;
+      const locked = U.levelLocked(id);
+      const b = U.button(`${locked ? '🔒 ' : isNext ? '▶ ' : ''}${t(`level.${id}.title`)}${mark}`, () => onPlay(id), { cls: `level-btn${locked ? ' locked' : ''}`, primary: isNext, enabled: !locked });
+      li.append(b);
+      if (locked) li.appendChild(U.htmlEl('span', { class: 'muted small-text locked-tag' }, t('home.lockedByQuiz', { chapter: t(`chapter.${lv.needsQuiz}.title`) })));
+      if (isNext) li.appendChild(U.htmlEl('span', { class: 'next-tag' }, t('home.next')));
+      // DFA / NFA only once the voyage has introduced the term.
+      const named = Campaign.reached(ArghChapters, id, lv.kind === 'nfa' ? 'cloning-machine' : 'first-voyages');
+      li.appendChild(U.htmlEl('span', { class: 'level-kind' }, named && ['dfa', 'nfa'].includes(lv.kind) ? `${kind} · ${lv.kind.toUpperCase()}` : kind));
+      list.appendChild(li);
+    }
+    return list;
   }
 
   /**
@@ -191,7 +271,10 @@ const HomeScreen = (() => {
     box.replaceChildren(...parts);
   }
 
-  /** Open the concept card of a chapter in the dialog. */
+  /**
+   * A card in the dialog: the epilogue's, after the last chapter. (Chapters had concept cards; every
+   * chapter now opens with a lesson instead, and chapter 1 is the intro: review notes F005, F006.)
+   */
   function showConcept(chapterId) {
     const dlg = $('concept');
     const k = (part) => `chapter.${chapterId}.${part}`;
@@ -202,7 +285,13 @@ const HomeScreen = (() => {
     ];
     const cs = U.htmlEl('div', { class: 'concept-cs' });
     cs.appendChild(U.htmlEl('h3', {}, t('concept.inCs')));
-    for (const p of [].concat(t(k('cs')))) cs.appendChild(U.htmlEl('p', {}, p));
+    const fromNotes = chapterNotes(chapterId);
+    if (fromNotes) {
+      // The chapter's summary from the class notes, with a link to its first section.
+      const p = U.htmlEl('p');
+      p.append(...csNodes(fromNotes.summary));
+      cs.append(p, notesLink(fromNotes.exam[0]));
+    } else for (const p of [].concat(t(k('cs')))) cs.appendChild(U.htmlEl('p', {}, p));
     body.push(cs);
     const opener = document.activeElement;
     dlg.addEventListener('close', () => { if (opener && document.contains(opener)) opener.focus(); }, { once: true });
@@ -213,18 +302,68 @@ const HomeScreen = (() => {
   }
 
   /**
-   * The "How to play" card for a level type (sail, predict, build, differ, regex, merge): which
-   * buttons to press, in what order. Lines depend on the level's map, so the card never mentions
-   * something the level doesn't have (e.g. "lost at sea" on a map where it can't happen).
+   * The Captain's exam of a chapter: the "Check yourself" questions of its sections in the class
+   * notes. Each answer is hidden until asked for; the player marks it "had it" or "not yet".
    */
-  function showHowTo(type, level) {
+  function showExam(chapterId) {
+    const cn = chapterNotes(chapterId);
+    if (!cn) return;
     const dlg = $('concept');
-    // Button names are filled in from their own strings, so the card always matches the screen.
+    const questions = cn.exam.flatMap((a) => NotesMd.checks(notes.blocks, a).map((c) => ({ ...c, anchor: a })));
+    const marks = new Array(questions.length).fill(null);
+    const score = U.htmlEl('p', { class: 'exam-score', 'aria-live': 'polite' });
+    const updateScore = () => {
+      const done = marks.filter((m) => m !== null).length;
+      score.textContent = done < marks.length ? t('exam.progress', { done, total: marks.length }) : t('exam.score', { n: marks.filter(Boolean).length, total: marks.length });
+    };
+    const list = U.htmlEl('ol', { class: 'exam-list' });
+    let lastSection = null;
+    questions.forEach((qa, k) => {
+      const li = U.htmlEl('li', { class: 'exam-q' });
+      if (qa.anchor !== lastSection) {
+        lastSection = qa.anchor;
+        li.appendChild(U.htmlEl('p', { class: 'exam-from' }, t('exam.from', { section: NotesMd.title(notes.blocks, qa.anchor) })));
+      }
+      li.append(...NotesMd.toDom(qa.q, { link: notesHref }));
+      const answer = U.htmlEl('div', { class: 'exam-answer', hidden: '' });
+      answer.append(...NotesMd.toDom(qa.a, { link: notesHref }));
+      const mark = U.htmlEl('div', { class: 'buttons exam-mark', hidden: '' });
+      const set = (v) => { marks[k] = v; li.classList.toggle('had', v); li.classList.toggle('not-yet', !v); updateScore(); };
+      mark.append(U.button(t('exam.got'), () => set(true)), U.button(t('exam.notYet'), () => set(false)));
+      const show = U.button(t('exam.show'), () => { answer.hidden = false; mark.hidden = false; show.remove(); });
+      li.append(show, answer, mark);
+      list.appendChild(li);
+    });
+    updateScore();
+    const opener = document.activeElement;
+    dlg.addEventListener('close', () => { if (opener && document.contains(opener)) opener.focus(); }, { once: true });
+    const close = U.button(t('concept.close'), () => dlg.close(), { primary: true });
+    $('concept-body').replaceChildren(
+      U.htmlEl('p', { class: 'concept-chapter' }, t(`chapter.${chapterId}.title`)),
+      U.htmlEl('h2', {}, t('exam.title')),
+      U.htmlEl('p', { class: 'muted' }, t('exam.intro')),
+      list, score, close,
+    );
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
+    list.querySelector('button').focus();
+  }
+
+  /**
+   * "How to play" for a level type (sail, predict, build, differ, regex, merge): which buttons to
+   * press, in what order. Lines depend on the level's map, so the steps never mention something
+   * the level doesn't have (e.g. "lost at sea" on a map where it can't happen). Shown, always
+   * open, in Captain Ada's bubble. Returns the nodes to show.
+   */
+  function howTo(type, level) {
+    // Button names are filled in from their own strings, so the steps always match the screen.
     const L = {
       anchor: t('sail.anchor'), undo: t('sail.undo'), restart: t('sail.restart'), whole: t('sail.modeWhole'), setSail: t('sail.setSail'),
       lock: t('predict.lock'), island: t('build.tool.island'), route: t('build.tool.route'), move: t('build.tool.move'), del: t('build.tool.delete'),
       test: t('test.title'), check: t('build.check'), current: t('parrot.current'), differSail: t('differ.sail'), mapA: t('differ.chartA'),
       mapB: t('differ.chartB'), compare: t('code.compare'), codeCheck: t('code.check'), merge: t('merge.button'),
+      done: t('words.done'), wordsCheck: t('words.check'), wordsNext: t('words.next'), wordsUndo: t('words.undo'), yes: t('words.yes'), no: t('words.no'), add: t('words.add'), lessonNext: t('lesson.next'), tableCheck: t('words.check'), same: t('differ.sameButton'), testsAdd: t('tests.add'), testsCheck: t('tests.check'), harbors: t('pairs.restart'),
+      split: t('split.button'), stable: t('split.stable'), witnessAdd: t('witness.add'), offer: t('duel.offer'), regular: t('reg.regular'), notRegular: t('reg.not'),
     };
     const steps = U.htmlEl('ol', { class: 'howto-steps' });
     const item = (text) => { const li = U.htmlEl('li', {}, text); steps.appendChild(li); return li; };
@@ -234,7 +373,8 @@ const HomeScreen = (() => {
       else {
         const li = item(t('howto.predict.outcome'));
         const options = U.htmlEl('ul', { class: 'howto-options' });
-        for (const o of PredictMode.choices(level.map)) {
+        const all = new Set(((level.goal.maps) || [level.map]).flatMap((m) => PredictMode.choices(m)));
+        for (const o of ['treasure', 'stranded', 'lost'].filter((x) => all.has(x))) {
           const row = U.htmlEl('li');
           row.append(U.htmlEl('strong', {}, t(`predict.choice.${o}`)), `: ${t(`howto.option.${o}`)}`);
           options.appendChild(row);
@@ -242,23 +382,21 @@ const HomeScreen = (() => {
         li.appendChild(options);
       }
       item(t('howto.predict.watch'));
+    } else if (type === 'words') {
+      // Only the kinds of round this level has, in the order they come.
+      const kinds = [...new Set(level.goal.rounds.map((r) => r.do))];
+      item(t('howto.words.rounds', L));
+      for (const k of kinds) item(t(`howto.words.${k}`, L));
+      item(t('howto.words.next', L));
     } else {
-      for (const s of [].concat(t(`howto.${type}`, L))) item(s);
+      const key = type === 'pairs' && level.goal.mode === 'explore' ? 'pairsExplore' : type === 'limits' ? level.goal.type : type;
+      for (const s of [].concat(t(`howto.${key}`, L))) item(s);
       if (type === 'build' && level.kind === 'nfa') item(t('howto.buildClones', L));
+      if (type === 'differ' && level.goal.same) item(t('howto.differSame', L));
     }
-    const opener = document.activeElement;
-    dlg.addEventListener('close', () => { if (opener && document.contains(opener)) opener.focus(); }, { once: true });
-    const close = U.button(t('concept.close'), () => dlg.close(), { primary: true });
-    $('concept-body').replaceChildren(
-      U.htmlEl('p', { class: 'concept-chapter' }, t('level.howto')),
-      U.htmlEl('h2', {}, t(`designer.type.${type}`)),
-      steps,
-      U.htmlEl('p', { class: 'muted small-text' }, t('howto.rename')),
-      close,
-    );
-    if (!dlg.open) dlg.showModal();
-    close.focus();
+    if (type === 'words' || type === 'limits' || type === 'lesson') return [steps]; // no islands to name
+    return [steps, U.htmlEl('p', { class: 'muted small-text howto-rename' }, t('howto.rename'))];
   }
 
-  return { drawMap, renderStart, renderDetail, renderCustom, showConcept, showHowTo, badge };
+  return { drawMap, renderStart, renderDetail, renderCustom, showConcept, showExam, howTo, badge, setNotes, csNodes, notesLink, chapterNotes };
 })();

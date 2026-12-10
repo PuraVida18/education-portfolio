@@ -1,16 +1,19 @@
 /*
  * Arrrtomata — predict mode: for each voyage of the level, predict how it ends (DFA levels:
  * treasure / stranded / lost) or where the ships end up (clone levels: click islands), then
- * watch it sail parrot by parrot. A run with every prediction right completes the level;
- * a new run shuffles the voyages.
+ * watch it sail parrot by parrot. On clone levels the player also says whether the voyage wins
+ * (review notes F041, F044): both parts must be right. A run with every prediction right completes
+ * the level; a new run shuffles the voyages.
  */
 const PredictMode = (() => {
   const U = ArghUI;
   const { $, t } = U;
-  const state = { level: null, order: [], i: 0, phase: 'ask', picked: new Set(), right: 0, res: null, step: 0, run: null };
-  const map = () => state.level.map;
+  const state = { level: null, order: [], i: 0, phase: 'ask', picked: new Set(), wins: null, right: 0, res: null, step: 0, run: null };
+  // A round is a voyage, or { word, map } to sail it on one of goal.maps (several maps in one level).
+  const round = () => state.level.goal.rounds[state.order[state.i]];
+  const word = () => (typeof round() === 'object' ? round().word : round());
+  const map = () => (typeof round() === 'object' && round().map !== undefined ? state.level.goal.maps[round().map] : state.level.map);
   const ask = () => state.level.goal.ask || (state.level.kind === 'nfa' ? 'fleet' : 'outcome');
-  const word = () => state.level.goal.rounds[state.order[state.i]];
   const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   function leave() { state.run = null; }
@@ -35,12 +38,18 @@ const PredictMode = (() => {
   }
 
   function newRound() {
-    Object.assign(state, { phase: 'ask', picked: new Set(), res: null, step: 0, run: null });
+    Object.assign(state, { phase: 'ask', picked: new Set(), wins: null, res: null, step: 0, run: null });
     render();
   }
 
   async function lockIn(answer) {
-    state.res = Goals.checkPredict(state.level, word(), answer);
+    state.res = Goals.checkPredict(state.level, word(), answer, map());
+    if (answer.wins !== undefined) {
+      // Clone levels: the fleet and "does it win?" are two parts of one prediction.
+      const fleetOk = state.res.pass;
+      const winsOk = (state.res.actual.outcome === 'treasure') === answer.wins;
+      Object.assign(state.res, { pass: fleetOk && winsOk, partial: fleetOk !== winsOk, fleetOk, winsOk });
+    }
     if (state.res.pass) state.right++;
     state.phase = 'reveal';
     state.step = 0;
@@ -112,18 +121,16 @@ const PredictMode = (() => {
     if (state.phase === 'done') {
       const perfect = state.right === total;
       box.replaceChildren(
-        U.htmlEl('div', { class: `status ${perfect ? 'win' : 'lose'}` }, perfect ? t('predict.perfect') : t('predict.score', { right: state.right, total })),
+        U.htmlEl('div', { class: `status ${perfect ? 'win' : state.right > 0 ? 'partial' : 'lose'}` }, perfect ? t('predict.perfect') : t('predict.score', { right: state.right, total })),
         ...(perfect ? [] : [U.htmlEl('p', { class: 'muted small-text' }, t('predict.againNote'))]),
         U.htmlEl('div', { class: 'buttons' }),
       );
       box.lastChild.appendChild(U.button(t('predict.again'), () => startRun(true), { primary: !perfect }));
       return;
     }
-    const goal = U.htmlEl('div', { class: 'goal' });
-    goal.append(U.htmlEl('strong', {}, t('build.goal')), t(ask() === 'fleet' ? 'predict.goalFleet' : 'predict.goal'));
+    // The goal is in Captain Ada's bubble (play.js).
     const head = U.htmlEl('div', { class: 'deck-head' }, '');
     const parts = [
-      goal,
       head,
       U.htmlEl('p', { class: 'level-chapter' }, t('predict.round', { n: state.i + 1, total })),
       wordView(word()),
@@ -144,7 +151,11 @@ const PredictMode = (() => {
         parts.push(U.htmlEl('p', {}, t('predict.askFleet')));
         const ids = map().islands.filter((i) => state.picked.has(i.id)).map((i) => i.id);
         parts.push(U.htmlEl('p', { class: 'muted' }, ids.length ? t('predict.picked', { islands: U.names(map(), ids) }) : t('predict.pickedNone')));
-        parts.push(U.button(t('predict.lock'), () => lockIn({ fleet: [...state.picked] }), { primary: true }));
+        parts.push(U.htmlEl('p', {}, t('predict.askWins')));
+        const wins = U.htmlEl('div', { class: 'buttons predict-choices' });
+        for (const v of [true, false]) wins.appendChild(U.button(t(v ? 'predict.winsYes' : 'predict.winsNo'), () => { state.wins = v; renderPanel(); }, { pressed: state.wins === v }));
+        parts.push(wins);
+        parts.push(U.button(t('predict.lock'), () => lockIn({ fleet: [...state.picked], wins: state.wins }), { primary: true, enabled: state.wins !== null }));
       }
     } else {
       const trace = state.res.trace;
@@ -154,7 +165,8 @@ const PredictMode = (() => {
         const { actual } = state.res;
         const lines = [t(state.res.pass ? 'predict.right' : 'predict.wrong'), t('predict.actual', { outcome: U.outcomeText(map(), actual.outcome, actual.fleet) })];
         if (ask() === 'fleet') lines.push(actual.fleet.length ? t('predict.actualFleet', { islands: U.names(map(), actual.fleet) }) : t('predict.actualNone'));
-        const verdict = U.htmlEl('div', { class: `status ${state.res.pass ? 'win' : 'lose'}`, 'aria-live': 'polite' });
+        if (state.res.partial) lines.push(t(state.res.fleetOk ? 'predict.winsWrong' : 'predict.fleetWrong'));
+        const verdict = U.htmlEl('div', { class: `status ${U.verdict(state.res)}`, 'aria-live': 'polite' });
         verdict.replaceChildren(...lines.map((l) => U.htmlEl('div', {}, l)));
         parts.push(verdict);
         const last = state.i + 1 === state.order.length;
@@ -173,5 +185,7 @@ const PredictMode = (() => {
 
   document.addEventListener('arghh:notation', () => { if (state.level && !$('predict-panel').hidden) renderPanel(); });
 
-  return { enter, leave, choices };
+  /** Where the player is, for "Show the answer" (answers.js, review note F054). */
+  const where = () => (state.level ? { word: word() } : {});
+  return { enter, leave, choices, where };
 })();

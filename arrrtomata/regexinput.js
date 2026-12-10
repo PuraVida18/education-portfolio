@@ -2,14 +2,17 @@
  * Arrrtomata — writing parrot code (regular expressions): buttons and typing, kept in sync.
  *
  *   RegexInput.render(src, alphabet, errorPos)  → an element showing the code as parrot chips
- *   RegexInput.create(box, { alphabet, onSubmit, onChange })  → { value, valid, focus() }
+ *   RegexInput.create(box, { alphabet, ops?, onSubmit, onChange })  → { value, valid, focus() }
+ *     ops: the only operator symbols allowed (goal.ops); the others get no button, and typing one is an error
  *
  * The code is checked as it is written (Regex.parse); an error underlines the exact spot.
  */
 const RegexInput = (() => {
   const U = ArghUI;
   const { t } = U;
-  const OPS = ['|', '&', '¬', '*', '+', '?', '(', ')', 'ε'];
+  const OPS = ['∪', '∩', 'ᶜ', '*', '+', '?', '(', ')', 'ε'];
+  /** Keyboard stand-ins, shown as the mathematical signs as soon as they are typed. */
+  const TYPED = { '|': '∪', '&': '∩', "'": 'ᶜ' };
 
   /** The code as chips (parrots) and symbols (operators); errorPos marks a problem. */
   function render(src, alphabet, errorPos = null) {
@@ -19,7 +22,7 @@ const RegexInput = (() => {
       let piece;
       if (alphabet.includes(c)) piece = U.chip(c);
       else if (/\s/.test(c)) piece = U.htmlEl('span', { class: 'regex-space' }, ' ');
-      else piece = U.htmlEl('span', { class: `regex-op${c === 'ε' || c === '_' ? ' eps' : ''}` }, c === '_' ? 'ε' : c);
+      else piece = U.htmlEl('span', { class: `regex-op${c === 'ε' || c === '_' ? ' eps' : ''}` }, c === '_' ? 'ε' : TYPED[c] || c);
       if (i === errorPos) piece.classList.add('regex-error');
       view.appendChild(piece);
     });
@@ -27,19 +30,32 @@ const RegexInput = (() => {
     return view;
   }
 
-  function create(box, { alphabet, onSubmit = () => {}, onChange = () => {} }) {
+  function create(box, { alphabet, ops = null, onSubmit = () => {}, onChange = () => {} }) {
     const input = U.htmlEl('input', { type: 'text', class: 'regex-text', dir: 'ltr', autocomplete: 'off', spellcheck: 'false', 'aria-label': t('regex.aria'), placeholder: t('regex.placeholder') });
     const preview = U.htmlEl('div', { class: 'regex-preview' });
     const error = U.htmlEl('p', { class: 'regex-message', 'aria-live': 'polite' });
     let valid = false;
 
+    /** Swap typed stand-ins (| & ') for ∪ ∩ ᶜ, keeping the cursor in place (each is one character). */
+    function normalize() {
+      if (!/[|&']/.test(input.value)) return;
+      const at = input.selectionStart;
+      input.value = input.value.replace(/[|&']/g, (c) => TYPED[c]);
+      if (at !== null) input.setSelectionRange(at, at);
+    }
+
     function update() {
+      normalize();
       const src = input.value;
       let pos = null;
       error.textContent = '';
       valid = false;
       if (src.trim()) {
-        try {
+        const bad = Goals.forbiddenSymbol(src, ops);
+        if (bad) {
+          pos = bad.pos;
+          error.textContent = Goals.onlyOpsMessage(bad, ops);
+        } else try {
           Regex.parse(src, alphabet);
           valid = true;
         } catch (e) {
@@ -74,20 +90,20 @@ const RegexInput = (() => {
 
     const parrots = U.htmlEl('div', { class: 'buttons regex-keys' });
     for (const c of alphabet) parrots.appendChild(U.parrotButton(c, () => insert(c)));
-    const ops = U.htmlEl('div', { class: 'buttons regex-keys' });
-    for (const op of OPS) {
+    const opKeys = U.htmlEl('div', { class: 'buttons regex-keys' });
+    for (const op of OPS.filter((o) => !ops || ops.includes(o))) {
       const b = U.button(op, () => insert(op), { cls: 'op-btn' });
       U.tip(b, t(`regex.op.${op}`));
-      ops.appendChild(b);
+      opKeys.appendChild(b);
     }
-    ops.appendChild(U.tip(U.button('⌫', backspace, { cls: 'op-btn' }), t('regex.op.back')));
-    ops.appendChild(U.tip(U.button('✕', () => { input.value = ''; update(); input.focus(); }, { cls: 'op-btn' }), t('regex.op.clear')));
+    opKeys.appendChild(U.tip(U.button('⌫', backspace, { cls: 'op-btn' }), t('regex.op.back')));
+    opKeys.appendChild(U.tip(U.button('✕', () => { input.value = ''; update(); input.focus(); }, { cls: 'op-btn' }), t('regex.op.clear')));
 
     input.addEventListener('input', update);
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') onSubmit(input.value); });
     const head = U.htmlEl('div', { class: 'deck-head' });
     head.append(preview, U.notationToggle());
-    box.replaceChildren(input, parrots, ops, U.htmlEl('p', { class: 'muted small-text tip-note' }, t('regex.tipHold')), head, error);
+    box.replaceChildren(input, parrots, opKeys, U.htmlEl('p', { class: 'muted small-text tip-note' }, t('regex.tipHold')), head, error);
     update();
     // The preview redraws when the parrots/letters switch flips (if this input is still on the page).
     document.addEventListener('arghh:notation', () => { if (box.contains(input)) update(); });
