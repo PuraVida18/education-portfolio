@@ -25,8 +25,19 @@
  *     { type: 'point', what: 'island' | 'route', on?: 'map', answers: [id or route index, …] }
  *     { type: 'point', what: 'island', on?, endOf: 'rbr' }   the island where that voyage ends
  *                                                      click it on the map, drawn in the question
- *     { type: 'order', steps }                         put the steps in order (given in the right
- *                                                      order; shown shuffled)
+ *     { type: 'order', steps, wrong?, after? }         Proof Blocks (review note F121): build the
+ *                                                      proof from shuffled lines. steps are the right
+ *                                                      lines, in a right order; wrong (a count or math
+ *                                                      texts) are lines that don't belong and must be
+ *                                                      left out (text .step.<n>, .step.<n+1>, …).
+ *                                                      after: { k: [j, …] } says line k needs lines j
+ *                                                      before it, and nothing else; then any order that
+ *                                                      keeps these is right. Without it, the order of
+ *                                                      steps is the only right one.
+ *     { type: 'define', parts: [options, …], answer: [k, …] }   "Define it" (F121): a construction
+ *                                                      as a definition, one choice per part (text
+ *                                                      .part.<p> and .part.<p>.option.<k>, or math
+ *                                                      texts as written)
  *     { type: 'match', left, right, answer: [k, …] }   for each left item, its right item
  *     { type: 'read' }                                 nothing to answer: a page to read (the intro,
  *                                                      chapter 1, theme J). Lessons only; its text
@@ -59,6 +70,7 @@ const Questions = (() => {
   const W = typeof WordGoals !== 'undefined' ? WordGoals : require('./words.js');
 
   const TYPES = ['choose', 'pick', 'number', 'voyage', 'point', 'order', 'match']; // the designer offers these
+  const MORE = ['define']; // also known, not (yet) in the designer
   const READ = 'read'; // a page with nothing to answer (lessons only)
   /** Is the level only pages to read (the intro)? */
   const reading = (level) => { const l = listOf(level); return l.length > 0 && l.every((q) => typeOf(q) === READ); };
@@ -110,6 +122,9 @@ const Questions = (() => {
 
   // ---------------------------------------------------------------- checking
 
+  /** The lines that line k of an order question needs before it. */
+  const needs = (q, k) => (q.after ? (q.after[k] || []) : k > 0 ? [k - 1] : []);
+
   /** The island a voyage ends on (point questions with endOf), on a DFA. */
   const endOf = (level, q) => A.run(mapOf(level, q.on), q.endOf).fleet;
 
@@ -121,7 +136,9 @@ const Questions = (() => {
    *   voyage  a word            → { pass, problem: { kind, on } | null }   kind: set, wins, loses, ends, longer,
  *                                                                         got.treasure|stranded|lost
    *   point   island id / route index → { pass }
-   *   order   [step index, …]   → { pass, partial, placed: n in the right place }
+   *   order   [line index, …]   → { pass, partial, extra: wrong lines used, missing: right lines left out,
+   *                                 late: lines placed before a line they need }
+   *   define  [k or null, …]    → { pass, partial, wrong: [parts answered wrongly or not at all] }
    *   match   [k or null, …]    → { pass, partial, wrong: [left indices answered wrongly or not at all] }
    */
   function check(level, q, answer) {
@@ -147,9 +164,17 @@ const Questions = (() => {
       return { pass: right.includes(answer) };
     }
     if (type === 'order') {
-      const placed = answer.filter((s, at) => s === at).length;
-      const pass = placed === answer.length;
-      return { pass, partial: !pass && placed > 0, placed };
+      const n = count(q.steps);
+      const extra = answer.filter((s) => s >= n).length;
+      const missing = n - new Set(answer.filter((s) => s < n)).size;
+      const at = new Map(answer.map((s, pos) => [s, pos]));
+      const late = answer.filter((s) => s < n && needs(q, s).some((j) => at.has(j) && at.get(j) > at.get(s))).length;
+      const pass = !extra && !missing && !late;
+      return { pass, partial: !pass && answer.some((s) => s < n), extra, missing, late };
+    }
+    if (type === 'define') {
+      const wrong = q.answer.map((k, p) => (answer[p] === k ? null : p)).filter((p) => p !== null);
+      return { pass: !wrong.length, partial: wrong.length > 0 && wrong.length < q.answer.length, wrong };
     }
     if (type === 'match') {
       const wrong = q.answer.map((k, i) => (answer[i] === k ? null : i)).filter((i) => i !== null);
@@ -170,6 +195,7 @@ const Questions = (() => {
     if (type === 'voyage') return shortestVoyages(level, q)[0];
     if (type === 'point') return q.endOf !== undefined ? endOf(level, q)[0] : q.answers[0];
     if (type === 'order') return [...Array(count(q.steps)).keys()];
+    if (type === 'define') return [...q.answer];
     if (type === 'match') return [...q.answer];
     if (type === 'number' && q.answer === Infinity) return '∞';
     return q.answer; // choose, number
@@ -182,7 +208,7 @@ const Questions = (() => {
       const bad = (p) => out.push(`question ${i + 1}: ${p}`);
       const type = typeOf(q);
       if (type === READ && !(level.goal && level.goal.type === 'lesson')) return bad('a page to read belongs in a lesson');
-      if (!TYPES.includes(type) && type !== READ) return bad(`unknown type "${type}"`);
+      if (!TYPES.includes(type) && !MORE.includes(type) && type !== READ) return bad(`unknown type "${type}"`);
       const inRange = (k, n) => Number.isInteger(k) && k >= 0 && k < n;
       const own = ownMaps(q);
       if (own && (type === 'point' || !own.length || own.some((e) => !e || !e.map || !(e.map.islands || []).length))) bad(type === 'point' ? 'a point question draws its own map: no show' : 'every map of its own needs islands');
@@ -195,7 +221,16 @@ const Questions = (() => {
         if (type === 'pick' && !((q.answers || []).length && q.answers.every((k) => inRange(k, n)) && new Set(q.answers).size === q.answers.length)) bad('the answers are not options');
       }
       if (type === 'number' && !Number.isInteger(q.answer) && q.answer !== Infinity) bad('the answer is not a whole number');
-      if (type === 'order' && count(q.steps) < 2) bad('fewer than two steps');
+      if (type === 'order') {
+        const n = count(q.steps);
+        if (n < 2) bad('fewer than two steps');
+        if (q.wrong !== undefined && !(count(q.wrong) >= 1)) bad('wrong: a count or a list of lines');
+        if (q.after && !Object.entries(q.after).every(([k, js]) => inRange(Number(k), n) && Array.isArray(js) && js.every((j) => inRange(j, n) && j !== Number(k)))) bad('after: lines must be right lines');
+      }
+      if (type === 'define') {
+        if (!Array.isArray(q.parts) || q.parts.length < 1) bad('no parts');
+        else if (!(Array.isArray(q.answer) && q.answer.length === q.parts.length && q.answer.every((k, p) => inRange(k, count(q.parts[p])))) || q.parts.some((o) => count(o) < 2)) bad('each part needs two options or more, and its answer');
+      }
       if (type === 'match') {
         const nl = count(q.left);
         const nr = count(q.right);
@@ -239,7 +274,9 @@ const Questions = (() => {
     const lesson = level.goal && level.goal.type === 'lesson';
     return listOf(level).flatMap((q, i) => [...(lesson ? [`level.${level.id}.step.${i}`] : []), key(level, i),
       ...(Array.isArray(q.show) ? q.show.map((_, k) => key(level, i, `.map.${k}`)) : []), ...(PARTS[typeOf(q)] || []).flatMap(([field, part]) => (
-      Array.isArray(q[field]) ? [] : [...Array(count(q[field])).keys()].map((k) => key(level, i, `.${part}.${k}`))))]);
+      Array.isArray(q[field]) ? [] : [...Array(count(q[field])).keys()].map((k) => key(level, i, `.${part}.${k}`)))),
+      ...(typeOf(q) === 'order' && q.wrong !== undefined && !Array.isArray(q.wrong) ? [...Array(count(q.wrong)).keys()].map((j) => key(level, i, `.step.${count(q.steps) + j}`)) : []),
+      ...(typeOf(q) === 'define' ? q.parts.flatMap((o, p) => [key(level, i, `.part.${p}`), ...(Array.isArray(o) ? [] : [...Array(count(o)).keys()].map((k) => key(level, i, `.part.${p}.option.${k}`)))]) : [])]);
   }
 
   /** The order the steps are shown in at first: a fixed shuffle (the same every time), never already right. */
@@ -276,9 +313,9 @@ const Questions = (() => {
 
   function blankCard(type = 'choose') {
     return {
-      type, text: '', why: '', step: '', show: 'none', two: ['map', 'solution'], captions: ['', ''],
+      type, text: '', why: '', recap: '', step: '', show: 'none', two: ['map', 'solution'], captions: ['', ''],
       options: ['', ''], steps: ['', ''], left: ['', ''], right: ['', ''], math: { options: false, steps: false, left: false, right: false },
-      answer: 0, answers: [], match: [0, 1], own: [],
+      answer: 0, answers: [], match: [0, 1], own: [], wrong: 0, parts: [],
       want: [{ on: 'map', test: 'wins', island: '', set: '', wrong: '' }], shortest: false,
       what: 'island', from: 'answers', points: [], endOf: '', onMap: 'map', on: {},
     };
@@ -292,6 +329,7 @@ const Questions = (() => {
       const k = (part = '') => key(level, i, part);
       card.text = text(k());
       card.why = text(k('.why'));
+      card.recap = text(k('.recap')) || '';
       if (lesson) card.step = [].concat(text(`level.${level.id}.step.${i}`) || []).join('\n\n');
       if (ownMaps(q)) Object.assign(card, { show: 'own', own: ownMaps(q).map((e) => ({ name: e.name || '', map: JSON.parse(JSON.stringify(e.map)) })) });
       else if (Array.isArray(q.show)) Object.assign(card, { show: 'two', two: [...q.show], captions: q.show.map((_, n) => text(k(`.map.${n}`))) });
@@ -302,7 +340,19 @@ const Questions = (() => {
       }
       if (type === 'choose' || type === 'number') card.answer = q.answer;
       if (type === 'pick') card.answers = [...q.answers];
+      if (q.ordered) card.ordered = true; // options keep their written order
       if (type === 'match') card.match = [...q.answer];
+      if (type === 'order') {
+        // Wrong lines (Proof Blocks) come after the right ones in card.steps; card.wrong says how many.
+        const n = count(q.steps);
+        card.wrong = count(q.wrong);
+        if (card.wrong) card.steps.push(...(Array.isArray(q.wrong) ? q.wrong : [...Array(card.wrong).keys()].map((j) => text(k(`.step.${n + j}`)))));
+        if (q.after) card.after = JSON.parse(JSON.stringify(q.after));
+      }
+      if (type === 'define') {
+        card.parts = q.parts.map((o, p) => ({ label: text(k(`.part.${p}`)), math: Array.isArray(o), answer: q.answer[p],
+          options: Array.isArray(o) ? [...o] : [...Array(count(o)).keys()].map((j) => text(k(`.part.${p}.option.${j}`))) }));
+      }
       if (type === 'voyage') {
         card.want = q.want.map((c, n) => (c.set !== undefined ? { on: 'set', test: 'wins', island: '', set: c.set, wrong: text(k(`.want.${n}`)) || '' }
           : { on: c.on || 'map', test: c.wins === true ? 'wins' : c.wins === false ? 'loses' : c.ends !== undefined ? 'ends' : c.outcome, island: c.ends || '', set: '', wrong: '' }));
@@ -325,6 +375,7 @@ const Questions = (() => {
       const q = { type: c.type };
       strings[k()] = c.text;
       if (c.why.trim()) strings[k('.why')] = c.why;
+      if ((c.recap || '').trim()) strings[k('.recap')] = c.recap;
       if (lesson) {
         const paras = c.step.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
         strings[`level.${id}.step.${i}`] = paras.length > 1 ? paras : paras[0] || '';
@@ -338,7 +389,23 @@ const Questions = (() => {
       }
       if (c.type === 'choose' || c.type === 'number') q.answer = Number(c.answer);
       if (c.type === 'pick') q.answers = [...c.answers];
+      if (c.ordered) q.ordered = true;
       if (c.type === 'match') q.answer = [...c.match];
+      if (c.type === 'order' && c.wrong) {
+        const n = c.steps.length - c.wrong;
+        const wrongLines = c.steps.slice(n);
+        if (c.math.steps) { q.steps = c.steps.slice(0, n); q.wrong = wrongLines; } else q.steps = n, q.wrong = c.wrong;
+      }
+      if (c.type === 'order' && c.after) q.after = JSON.parse(JSON.stringify(c.after));
+      if (c.type === 'define') {
+        q.parts = c.parts.map((part, p) => {
+          strings[k(`.part.${p}`)] = part.label;
+          if (part.math) return [...part.options];
+          part.options.forEach((o, j) => { strings[k(`.part.${p}.option.${j}`)] = o; });
+          return part.options.length;
+        });
+        q.answer = c.parts.map((part) => part.answer);
+      }
       if (c.type === 'voyage') {
         q.want = c.want.map((w) => (w.on === 'set' ? { set: w.set }
           : { on: w.on, ...(w.test === 'wins' ? { wins: true } : w.test === 'loses' ? { wins: false } : w.test === 'ends' ? { ends: w.island } : { outcome: w.test }) }));
@@ -369,8 +436,8 @@ const Questions = (() => {
   function blankAnswer(level, i) {
     const q = listOf(level)[i];
     const type = typeOf(q);
-    return type === 'pick' ? new Set() : type === 'voyage' ? '' : type === 'order' ? shuffled(count(q.steps), `${level.id}:${i}`)
-      : type === 'match' ? Array(count(q.left)).fill(null) : null;
+    return type === 'pick' ? new Set() : type === 'voyage' ? '' : type === 'order' ? []
+      : type === 'match' ? Array(count(q.left)).fill(null) : type === 'define' ? Array(q.parts.length).fill(null) : null;
   }
   /** Has the player answered at all (a quiz counts a blank answer as wrong)? */
   function answered(level, i, answer) {
@@ -378,7 +445,8 @@ const Questions = (() => {
     if (type === 'pick') return answer.size > 0;
     if (type === 'number') return answer !== null && String(answer).trim() !== '';
     if (type === 'voyage') return true; // ε is an answer too
-    if (type === 'order') return true;
+    if (type === 'order') return answer.length > 0;
+    if (type === 'define') return answer.some((k) => k !== null);
     if (type === 'match') return answer.some((k) => k !== null);
     return answer !== null; // choose, point
   }
@@ -396,12 +464,17 @@ const Questions = (() => {
   /** The map(s) a question shows above its answer (show: 'map' | … | [two]). */
   function shownMaps(level, i, q, U, idBase) {
     const { t } = U;
+    // Every shown map can be copied, to paste into a chart with ⌘V or Paste (review notes F140, F141).
+    // A code map (routes that carry code) can't go into a chart, so it has no Copy button.
+    const copy = (map, name) => (typeof ChartCanvas !== 'undefined' && !map.routes.some((r) => typeof r.code === 'string')
+      ? [U.htmlEl('div', { class: 'copy-row' })].map((row) => (row.append(ChartCanvas.copyButton(map, name || t('copy.name'))), row))
+      : []);
     const own = ownMaps(q);
     if (own && own.length === 1 && !own[0].name) {
       // One map of the question's own, without a name: drawn full size, like any shown map.
       const svg = svgMap(t, idBase && `${idBase}-own-0`);
       MapView.draw(svg, own[0].map, { parrots: U.PARROTS, fleet: [], noShips: true });
-      return [svg];
+      return [svg, ...copy(own[0].map)];
     }
     if (own) {
       // Maps of the question's own: several in a grid, each cropped to its islands and named.
@@ -409,7 +482,7 @@ const Questions = (() => {
       own.forEach((e, k) => {
         const fig = U.htmlEl('figure', { class: 'q-figure' });
         const svg = svgMap(t, idBase && `${idBase}-own-${k}`);
-        fig.append(svg, ...(e.name ? [U.htmlEl('figcaption', { class: 'q-grid-name', dir: 'ltr' }, e.name)] : []));
+        fig.append(svg, ...(e.name ? [U.htmlEl('figcaption', { class: 'q-grid-name', dir: 'ltr' }, e.name)] : []), ...copy(e.map, e.name));
         grid.appendChild(fig);
         MapView.draw(svg, e.map, { parrots: U.PARROTS, fleet: [], noShips: true });
         if (own.length > 1) {
@@ -430,9 +503,9 @@ const Questions = (() => {
       q.show.forEach((on, k) => {
         const fig = U.htmlEl('figure', { class: 'q-figure' });
         const svg = svgMap(t, idBase && `${idBase}-show-${k}`);
-        fig.append(svg, U.htmlEl('figcaption', { class: 'muted small-text' }, t(key(level, i, `.map.${k}`))));
-        row.appendChild(fig);
         const m = mapOf(level, on);
+        fig.append(svg, U.htmlEl('figcaption', { class: 'muted small-text' }, t(key(level, i, `.map.${k}`))), ...copy(m, t(key(level, i, `.map.${k}`))));
+        row.appendChild(fig);
         MapView.draw(svg, m, { parrots: U.PARROTS, fleet: [], noShips: true });
         // Half the width each: crop to the islands (with room for loops, names and the start arrow).
         const xs = m.islands.map((x) => x.x), ys = m.islands.map((x) => x.y);
@@ -446,7 +519,7 @@ const Questions = (() => {
     if (q.show && typeOf(q) !== 'point') {
       const svg = svgMap(t, idBase && `${idBase}-show`);
       MapView.draw(svg, mapOf(level, q.show), { parrots: U.PARROTS, fleet: [], noShips: true });
-      return [svg];
+      return [svg, ...copy(mapOf(level, q.show))];
     }
     return [];
   }
@@ -467,11 +540,13 @@ const Questions = (() => {
     const U = ArghUI;
     const { t } = U;
     const items = (field, part) => (Array.isArray(q[field]) ? q[field] : [...Array(count(q[field])).keys()].map((k) => t(key(level, i, `.${part}.${k}`))));
-    // [label, option index] in the order shown: in a quiz a fixed shuffle (the same every time), so the
-    // right option's place gives nothing away; in a level, as written.
+    // [label, option index] in the order shown: a fixed shuffle (the same every time), so the right
+    // option's place gives nothing away (review notes F150, F154). Outside quizzes, two options (yes or
+    // no, the same or not) keep the order they are written in; a question marked `ordered` keeps it everywhere.
     const shownOptions = () => {
       const labels = items('options', 'option');
-      const order = c.exam ? shuffled(labels.length, `${level.id}:${i}:options`) : labels.map((_, k) => k);
+      const keep = q.ordered || (!c.exam && labels.length <= 2); // `ordered` (e.g. island numbers 1–5) keeps its order everywhere
+      const order = keep ? labels.map((_, k) => k) : shuffled(labels.length, `${level.id}:${i}:options`);
       return order.map((k) => [labels[k], k]);
     };
     const isMath = (field) => Array.isArray(q[field]);
@@ -529,6 +604,16 @@ const Questions = (() => {
           c.checkButton(),
         );
         body.append(row, parrots, controls);
+        if (!window.matchMedia?.('(pointer: coarse)').matches) body.appendChild(U.htmlEl('p', { class: 'muted small-text q-keys' }, t('q.voyageKeys')));
+        // The keyboard works here too (review notes F096, F098, F099): see the listener below.
+        body.classList.add('q-voyage-field');
+        body.__keys = {
+          alphabet: alphabetOf(level, q),
+          add: (ch) => c.change(() => { st.answer += ch; }),
+          back: () => c.change(() => { st.answer = st.answer.slice(0, -1); }),
+          submit: () => { if (!c.locked()) c.submit(); },
+          locked: () => c.locked(),
+        };
       },
       point() {
         const svg = svgMap(t, c.idBase && `${c.idBase}-point`);
@@ -545,43 +630,106 @@ const Questions = (() => {
         });
       },
       order() {
-        const labels = items('steps', 'step');
-        const ol = U.htmlEl('ol', { class: 'q-order' });
+        // Proof Blocks (review note F121): click a line to add it to the end of the proof; in the proof,
+        // ↑ ↓ move a line and ✕ puts it back. Lines that don't belong must be left out.
+        const n = count(q.steps);
+        const wrongLines = Array.isArray(q.wrong) ? q.wrong : [...Array(count(q.wrong)).keys()].map((j) => t(key(level, i, `.step.${n + j}`)));
+        const labels = [...items('steps', 'step'), ...wrongLines];
         const math = isMath('steps');
+        const locked = c.locked();
+        const text = (s) => U.htmlEl('span', { class: 'q-order-text', dir: math ? 'ltr' : 'auto' }, labels[s]);
+        const proof = U.htmlEl('ol', { class: 'q-order q-proof' + (right() ? ' right' : '') });
         st.answer.forEach((s, pos) => {
-          const li = U.htmlEl('li', { class: right() ? 'right' : '' });
-          li.appendChild(U.htmlEl('span', { class: 'q-order-text', dir: math ? 'ltr' : 'auto' }, labels[s]));
+          const li = U.htmlEl('li', {});
           const move = (d) => c.change(() => { [st.answer[pos], st.answer[pos + d]] = [st.answer[pos + d], st.answer[pos]]; });
-          li.append(
-            U.button('↑', () => move(-1), { enabled: !c.locked() && pos > 0, cls: 'q-move' }),
-            U.button('↓', () => move(1), { enabled: !c.locked() && pos < st.answer.length - 1, cls: 'q-move' }),
-          );
-          li.querySelectorAll('.q-move')[0].setAttribute('aria-label', t('q.up', { step: labels[s] }));
-          li.querySelectorAll('.q-move')[1].setAttribute('aria-label', t('q.down', { step: labels[s] }));
-          ol.appendChild(li);
+          const up = U.button('↑', () => move(-1), { enabled: !locked && pos > 0, cls: 'q-move' });
+          const down = U.button('↓', () => move(1), { enabled: !locked && pos < st.answer.length - 1, cls: 'q-move' });
+          const out = U.button('✕', () => c.change(() => { st.answer.splice(pos, 1); }), { enabled: !locked, cls: 'q-move' });
+          up.setAttribute('aria-label', t('q.up', { step: labels[s] }));
+          down.setAttribute('aria-label', t('q.down', { step: labels[s] }));
+          out.setAttribute('aria-label', t('q.order.remove', { step: labels[s] }));
+          li.append(text(s), up, down, out);
+          proof.appendChild(li);
         });
-        body.append(ol, c.checkButton());
+        if (!st.answer.length) proof.appendChild(U.htmlEl('li', { class: 'q-proof-empty muted' }, t('q.order.empty')));
+        const pool = U.htmlEl('div', { class: 'q-lines' });
+        for (const s of shuffled(labels.length, `${level.id}:${i}`).filter((x) => !st.answer.includes(x))) {
+          const b = U.htmlEl('button', { type: 'button', class: 'q-line' });
+          b.append(text(s));
+          b.disabled = locked;
+          b.setAttribute('aria-label', t('q.order.add', { step: labels[s] }));
+          b.onclick = () => c.change(() => { st.answer.push(s); });
+          pool.appendChild(b);
+        }
+        const parts = [];
+        if (!locked) parts.push(U.htmlEl('p', { class: 'muted small-text' }, t(wrongLines.length ? 'q.order.howWrong' : 'q.order.how', { n: wrongLines.length })));
+        parts.push(U.htmlEl('p', { class: 'q-order-head' }, t('q.order.yours')), proof);
+        if (pool.childNodes.length) parts.push(U.htmlEl('p', { class: 'q-order-head' }, t('q.order.lines')), pool);
+        body.append(...parts, c.checkButton());
+      },
+      define() {
+        // "Define it" (review note F121): a construction as a definition, one choice per part.
+        const wrong = new Set(st.result ? st.result.wrong || [] : []);
+        const locked = c.locked();
+        const box = U.htmlEl('div', { class: 'q-define' });
+        q.parts.forEach((o, p) => {
+          const row = U.htmlEl('div', { class: `q-define-row${st.result && wrong.has(p) ? ' wrong' : ''}${right() ? ' right' : ''}` });
+          row.appendChild(U.htmlEl('span', { class: 'q-define-label' }, t(key(level, i, `.part.${p}`))));
+          const opts = U.htmlEl('div', { class: 'buttons q-define-options' });
+          const labels = Array.isArray(o) ? o : [...Array(count(o)).keys()].map((k) => t(key(level, i, `.part.${p}.option.${k}`)));
+          for (const k of shuffled(labels.length, `${level.id}:${i}:part${p}`)) {
+            const b = U.button(labels[k], () => c.change(() => { st.answer[p] = st.answer[p] === k ? null : k; }), { pressed: st.answer[p] === k, enabled: !locked, cls: 'q-define-option' });
+            if (Array.isArray(o)) b.setAttribute('dir', 'ltr');
+            opts.appendChild(b);
+          }
+          row.appendChild(opts);
+          box.appendChild(row);
+        });
+        body.append(box, c.checkButton());
       },
       match() {
+        // Matching by clicking (review note F129): click an item on one side, then its match on the
+        // other. Each left item has its own color and number, shown again on the right item it is
+        // matched with (a right item may take several). Clicking a matched left item undoes its match.
         const left = items('left', 'left');
         const rightItems = items('right', 'right');
         const wrong = new Set(st.result ? st.result.wrong || [] : []);
-        const table = U.htmlEl('div', { class: 'q-match' });
+        const locked = c.locked();
+        const picked = locked ? null : st.picked || null; // { side: 'left' | 'right', k }
+        const pair = (li, k) => c.change(() => { st.answer[li] = k; st.picked = null; });
+        const pick = (side, k) => c.change(() => { st.picked = picked && picked.side === side && picked.k === k ? null : { side, k }; });
+        const badge = (li) => U.htmlEl('span', { class: `q-match-badge q-match-c${li % 8}` }, String(li + 1));
+        const table = U.htmlEl('div', { class: 'q-match' + (locked ? ' locked' : '') });
+        const leftCol = U.htmlEl('div', { class: 'q-match-col' });
+        const rightCol = U.htmlEl('div', { class: 'q-match-col' });
         left.forEach((label, li) => {
-          const row = U.htmlEl('label', { class: `q-match-row${st.result && wrong.has(li) ? ' wrong' : ''}${right() ? ' right' : ''}` });
-          const sel = U.htmlEl('select', { 'aria-label': label });
-          sel.appendChild(U.htmlEl('option', { value: '' }, t('q.matchChoose')));
-          rightItems.forEach((r, k) => {
-            const o = U.htmlEl('option', { value: String(k) }, r);
-            if (st.answer[li] === k) o.selected = true;
-            sel.appendChild(o);
-          });
-          sel.disabled = c.locked();
-          sel.addEventListener('change', () => c.change(() => { st.answer[li] = sel.value === '' ? null : Number(sel.value); }));
-          row.append(U.htmlEl('span', { class: 'q-match-left', dir: isMath('left') ? 'ltr' : 'auto' }, label), sel);
-          table.appendChild(row);
+          const k = st.answer[li];
+          const on = picked && picked.side === 'left' && picked.k === li;
+          const b = U.htmlEl('button', { type: 'button', class: `q-match-item${k !== null && k !== undefined ? ` matched q-match-c${li % 8}` : ''}${on ? ' picking' : ''}${st.result && wrong.has(li) ? ' wrong' : ''}${right() ? ' right' : ''}` });
+          b.append(badge(li), U.htmlEl('span', { class: 'q-match-label', dir: isMath('left') ? 'ltr' : 'auto' }, label));
+          b.setAttribute('aria-pressed', String(!!on));
+          b.setAttribute('aria-label', k !== null && k !== undefined ? t('q.match.paired', { a: label, b: rightItems[k] }) : label);
+          b.disabled = locked;
+          b.onclick = () => {
+            if (picked && picked.side === 'right') return pair(li, picked.k);
+            if (k !== null && k !== undefined) return c.change(() => { st.answer[li] = null; st.picked = { side: 'left', k: li }; });
+            pick('left', li);
+          };
+          leftCol.appendChild(b);
         });
-        body.append(table, c.checkButton());
+        rightItems.forEach((label, k) => {
+          const on = picked && picked.side === 'right' && picked.k === k;
+          const from = st.answer.map((x, li) => (x === k ? li : null)).filter((li) => li !== null);
+          const b = U.htmlEl('button', { type: 'button', class: `q-match-item q-match-right${from.length ? ' matched' : ''}${on ? ' picking' : ''}` });
+          b.append(...from.map(badge), U.htmlEl('span', { class: 'q-match-label', dir: isMath('right') ? 'ltr' : 'auto' }, label));
+          b.setAttribute('aria-pressed', String(!!on));
+          b.disabled = locked;
+          b.onclick = () => (picked && picked.side === 'left' ? pair(picked.k, k) : pick('right', k));
+          rightCol.appendChild(b);
+        });
+        table.append(leftCol, rightCol);
+        const how = U.htmlEl('p', { class: 'muted small-text q-match-how' }, t(picked ? 'q.match.now' : 'q.match.how'));
+        body.append(...(locked ? [] : [how]), table, c.checkButton());
       },
     };
     BODY[typeOf(q)]();
@@ -677,7 +825,9 @@ const Questions = (() => {
       } else if (type === 'pick') {
         lines.push(result.wrong.length ? I18n.plural('q.pick.wrong', result.wrong.length) : I18n.plural('q.pick.missing', result.missing));
       } else if (type === 'order') {
-        lines.push(t('q.order.placed', { n: result.placed, total: st.answer.length }));
+        lines.push(result.extra ? I18n.plural('q.order.extra', result.extra) : result.missing ? I18n.plural('q.order.missing', result.missing) : I18n.plural('q.order.late', result.late));
+      } else if (type === 'define') {
+        lines.push(t('q.define.wrong', { n: result.wrong.length, total: q.parts.length }));
       } else if (type === 'match') {
         lines.push(t('q.match.wrong', { n: result.wrong.length, total: st.answer.length }));
       } else if (type === 'voyage') {
@@ -705,6 +855,13 @@ const Questions = (() => {
       } else {
         if (heading) parts.push(U.htmlEl('h3', { class: 'debrief-title' }, t(list.length > 1 ? 'q.titleMany' : 'q.title')));
         if (list.length > 1) parts.push(U.htmlEl('p', { class: 'muted small-text' }, t('q.count', { n: at + 1, total: list.length })));
+      }
+      // What earlier steps settled, when this one builds on them (review notes F097, F155): level.<id>.q.<i>.recap.
+      const recap = !read && I18n.opt(key(level, at, '.recap'), '');
+      if (recap) {
+        const box = U.htmlEl('div', { class: 'q-recap' });
+        box.append(U.htmlEl('strong', {}, t('q.recap')), ` ${recap}`);
+        parts.push(box);
       }
       if (!read) parts.push(U.htmlEl('p', { class: 'q-text' }, t(key(level, at))));
       const body = U.htmlEl('div', { class: `q-body q-type-${typeOf(q)}` });
@@ -734,7 +891,37 @@ const Questions = (() => {
 
     fresh();
     draw();
-    return { reveal };
+    return { reveal, at: () => at };
+  }
+
+  /**
+   * Keyboard for voyage questions (lessons, debriefs, quizzes): a parrot's letter adds it, Backspace
+   * takes one back, Enter checks. The keys go to the voyage field the focus is in, or to the only
+   * one on screen. Taken in the capture phase, so a level's own keys don't also act on them.
+   */
+  let lastHost = null;
+  if (typeof document !== 'undefined') {
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      const shown = [...document.querySelectorAll('.q-voyage-field')].filter((f) => f.__keys && f.offsetParent !== null);
+      const near = e.target.closest && (e.target.closest('.q-voyage-field') || e.target.closest('.quiz-item')?.querySelector('.q-voyage-field'));
+      // After a key the field is redrawn and loses the focus: the last field used keeps the keys.
+      const last = lastHost && lastHost.isConnected ? lastHost.querySelector('.q-voyage-field') : null;
+      const field = near && near.__keys ? near : last && last.__keys && shown.includes(last) ? last : shown.length === 1 ? shown[0] : null;
+      if (!field || field.__keys.locked()) return;
+      const k = field.__keys;
+      const c = e.key.toLowerCase();
+      let act = null;
+      if (k.alphabet.includes(c)) act = () => k.add(c);
+      else if (e.key === 'Backspace') act = k.back;
+      else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') act = k.submit;
+      if (!act) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      lastHost = field.parentElement && field.parentElement.closest('[id]');
+      act();
+    }, true);
+    document.addEventListener('pointerdown', (e) => { const f = e.target.closest && e.target.closest('.q-voyage-field'); if (f) lastHost = f.parentElement && f.parentElement.closest('[id]'); }, true);
   }
 
   /** The map(s) question i of a level shows above its answer, as elements. */

@@ -17,8 +17,10 @@ header h1 { margin: 6px 0 4px; }
 /* Captain Ada's bubble: story, goal, how to play; after a win, the debrief. */
 .bubble { flex: 1; min-width: 0; }
 .goal-line { margin: 8px 0 0 !important; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 6px 10px; }
-.howto-box { margin-top: 8px; }
-.howto-box > summary { cursor: pointer; font-weight: 700; color: #0369a1; width: fit-content; }
+.howto-box { margin: 10px 0 4px; padding: 10px 14px; border: 2px solid #7dd3fc; border-radius: 10px; background: #f0f9ff; }
+.howto-box[hidden] { display: none; }
+.howto-title { margin: 0 0 4px; font-weight: 700; color: #0369a1; }
+.hint-row { align-items: center; }
 .howto-box .howto-steps { margin: 6px 0 4px; }
 .howto-rename { margin: 0 !important; }
 .intro:has(#bubble-won:not([hidden])) { border-inline-start-color: #15803d; background: #f0fdf4; }
@@ -45,7 +47,6 @@ header h1 { margin: 6px 0 4px; }
 .island-name { font-size: 13px; font-weight: 600; fill: #3f2d1f; paint-order: stroke; stroke: #f6ead0; stroke-width: 4px; pointer-events: none; }
 .route-label { font-weight: 700; font-size: 12px; pointer-events: none; }
 /* Formula blocks (theme G3): the formula inside the box. */
-.block-formula { font-size: 16px; font-weight: 700; fill: #3f2d1f; font-family: 'Cambria Math', 'STIX Two Math', Georgia, serif; pointer-events: none; }
 .small { font-size: 12px; fill: #334155; }
 .ship { font-size: 20px; }
 
@@ -190,9 +191,28 @@ button.primary { background: #0369a1; color: #fff; border-color: #0369a1; }
 .differ-log .log { margin-top: 4px; }
 
 /* ---- Captain's Academy ---- */
+.map-wrap { position: relative; }
+.ref-float { display: none; }
+@media (min-width: 900px) {
+  #refs.floated { display: none; }
+  .ref-float { display: flex; flex-direction: column; gap: 6px; position: absolute; right: 20px; width: 170px; padding: 6px; background: rgba(255, 255, 255, 0.96); border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18); z-index: 5; }
+  .ref-float.big { width: min(72%, 440px); }
+  .ref-float.folded { width: auto; padding: 0; background: none; border: none; box-shadow: none; }
+  .ref-float-head { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
+  .ref-float-head strong { flex: 1; }
+  .ref-float-head .small-btn { padding: 2px 8px; }
+  .ref-mini { display: block; padding: 2px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; cursor: zoom-in; text-align: start; }
+  .ref-mini:hover, .ref-mini:focus-visible { border-color: #0284c7; }
+  .ref-mini-name { display: block; font-size: 0.78rem; font-weight: 700; padding: 0 2px; }
+  .ref-float svg { display: block; width: 100%; height: auto; border-radius: 6px; }
+  .ref-float.big svg { cursor: zoom-out; }
+  .ref-tab { box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15); background: #fff; }
+}
 .refs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
 .ref-chart { margin: 0; }
-.ref-chart figcaption { font-weight: 700; margin-bottom: 4px; }
+.ref-chart figcaption { font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.copy-row { display: flex; justify-content: flex-end; margin-top: 2px; }
+.copy-map.copied { background: #dcfce7; border-color: #86efac; }
 .ref-chart svg { width: 100%; height: auto; display: block; border-radius: 8px; overflow: hidden; }
 
 /* ---- art layer (theme.js) ---- */
@@ -287,13 +307,6 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 #text-edit-toggle { margin-top: 6px; }
 .task-done { margin-top: 6px; font-weight: 600; color: #166534; }
 .rules.task { background: #eff6ff; border-color: #bfdbfe; }
-.block-pop { width: 340px; }
-.block-menu { width: auto; min-width: 200px; display: flex; flex-direction: column; gap: 4px; padding: 6px; }
-.block-menu-item { text-align: start; }
-.block-peek { width: 360px; }
-.block-peek-map { width: 100%; height: auto; display: block; border-radius: 8px; margin-bottom: 6px; }
-.block-pop-title { margin: 0 0 6px; font-weight: 700; }
-.block-pop .formula-key.formula-map { font-weight: 700; }
 .island-pop { position: absolute; z-index: 60; width: 300px; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25); }
 .island-pop label { display: block; margin: 4px 0; font-size: 0.85rem; }
 .island-pop input[type="text"] { width: 100%; font: inherit; padding: 5px 7px; border-radius: 6px; border: 1px solid #cbd5e1; margin-top: 2px; }
@@ -356,22 +369,13 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 @keyframes nav-pulse { 50% { box-shadow: 0 0 0 6px rgba(3, 105, 161, 0.35); } }
 @media (prefers-reduced-motion: reduce) { .next-ring, .nav-next.pulse { animation: none; } }
 
-/* The class notes in the game: Ada's "In CS terms" line, the debrief's CS part, the exam. */
+/* The class notes in the game: Ada's "In CS terms" line, the debrief's CS part. */
 .cs-line { margin: 8px 0 0 !important; background: #eff6ff; border-inline-start: 4px solid #2563eb; border-radius: 6px; padding: 6px 10px; line-height: 1.5; }
-.cs-line code, .debrief-cs code, .notes-body code, .exam-list code { font-family: "SetSigns", ui-monospace, Menlo, monospace; background: #f1f5f9; border-radius: 4px; padding: 0 3px; }
+.cs-line code, .debrief-cs code, .notes-body code { font-family: "SetSigns", ui-monospace, Menlo, monospace; background: #f1f5f9; border-radius: 4px; padding: 0 3px; }
 .notes-link { white-space: nowrap; font-weight: 600; color: #1d4ed8; }
 .debrief-cs { background: #fff; border: 1px solid #bbf7d0; border-radius: 8px; padding: 6px 12px 8px; margin: 8px 0; line-height: 1.5; }
 .debrief-summary { line-height: 1.5; }
 .notes-row { margin: 10px 0 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.exam-list { padding-inline-start: 22px; }
-.exam-q { margin: 14px 0; padding: 6px 10px; border-radius: 8px; }
-.exam-q.had { background: #f0fdf4; }
-.exam-q.not-yet { background: #fff7ed; }
-.exam-q p { margin: 4px 0; }
-.exam-from { font-size: 0.8rem; font-weight: 700; color: #b45309; text-transform: uppercase; letter-spacing: 0.04em; }
-.exam-answer { border-inline-start: 3px solid #94a3b8; padding-inline-start: 10px; margin: 6px 0; color: #334155; }
-.exam-answer ol, .exam-answer ul { padding-inline-start: 20px; }
-.exam-score { font-weight: 700; }
 .concept-card { max-height: calc(100vh - 40px); overflow-y: auto; }
 
 /* The notes page. */
@@ -535,18 +539,32 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .q-order li.right { color: #14532d; }
 .q-order-text { flex: 1; }
 .q-move { min-width: 40px; }
-.q-match { display: grid; gap: 6px; justify-self: stretch; }
-.q-match-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 8px; border-radius: 8px; border: 1px solid #e2e8f0; }
-.q-match-row.wrong { border-color: #dc2626; background: #fef2f2; }
-.q-match-row.right { border-color: #16a34a; background: #f0fdf4; }
-.q-match-left { flex: 1; }
+.q-match { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 18px; justify-self: stretch; }
+.q-match-col { display: grid; gap: 6px; align-content: start; }
+.q-match-item { display: flex; align-items: center; gap: 6px; text-align: start; padding: 6px 10px; border-radius: 8px; border: 2px solid #e2e8f0; background: #fff; cursor: pointer; font: inherit; min-height: 40px; }
+.q-match-item:hover:not(:disabled) { border-color: #94a3b8; }
+.q-match-item.picking { border-color: #0284c7; background: #e0f2fe; box-shadow: 0 0 0 2px #bae6fd; }
+.q-match-item:disabled { cursor: default; color: inherit; }
+.q-match-label { flex: 1; }
+.q-match-badge { display: none; flex: none; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; color: #fff; font-size: 0.8rem; font-weight: 700; align-items: center; justify-content: center; }
+.q-match-col:first-child .q-match-badge, .q-match-right .q-match-badge { display: inline-flex; }
+.q-match-col:first-child .q-match-item:not(.matched) .q-match-badge { background: #94a3b8; }
+.q-match-c0 .q-match-badge, .q-match-badge.q-match-c0 { background: #2563eb; } .q-match-item.matched.q-match-c0 { border-color: #2563eb; }
+.q-match-c1 .q-match-badge, .q-match-badge.q-match-c1 { background: #db2777; } .q-match-item.matched.q-match-c1 { border-color: #db2777; }
+.q-match-c2 .q-match-badge, .q-match-badge.q-match-c2 { background: #059669; } .q-match-item.matched.q-match-c2 { border-color: #059669; }
+.q-match-c3 .q-match-badge, .q-match-badge.q-match-c3 { background: #d97706; } .q-match-item.matched.q-match-c3 { border-color: #d97706; }
+.q-match-c4 .q-match-badge, .q-match-badge.q-match-c4 { background: #7c3aed; } .q-match-item.matched.q-match-c4 { border-color: #7c3aed; }
+.q-match-c5 .q-match-badge, .q-match-badge.q-match-c5 { background: #0891b2; } .q-match-item.matched.q-match-c5 { border-color: #0891b2; }
+.q-match-c6 .q-match-badge, .q-match-badge.q-match-c6 { background: #65a30d; } .q-match-item.matched.q-match-c6 { border-color: #65a30d; }
+.q-match-c7 .q-match-badge, .q-match-badge.q-match-c7 { background: #be123c; } .q-match-item.matched.q-match-c7 { border-color: #be123c; }
+.q-match-item.wrong { background: #fef2f2; border-style: dashed; }
+.q-match-item.right { background: #f0fdf4; }
 
 /* The column next to the map (review notes F016, F029, F032): the goal and how to play on top, then
    the level's panel, with the hints right after its Check. On phones the goal goes above the map. */
 .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; align-self: start; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
 .side > .panel { border: 0; padding: 0; border-radius: 0; background: none; }
 .level-task .goal-line { margin: 0 !important; }
-.level-task .howto-box { margin-top: 6px; }
 .side .hints { margin: 10px 0 0; }
 .layout.no-map .side { max-width: 900px; }
 @media (max-width: 800px) {
@@ -615,3 +633,23 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .shelf-rename-form { flex-basis: 100%; }
 .shelf-replace { align-items: center; }
 .shelf-name-input { padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 6px; min-width: 12rem; }
+/* What earlier steps settled (questions.js, review notes F097, F155). */
+.q-recap { margin: 8px 0; padding: 8px 12px; border-left: 4px solid #0ea5e9; background: #f0f9ff; border-radius: 6px; }
+
+/* Proof Blocks and "Define it" (review note F121) */
+.q-order-head { font-weight: 700; margin: 8px 0 4px; }
+.q-proof { min-height: 40px; }
+.q-proof-empty { list-style: none; font-style: italic; padding: 6px 0; }
+.q-proof.right li { border-color: #16a34a; background: #f0fdf4; }
+.q-lines { display: grid; gap: 6px; }
+.q-line { text-align: start; padding: 6px 10px; border: 1px dashed #94a3b8; border-radius: 8px; background: #f8fafc; cursor: pointer; font: inherit; }
+.q-line:hover:not(:disabled) { border-style: solid; border-color: #0284c7; background: #fff; }
+.q-line:disabled { cursor: default; color: inherit; }
+.q-define { display: grid; gap: 8px; justify-self: stretch; }
+.q-define-row { display: grid; grid-template-columns: minmax(90px, max-content) 1fr; gap: 6px 12px; align-items: center; padding: 6px 8px; border-radius: 8px; border: 1px solid #e2e8f0; }
+.q-define-row.wrong { border-color: #dc2626; background: #fef2f2; }
+.q-define-row.right { border-color: #16a34a; background: #f0fdf4; }
+.q-define-label { font-weight: 700; }
+.q-define-options { margin: 0; }
+@media (max-width: 520px) { .q-define-row { grid-template-columns: 1fr; } }
+.q-proof li:not(.q-proof-empty) { padding: 4px 8px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }

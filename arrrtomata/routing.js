@@ -8,13 +8,11 @@
  * route, and avoids islands' names. Routes between the same two islands fan out (both directions on their own side),
  * and a route that would clip an island or another route is bent further until it is clear. Loops
  * (routes from an island to itself) point up, nested when there are several, and turn only if up is blocked.
- * A formula block (blocks.js) is a box, not a circle: as tall as an island and as wide as its formula
- * (Routing.blockHalf); routes end at its edge and keep clear of the whole box.
  *
  * Island size (Routing.radius): islands keep R = 26 until the map is crowded, then shrink in fixed
  * steps, chosen by the size experiment of 2026-12-10 (contact sheets, Ari's choice): R 26 up to a
- * load of 16, R 22 up to 22, R 19 beyond. The load counts an island as 1 and a block by its width
- * in island widths (at full size). Labels, names and formulas shrink with R (MapView).
+ * load of 16, R 22 up to 22, R 19 beyond. The load is the number of islands. Labels and names
+ * shrink with R (MapView).
  */
 const Routing = (() => {
   const CLEAR = 9;       // extra space around an island a route must keep (beyond its radius)
@@ -32,37 +30,14 @@ const Routing = (() => {
   };
   const SAMPLES = Array.from({ length: 25 }, (_, i) => (i + 1) / 26);
 
-  // Formula blocks: a box R high on each side of the center, and as wide as the formula (at most 3½ islands).
-  const isBlock = (isl) => typeof isl.formula === 'string';
-  const BLOCK_CHAR = 9.5;            // width of one formula character (at full size)
-  const blockMax = (R) => 3.5 * R;    // half width at most: 3½ island widths in all
-  /** Half the width of an island's box: R for an island, more for a block (by its formula's length). */
-  function blockHalf(isl, R = 26) {
-    if (!isBlock(isl)) return R;
-    const chars = [...(isl.formula || '?')].length;
-    const ch = BLOCK_CHAR * Math.max(11 / 16, R / 26); // the formula's font shrinks with R, never below 11px
-    const mark = isl.treasure ? 18 * Math.max(0.8, R / 26) : 0; // room for the treasure X at the right end
-    return Math.min(blockMax(R), Math.max(R + 8, (chars * ch + 30 + mark) / 2));
-  }
-  /** How crowded a map is: an island counts 1, a block its width in island widths (at full size). */
-  const load = (map) => map.islands.reduce((n, isl) => n + (isBlock(isl) ? Math.ceil((2 * blockHalf(isl, 26)) / 52) : 1), 0);
   /** The island radius for this map: 26, then 22 and 19 as it fills up. */
+  /** How crowded a map is: its number of islands. */
+  const load = (map) => map.islands.length;
   const radius = (map) => { const n = load(map); return n <= 16 ? 26 : n <= 22 ? 22 : 19; };
-  /** How many of a formula's characters fit in its block (the rest is cut with "…"). */
-  const blockChars = (R = 26) => Math.floor((2 * blockMax(R) - 30) / (BLOCK_CHAR * Math.max(11 / 16, R / 26)));
-  /** Is p within `pad` of the island (its circle, or a block's box)? */
-  function near(p, isl, R, pad) {
-    if (!isBlock(isl)) return Math.hypot(p.x - isl.x, p.y - isl.y) < R + pad;
-    return Math.abs(p.x - isl.x) < blockHalf(isl, R) + pad && Math.abs(p.y - isl.y) < R + pad;
-  }
+  /** Is p within `pad` of the island? */
+  const near = (p, isl, R, pad) => Math.hypot(p.x - isl.x, p.y - isl.y) < R + pad;
   /** Where a line from the island's center toward q leaves it, `pad` beyond its edge. */
-  function edge(u, q, R, pad) {
-    if (!isBlock(u)) return towards(u, q, R + pad);
-    const dx = q.x - u.x, dy = q.y - u.y;
-    const hw = blockHalf(u, R) + pad, hh = R + pad;
-    const s = Math.min(dx ? hw / Math.abs(dx) : Infinity, dy ? hh / Math.abs(dy) : Infinity);
-    return Number.isFinite(s) ? { x: u.x + dx * s, y: u.y + dy * s } : { x: u.x, y: u.y - hh };
-  }
+  const edge = (u, q, R, pad) => towards(u, q, R + pad);
 
   /** A route between two different islands, bent by `curve` (perpendicular offset of the control point). */
   function arc(u, w, curve, R) {
@@ -89,7 +64,6 @@ const Routing = (() => {
   /** How badly a drawn shape clashes with the map: islands it crosses, and placed routes it runs along. */
   /** The box an island's name takes up below it (names wrap at about 16 characters). */
   function nameBox(isl, R) {
-    if (isBlock(isl)) return null; // a block shows its formula inside, and no name below
     const name = isl.name ?? isl.id ?? '';
     const chars = Math.min([...name].length, 16);
     const lines = [...name].length > 16 ? 2 : 1;
@@ -224,7 +198,7 @@ const Routing = (() => {
     return found;
   }
 
-  return { layout, problems, blockHalf, blockChars, isBlock, load, radius };
+  return { layout, problems, load, radius };
 })();
 
 if (typeof module !== 'undefined') module.exports = Routing;

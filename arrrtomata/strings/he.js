@@ -132,7 +132,6 @@
     'cs.after': 'What you just did: ', /* he-todo */
     'cs.usedFor': 'Where it’s used: ', /* he-todo */
     'cs.chapterSummary': 'This chapter in CS terms: ', /* he-todo */
-    'exam.button': '🎓 Captain’s exam', /* he-todo */
     'quiz.title': '🎓 Quiz: {chapter}', /* he-todo */
     'quiz.intro': 'The chapter’s quiz: {total} questions. Answer them in any order. Nothing is checked until you hand the quiz in, and there are no hints here.', /* he-todo */
     'quiz.rule': 'To pass: at least {need} of {total} right. Passing opens the next chapter.', /* he-todo */
@@ -168,14 +167,6 @@
     'quiz.formulaClear': 'Clear the formula', /* he-todo */
     'quiz.formulaComplement': 'Complement', /* he-todo */
     'quiz.maxIslands': 'Use at most {n} islands.', /* he-todo */
-    'exam.title': 'Captain’s exam', /* he-todo */
-    'exam.intro': 'Questions from the class notes. Answer each one in your head or on paper, then check the answer and mark how you did.', /* he-todo */
-    'exam.from': 'From “{section}”', /* he-todo */
-    'exam.show': 'Show the answer', /* he-todo */
-    'exam.got': '✓ I had it', /* he-todo */
-    'exam.notYet': 'Not yet', /* he-todo */
-    'exam.progress': '{done} of {total} marked.', /* he-todo */
-    'exam.score': 'Done! You had {n} of {total}. Any “not yet” is worth a second look in the notes.', /* he-todo */
     'notes.open': '📖 Class notes', /* he-todo */
     'notes.openNote': 'The theory behind the game, from scratch.', /* he-todo */
     'notes.title': 'Automata theory: class notes', /* he-todo */
@@ -196,6 +187,7 @@
     'level.learn': '🎓 You’ll learn:', /* he-todo */
 
     'level.howtoSummary': 'איך משחקים', /* he-todo */
+    'level.howtoButton': '❓ How to play', /* he-todo */
     'level.dot': 'שלב {n}: {level}', /* he-todo */
     'level.dotSolved': 'שלב {n}: {level} (נפתר)', /* he-todo */
     'level.dotHelped': 'Level {n}: {level} (solved with help)', /* he-todo */
@@ -262,7 +254,7 @@
     ],
     'howto.pairsExplore': [ /* he-todo */
     'Press the parrot buttons: both ships sail at once. The panel lists every pair of islands you have visited.', /* he-todo */
-    'If you reach a pair with treasure on one map only, your voyage tells the maps apart.', /* he-todo */
+    'If you reach a pair with treasure on one map only, press “{pairsAnchor}”: your voyage tells the maps apart.', /* he-todo */
     'If every pair the ships can reach has treasure on both maps or on neither, press “{same}”. “{harbors}” starts a new voyage.', /* he-todo */
     ],
 
@@ -289,9 +281,9 @@
       "המשיכו למזג עד שלא נשארים שני איים דומים.",
     ],
     'howto.eliminate': [ /* he-todo */
-      'The island with the dashed ring is removed. Find every way through it: the route in, its loop, and the route out.', /* he-todo */
-      'Write the code of the new route in the code box: in, then the loop with a star, then out. Join an old route between the same islands with ∪.', /* he-todo */
-      'Press “{codeCheck}”. Any code that describes the same voyages is right.', /* he-todo */
+      'The island with the dashed ring is replaced. Find every way through it: the route in, its loop, and the route out.',
+      'Write the code of the new route in the code box: in, then the loop with a star, then out. Join an old route between the same islands with ∪.',
+      'Press “{codeCheck}”. Any code that describes the same voyages is right.',
     ],
     'howto.split': [ /* he-todo */
       'At first there are two groups: islands with treasure, and islands without. The number on each island is its group.', /* he-todo */
@@ -321,7 +313,7 @@
 
     'howto.words.rounds': 'The level is a few rounds. Each round’s task is in the blue box at the top of the panel.', /* he-todo */
     'howto.words.build': 'Make the voyage: press the parrot buttons (or the keys r and b) to add parrots in order. “{wordsUndo}” takes the last one back. Then press “{done}”.', /* he-todo */
-    'howto.words.sort': 'For each voyage in the list, press “{yes}” if it is in the set or “{no}” if it isn’t. Then press “{wordsCheck}”.', /* he-todo */
+    'howto.words.sort': 'Press every voyage that is in the set (press it again to drop it). The voyages you leave are “not in the set”. Then press “{wordsCheck}”.', /* he-todo */
     'howto.words.collect': 'Press every voyage in the list that belongs to the set (press it again to drop it). Then press “{wordsCheck}”.', /* he-todo */
     'howto.words.choose': 'Press the right answer.', /* he-todo */
     'howto.words.give': 'Make a voyage of the set with the parrot buttons (or the keys) and press “{add}”. Any length is fine, and each different voyage counts once.', /* he-todo */
@@ -346,7 +338,8 @@
     'words.give.repeat': 'You already gave {word}: each voyage counts once.', /* he-todo */
     'words.give.alphabet': '{word} uses a color that is not in Σ.', /* he-todo */
 
-    'howto.rename': "בכל שלב: לחיצה ימנית על אי (או לחיצה ארוכה עליו) נותנת לו שם משלכם.",
+    'howto.rename': 'On every level: right-click an island to give it a name of your own.', /* he-todo */
+    'howto.rename.touch': 'On every level: press and hold an island to give it a name of your own.', /* he-todo */
     'predict.goal': "לנחש איך כל מסע מסתיים, את כולם נכון בסבב אחד.",
     'predict.goalFleet': "לנחש איפה יהיו הספינות אחרי כל מסע, את כולם נכון בסבב אחד.",
 
@@ -403,7 +396,8 @@
     'sail.fleetOne': 'הספינה נמצאת על {islands}',
     'sail.fleetMany': '{n} ספינות (שיבוטים) נמצאות על {islands}',
     'sail.ifEnded': '{where}. אם המסע היה נגמר עכשיו: {outcome}',
-    'sail.legend': "נתיבים מקווקווים: הולכים לפי צבע התוכי. נתיבים אפורים: זרמי ים, בלי תוכי. איקס אדום: אוצר. לחיצה ימנית על אי (או לחיצה ארוכה) משנה את שמו.",
+    'sail.legend': 'Dashed routes: follow the parrot’s color. Grey routes: sea currents, taken for free. Red X: treasure. Right-click an island to rename it.', /* he-todo */
+    'sail.legend.touch': 'Dashed routes: follow the parrot’s color. Grey routes: sea currents, taken for free. Red X: treasure. Press and hold an island to rename it.', /* he-todo */
     'sail.keys': 'במקלדת: הקישו את האות של תוכי כדי לשלוח אותו.',
     'notes.clue': 'רמז: {note}',
 
@@ -431,7 +425,14 @@
     'build.group.count': '{n} islands selected', /* he-todo */
     'build.group.copy': 'Copy', /* he-todo */
     'build.group.paste': 'Paste ({n})', /* he-todo */
+    'build.group.pasteMap': 'Paste “{name}”', /* he-todo */
+    'copy.map': '📋 Copy', /* he-todo */
+    'copy.done': '✓ Copied', /* he-todo */
+    'copy.title': 'Copy this map, then paste it into your chart with ⌘V / Ctrl+V or the Paste button', /* he-todo */
+    'copy.name': 'Map', /* he-todo */
     'build.group.delete': 'Delete them', /* he-todo */
+    'build.group.treasureOn': '❌ Treasure on them', /* he-todo */
+    'build.group.treasureOff': 'No treasure on them', /* he-todo */
     'shelf.copy': '📋 Copy a map', /* he-todo */
     'shelf.title': 'Maps you can copy: click one to paste it into your map.', /* he-todo */
     'shelf.group.level': 'From this level', /* he-todo */
@@ -453,44 +454,6 @@
     'shelf.replaceAsk': 'You already have a map called “{name}”. Replace it with this one?', /* he-todo */
     'shelf.replaceButton': 'Replace', /* he-todo */
     'shelf.replacedNote': 'Saved the new “{name}” in place of the old one.', /* he-todo */
-    'build.tool.block': '🧩 Add block', /* he-todo */
-    'build.hint.block': 'Click the sea to add a block: a box whose words are given by a formula over whole maps, like L∩K.', /* he-todo */
-    'blocks.aria': 'Block {formula}', /* he-todo */
-    'blocks.ariaTreasure': 'Block {formula}, with treasure', /* he-todo */
-    'blocks.empty': 'it has no formula yet', /* he-todo */
-    'blocks.unfinished': 'the formula isn’t finished', /* he-todo */
-    'blocks.problem.formula': 'Block {formula}: {error}.', /* he-todo */
-    'blocks.problem.locked': 'Block {formula} uses {ops}, which isn’t open to you yet: pass that chapter’s quiz first.', /* he-todo */
-    'blocks.problem.colorOut': 'Block {formula}: only sea currents can leave a block.', /* he-todo */
-    'blocks.onlyCurrentsOut': 'Only sea currents leave a block: they start from its treasure islands, as when gluing maps.', /* he-todo */
-    'blocks.op.and': '∩ (intersection)', /* he-todo */
-    'blocks.op.or': '∪ (union)', /* he-todo */
-    'blocks.op.not': 'ᶜ (complement)', /* he-todo */
-    'blocks.op.concat': 'writing maps side by side (concatenation)', /* he-todo */
-    'blocks.op.star': '* (star)', /* he-todo */
-    'blocks.op.letters': 'parrot letters and ε', /* he-todo */
-    'blocks.edit': 'Formula of the block', /* he-todo */
-    'blocks.editButton': '✎ Edit formula', /* he-todo */
-    'blocks.help': 'Write the formula with the buttons: the maps’ names and the operations you have proved.', /* he-todo */
-    'blocks.helpConcat': 'Two names side by side are glued one after the other (concatenation).', /* he-todo */
-    'blocks.lockedOps': 'Not open yet: {ops}. Each opens when you pass the quiz of the chapter that proves it.', /* he-todo */
-    'blocks.noMaps': 'There are no maps to use here yet.', /* he-todo */
-    'blocks.done': 'Done', /* he-todo */
-    'blocks.cancel': 'Cancel', /* he-todo */
-    'blocks.title': 'Block {formula}', /* he-todo */
-    'blocks.meaning': 'Its islands are the smallest map of this formula. Routes and currents into the block go to that map’s start; only sea currents leave it, from its treasure islands. With the block’s treasure off, its treasure islands don’t count as treasure.', /* he-todo */
-    'blocks.menu': 'Block', /* he-todo */
-    'blocks.menu.peek': '🔍 Peek inside', /* he-todo */
-    'blocks.menu.open': '🏝 Open up into islands', /* he-todo */
-    'blocks.menu.treasureOn': '❌ Treasure on', /* he-todo */
-    'blocks.menu.treasureOff': 'Treasure off', /* he-todo */
-    'blocks.menuHint': 'Right-click the block (or press and hold) to peek inside it or open it up into islands.', /* he-todo */
-    'blocks.peekTitle': 'Inside {formula}: its smallest map', /* he-todo */
-    'blocks.peekNote': 'Routes and currents into the block go to the start; only sea currents leave it, from the treasure islands.', /* he-todo */
-    'blocks.opened': 'Opened “{formula}” up into its islands. Now any route can start or end on them. Undo puts the block back.', /* he-todo */
-    'blocks.cantOpen': 'Finish the block’s formula first.', /* he-todo */
-    'blocks.close': '📦 Close back into a block', /* he-todo */
-    'blocks.cantClose': 'These islands have changed since the block was opened, so they can’t close back into it. Undo can still take the changes back.', /* he-todo */
     'build.hint.island': 'לחצו על הים כדי להוסיף אי.',
     'build.hint.routeStart': "לחצו על האי שממנו יוצא הנתיב ה{color}, או גררו ממנו אל האי שאליו הוא מגיע.",
     'build.hint.routeEnd': 'מ{island}: לחצו על האי שאליו מוביל הנתיב ה{color} (אותו אי יוצר לולאה). Esc מבטל.',
@@ -524,7 +487,8 @@
     'build.addFirst': 'הוסיפו קודם אי.',
     'build.sailCounter': 'הפליגו {word} על המפה שלי',
     'build.needHarbor': 'למפה צריך נמל התחלה לפני מסע ניסיון.',
-    'build.legend': "בחרו כלי, ואז לחצו על המפה. נתיבים מקווקווים הולכים לפי צבע התוכי; נתיבים אפורים הם זרמי ים; איקס אדום = אוצר; 🔒 = חלק מהמפה הנתונה. לחיצה ימנית על אי (או לחיצה ארוכה) משנה את שמו.",
+    'build.legend': 'Pick a tool, then click the map. Dashed routes follow a parrot’s color; grey routes are sea currents; red X = treasure; 🔒 = part of the given map. Right-click an island to rename it.', /* he-todo */
+    'build.legend.touch': 'Pick a tool, then tap the map. Dashed routes follow a parrot’s color; grey routes are sea currents; red X = treasure; 🔒 = part of the given map. Press and hold an island to rename it.', /* he-todo */
 
     'test.title': 'מסע ניסיון',
     'test.explain': 'נסו מילה על המפה שלכם לפני הבדיקה. הקלידו אותיות או לחצו על התוכים, ואז הפליגו.', /* he-todo: English now avoids 'word' before chapter 2 */
@@ -540,8 +504,7 @@
     'predict.choice.treasure': '💰 על אוצר',
     'predict.choice.stranded': '🏝 תקועה, בלי אוצר',
     'predict.choice.lost': '🫧 אבדה בים',
-    'predict.picked': 'הניחוש שלכם: {islands}',
-    'predict.pickedNone': 'הניחוש שלכם: לא נשארה אף ספינה (כולן אבדו בים)',
+    'predict.picked': 'Currently selected: {islands}', /* he-todo */
     'predict.lock': 'נעלו את הניחוש',
     'predict.askWins': 'Does this voyage win?', /* he-todo */
     'predict.winsYes': '💰 Yes: a clone ends on treasure', /* he-todo */
@@ -630,12 +593,14 @@
     'pairs.stepPair': '→ {pair}', /* he-todo */
     'pairs.voyageDone': 'Voyage done.', /* he-todo */
     'pairs.next': 'Next voyage', /* he-todo */
-    'pairs.restart': '⚓ Back to the harbors', /* he-todo */
+    'pairs.restart': '↺ Back to the harbors', /* he-todo */
+    'pairs.anchor': '⚓ Drop anchor: they differ here', /* he-todo */
+    'pairs.anchorBoth': 'Not here: on {pair} both maps have treasure. Keep sailing.', /* he-todo */
+    'pairs.anchorNeither': 'Not here: on {pair} neither map has treasure. Keep sailing.', /* he-todo */
     'pairs.visited': 'Pairs visited (💰 = treasure on that map):', /* he-todo */
     'pairs.found': 'Found it! On {pair} one map has treasure and the other doesn’t, so the voyage {word} tells the maps apart.', /* he-todo */
-    'pairs.notAll': 'Maybe, but the ships can reach pairs you haven’t visited yet ({n}). A difference could hide there.', /* he-todo */
     'pairs.sameWrong': 'Not so: the ships can reach a pair with treasure on one map only.', /* he-todo */
-    'pairs.sameRight': 'Right: you visited every pair the ships can reach, and on each one both maps agree. So no voyage can tell the maps apart.', /* he-todo */
+    'pairs.sameRight': 'Right: the ships can reach {n} pairs, and on each one both maps agree (treasure on both, or on neither). So no voyage can tell the maps apart.', /* he-todo */
     'pairs.note': 'Name each island by a pair: an island of Map 1, then an island of Map 2, like (…r, even blues).', /* he-todo */
 
     'words.goal': 'Answer every round, one at a time.', /* he-todo */
@@ -644,6 +609,8 @@
     'words.yourVoyage': 'Your voyage:', /* he-todo */
     'words.length': 'Length: |w| = {n}', /* he-todo */
     'words.keys': 'Keyboard: a parrot’s letter adds it, Backspace takes it back, Enter is Done.', /* he-todo */
+    'q.voyageKeys': 'Keyboard: a parrot’s letter adds it, Backspace takes it back, Enter checks.', /* he-todo */
+    'q.recap': 'So far:', /* he-todo */
     'words.undo': '↶ Undo', /* he-todo */
     'words.clear': 'Clear', /* he-todo */
     'words.done': 'Done', /* he-todo */
@@ -672,11 +639,26 @@
     'q.onB': ' on map B', /* he-todo */
     'q.point.island': 'Click the island on the map.', /* he-todo */
     'q.point.route': 'Click the route on the map.', /* he-todo */
-    'q.order.placed': 'In the right place: {n} of {total} steps.', /* he-todo */
+    'q.order.how': 'Click the lines in the order they go. In your proof, ↑ ↓ move a line and ✕ puts it back.', /* he-todo */
+    'q.order.howWrong': 'Click the lines in the order they go. {n} of them don’t belong: leave them out. In your proof, ↑ ↓ move a line and ✕ puts it back.', /* he-todo */
+    'q.order.yours': 'Your answer:', /* he-todo */
+    'q.order.lines': 'Lines to use:', /* he-todo */
+    'q.order.empty': 'Nothing yet: click a line below.', /* he-todo */
+    'q.order.add': 'Add: {step}', /* he-todo */
+    'q.order.remove': 'Take out: {step}', /* he-todo */
+    'q.order.extra.one': 'One line in your answer doesn’t belong.', /* he-todo */
+    'q.order.extra.other': '{n} lines in your answer don’t belong.', /* he-todo */
+    'q.order.missing.one': 'Right so far, but one line is missing.', /* he-todo */
+    'q.order.missing.other': 'Right so far, but {n} lines are missing.', /* he-todo */
+    'q.order.late.one': 'Every line is there, but one comes before a line it needs.', /* he-todo */
+    'q.order.late.other': 'Every line is there, but {n} come before a line they need.', /* he-todo */
+    'q.define.wrong': 'Not right yet: {n} of the {total} parts are wrong.', /* he-todo */
     'q.up': 'Move up: {step}', /* he-todo */
     'q.down': 'Move down: {step}', /* he-todo */
-    'q.matchChoose': 'Choose…', /* he-todo */
     'q.match.wrong': 'Not matched right yet: {n} of {total}.', /* he-todo */
+    'q.match.how': 'Click an item on the left, then its match on the right (or the other way round). Click a matched item on the left to undo it.', /* he-todo */
+    'q.match.now': 'Now click its match on the other side (or the same item again to cancel).', /* he-todo */
+    'q.match.paired': '{a}, matched with {b}', /* he-todo */
 
     'q.count': 'Question {n} of {total}', /* he-todo */
     'q.right': 'Right!', /* he-todo */
@@ -687,8 +669,6 @@
     'q.finish': 'Continue', /* he-todo */
 
     'words.next': 'Next round', /* he-todo */
-    'words.yes': '✓ Yes', /* he-todo */
-    'words.no': '✗ No', /* he-todo */
     'words.lengthGroup': 'Length {n}', /* he-todo */
     'words.right': 'Right!', /* he-todo */
     'words.allDone': 'Every round done: level complete!', /* he-todo */
@@ -697,21 +677,22 @@
     'words.build.word': 'Not quite: compare your voyage with the one asked for, parrot by parrot.', /* he-todo */
     'words.build.set': 'That voyage doesn’t follow the rule.', /* he-todo */
     'words.sort.open': 'Answer every voyage first ({n} still open).', /* he-todo */
-    'words.sort.wrong': 'Not yet: the marked answers are wrong ({n}). Change them and check again.', /* he-todo */
+    'words.sort.wrong': 'Not yet: {n} marked voyages are wrong (clicked but not in the set, or in the set but not clicked). Change them and check again.', /* he-todo */
     'words.collect.extra': 'The marked voyages don’t belong in the set.', /* he-todo */
     'words.collect.missing': 'Some voyages of the set are still missing ({n}).', /* he-todo */
     'words.choose.wrong': 'Not that one. Think again.', /* he-todo */
     'home.levelWords': 'Voyages', /* he-todo */
 
-    'home.levelElim': 'Remove an island', /* he-todo */
+    'home.levelElim': 'Replace an island', /* he-todo */
     'home.levelSplit': 'Split', /* he-todo */
     'home.levelWitness': 'Tell apart', /* he-todo */
     'home.levelDuel': 'Duel', /* he-todo */
     'home.levelRegOrNot': 'Decide', /* he-todo */
     'won.epilogue': '📜 Epilogue', /* he-todo */
-    'elim.goal': 'Remove the island with the dashed ring, and write the parrot code for the one route that replaces it.', /* he-todo */
-    'elim.legend': 'The island with the dashed ring is the one to remove.', /* he-todo */
-    'elim.ask': 'Remove {x}: write the code of the one route from {from} to {to} that replaces it.', /* he-todo */
+    'elim.goal': 'Replace the island with the dashed ring: write the parrot code of the one route that takes its place.', /* he-todo */
+    'elim.legend': 'The island with the dashed ring is the one to replace.', /* he-todo */
+    'elim.ask': 'Replace {x}: write the code of the one route from {from} to {to} that takes its place.', /* he-todo */
+    'code.plusNote': 'Here + means one or more (R+ = RR*); union is ∪ (type |).', /* he-todo */
     'elim.right': 'Right: your code describes exactly the right voyages.', /* he-todo */
     'elim.tooMuch': 'Not yet: your code also describes {word}, and it shouldn’t.', /* he-todo */
     'elim.tooLittle': 'Not yet: your code misses {word}.', /* he-todo */
@@ -799,6 +780,10 @@
     'refs.chart': 'מפה {n}',
     'refs.complement': 'המפה שצריך להפוך',
     'refs.clone': 'מפת השיבוטים',
+    'refs.show': '🗺 Reference maps ({n})', /* he-todo */
+    'refs.bigger': 'Click to make it bigger', /* he-todo */
+    'refs.smaller': 'Smaller', /* he-todo */
+    'refs.hide': 'Hide the reference maps', /* he-todo */
     'labels.note': 'קראו לכל אי בשם של קבוצת איים ממפת השיבוטים, למשל {A,B} (לחצו על אי ושנו את שמו).',
     'impossible.goal': "לגלות אם מפה יכולה למצוא אוצר בדיוק כשיש כמה תוכים אדומים כמו כחולים (כל מספר).",
     'impossible.giveUp': '🏳 אף מפה לא יכולה לעשות את זה',
@@ -822,11 +807,13 @@
 
     // ---- island texts (the player's names and inside texts)
     'islandtext.edit': "שם האי",
-    'islandtext.renameHint': "לחיצה ימנית על האי (או לחיצה ארוכה) משנה את שמו.",
+    'islandtext.renameHint': 'Right-click the island to rename it.', /* he-todo */
+    'islandtext.renameHint.touch': 'Press and hold the island to rename it.', /* he-todo */
     'islandtext.name': "שם (עד {max} תווים; אפשר גם קוד תוכים)",
     'islandtext.reset': "חזרה לברירת המחדל",
     'islandtext.done': "סיום",
-    'task.labelAll': "תנו לאי שאין לו שם שם משלכם (מה שתרצו): לחיצה ימנית עליו, או לחיצה ארוכה.",
+    'task.labelAll': 'Give the unnamed island a name of your own (anything you like): right-click it.', /* he-todo */
+    'task.labelAll.touch': 'Give the unnamed island a name of your own (anything you like): press and hold it.', /* he-todo */
     'task.labelDone': "לכל אי יש שם. עכשיו המפה מספרת את הסיפור שלה.",
     'task.win': "הפליגו מסע שמסתיים על אוצר.",
 
@@ -876,7 +863,8 @@
     'code.codeInvalid': 'עדיין אי אפשר לקרוא את הקוד שלכם: {error}',
     'code.agree': 'הם מסכימים על המסע הזה.',
     'code.disagree': 'הם לא מסכימים על המסע הזה.',
-    'code.legend': "זו המפה שצריך לתאר. לחיצה ימנית על אי (או לחיצה ארוכה) משנה את שמו, למשל לפי מה שהוא זוכר.",
+    'code.legend': 'This is the map to describe. Right-click an island to rename it, e.g. by what it represents.', /* he-todo */
+    'code.legend.touch': 'This is the map to describe. Press and hold an island to rename it, e.g. by what it represents.', /* he-todo */
     'code.clue': '{island}: {note}',
     'code.noClue': '{island}: אין רמז לאי הזה.',
 
@@ -943,6 +931,8 @@
     'designer.quest.shortest': "למצוא את המסע המנצח הקצר ביותר",
     'designer.target.and': "בדיוק המסעות ששתי מפות העיון (מפה 1 ומפה 2) מוצאות בהם אוצר (חיתוך)",
     'designer.target.or': "בדיוק המסעות שלפחות מפת עיון אחת מוצאת בהם אוצר (איחוד)",
+    'designer.target.minus': 'exactly the voyages Map 1 finds treasure on and Map 2 doesn’t (difference)', /* he-todo */
+    'designer.target.xor': 'exactly the voyages one reference map finds treasure on and the other doesn’t (symmetric difference)', /* he-todo */
     'designer.target.not': "בדיוק המסעות שמפה 1 לא מוצאת בהם אוצר (משלים)",
     'designer.target.subset': "המסעות של מפת השיבוטים, בציור מחדש לספינה אחת, עם איים בשמות של קבוצות כמו {A,B} (בניית תת־הקבוצות)",
     'designer.tabChart1': "מפה 1",
@@ -1047,6 +1037,7 @@
     'designer.q.step': 'Step: the explanation before the question (a blank line starts a new paragraph)', /* he-todo */
     'designer.q.text': 'Question', /* he-todo */
     'designer.q.why': 'Why (optional): shown after the right answer', /* he-todo */
+    'designer.q.recap': 'So far (optional): what earlier steps settled, shown above the question', /* he-todo */
     'designer.q.options': 'Options, one per line', /* he-todo */
     'designer.q.math': 'Math: shown exactly as written, left to right, not translated', /* he-todo */
     'designer.q.rightOne': 'The right option:', /* he-todo */
@@ -1194,18 +1185,18 @@
     'quiz.parrot-words.q.0.why': 'Each of the 3 places is r or b: 2 · 2 · 2 = 8 (rrr, rrb, rbr, rbb, brr, brb, bbr, bbb).', /* he-todo */
     'quiz.parrot-words.q.1': 'L = {w : the number of r’s in w is even}. Which of these words are in L?', /* he-todo */
     'quiz.parrot-words.q.1.why': 'ε and b have no r’s at all, and 0 is even. rbr has 2 r’s. rrr has 3 and brb has 1.', /* he-todo */
-    'quiz.parrot-words.q.2': 'Which of these is true?', /* he-todo */
+    'quiz.parrot-words.q.2': 'Σ = {r, b}. Which of these is true?', /* he-todo */
     'quiz.parrot-words.q.2.option.0': '∅ and {ε} are the same language', /* he-todo */
     'quiz.parrot-words.q.2.option.1': '{ε} has exactly one word', /* he-todo */
     'quiz.parrot-words.q.2.option.2': 'ε has length 1', /* he-todo */
-    'quiz.parrot-words.q.2.option.3': 'ε is not a word over {r, b}', /* he-todo */
+    'quiz.parrot-words.q.2.option.3': 'ε is not a word over Σ', /* he-todo */
     'quiz.parrot-words.q.2.why': '{ε} holds one word, the empty word; ∅ holds none. ε has length 0, and it is a word over every alphabet.', /* he-todo */
     'quiz.parrot-words.q.3': 'Σ = {r, b} and L = {w : w starts with r}. Which of these words are in the complement Lᶜ?', /* he-todo */
     'quiz.parrot-words.q.3.why': 'Lᶜ is every word over {r, b} that doesn’t start with r: ε (it starts with nothing), b and br. g is not a word over {r, b}, so it is in neither L nor Lᶜ.', /* he-todo */
     'quiz.parrot-words.q.4': 'L = {ε, r} and K = {r, rr}. How many words are in LK?', /* he-todo */
     'quiz.parrot-words.q.4.why': 'LK = {r, rr, rr, rrr} = {r, rr, rrr}. rr is made in two ways (ε · rr and r · r), but it is one word, so LK has 3 words.', /* he-todo */
-    'quiz.parrot-words.q.5': 'L = {w : w starts with r} and K = {w : w ends with rb}. Make a word of length 4 that is in L ∩ K, with the parrot buttons.', /* he-todo */
-    'quiz.parrot-words.q.5.why': 'A word of L ∩ K starts with r and ends with rb. With length 4 that leaves one free place: rrrb or rbrb.', /* he-todo */
+    'quiz.parrot-words.q.5': 'L = {w : w starts with r} and K = {w : w ends with rb}. Make a word that is in L ∩ K.', /* he-todo */
+    'quiz.parrot-words.q.5.why': 'A word of L ∩ K starts with r and ends with rb. The shortest is rb itself (it starts with r and ends with rb); then rrb, rbb, rrrb, rbrb, ….', /* he-todo */
     'quiz.parrot-words.q.6': 'L = {r, rb}. Which of these words is not in L*?', /* he-todo */
     'quiz.parrot-words.q.6.why': 'ε is in every L*. rrb = r · rb and rbr = rb · r. Every word of L starts with r, so a word of L* can’t start with b: brr is not in L*.', /* he-todo */
     'quiz.parrot-words.q.7': 'Match each language to its words.', /* he-todo */
@@ -1240,8 +1231,8 @@
     'quiz.first-voyages.q.6.right.3': '{A, B, C}', /* he-todo */
     'quiz.first-voyages.q.6.right.4': 'the routes of the map', /* he-todo */
     'quiz.first-voyages.q.6.why': 'Q is the set of islands, Σ the parrot colors, δ the routes (δ(q, σ) is where the σ route from q leads), q₀ the starting island, and F the treasure islands.', /* he-todo */
-    'quiz.first-voyages.q.7': 'Give a voyage of length 3 that ends on island B.', /* he-todo */
-    'quiz.first-voyages.q.7.why': 'For example bbr: A →b A →b A →r B. rbr and rrb end on B too.', /* he-todo */
+    'quiz.first-voyages.q.7': 'Give a voyage of length 3 that this map wins.', /* he-todo */
+    'quiz.first-voyages.q.7.why': 'Five of the eight voyages of length 3 win: rrb, rbr and bbb end on B; rbb and brr end on C. A voyage wins on any treasure island.', /* he-todo */
 
     'chapter.drawing-charts.title': 'מציירים מפות אוצר',
     'chapter.drawing-charts.story': 'סערה הרטיבה את המפות של עדה, אבל היא זוכרת אילו מסעות מצאו אוצר. עכשיו היא צריכה לצייר מפות חדשות שמובילות לאוצר בדיוק במסעות הנכונים. הנייר יקר, אז כמה שפחות איים ונתיבים, כך טוב יותר.',
@@ -1253,19 +1244,25 @@
     'quiz.drawing-charts.q.2.why': 'Three islands: no r just read, one r just read, and rr found. Once rr is found, every route stays there, with the treasure.', /* he-todo */
     'quiz.drawing-charts.q.3': 'This map wins the voyages that end with rb, but its treasure isn’t marked. Click the island that should have the treasure.', /* he-todo */
     'quiz.drawing-charts.q.3.why': 'Sail rb from the start: it ends on that island, and so does every voyage ending with rb (after …rb the map always lands there).', /* he-todo */
-    'quiz.drawing-charts.q.4': 'This map wins the voyages that end with rb, but the red route that leaves the treasure island is missing. Click the island where it should lead.', /* he-todo */
-    'quiz.drawing-charts.q.4.why': 'A voyage that ends with rb and then gets a red parrot now ends with r: it goes where r goes from the start, the island that rr and br also end on.', /* he-todo */
+    'quiz.drawing-charts.q.4': 'This map wins the voyages whose last two parrots differ (they end with rb or with br), but its treasure isn’t marked. Pick every island that should have treasure.', /* he-todo */
+    'quiz.drawing-charts.q.4.why': 'Island 4 is where every voyage ending with br lands, and island 5 every voyage ending with rb. Islands 2 and 3 are for voyages ending with rr or bb (or a single parrot), and 1 is the start, for ε.', /* he-todo */
     'quiz.drawing-charts.q.5': 'This map wins the voyages with an odd number of b’s, but it has no starting island. Click the island the voyage should start on.', /* he-todo */
     'quiz.drawing-charts.q.5.why': 'ε has no b’s, and 0 is even: ε must lose, so the start is the island without treasure.', /* he-todo */
     'quiz.drawing-charts.q.6': 'Draw a DFA over {r, b} for the voyages of even length that end with b.', /* he-todo */
     'quiz.drawing-charts.q.6.why': 'Follow two things at once: the length so far is even or odd, and the last parrot was b or not. The treasure goes where both hold. Three islands are enough, since an odd length doesn’t care about the last parrot.', /* he-todo */
     'quiz.drawing-charts.q.7': 'Which voyages does this map win?', /* he-todo */
     'quiz.drawing-charts.q.7.option.0': 'The voyages that end with rb', /* he-todo */
-    'quiz.drawing-charts.q.7.option.1': 'The voyages that contain rb', /* he-todo */
+    'quiz.drawing-charts.q.7.option.1': 'The voyages that contain an r and, later, a b', /* he-todo */
     'quiz.drawing-charts.q.7.option.2': 'The voyages that start with rb', /* he-todo */
     'quiz.drawing-charts.q.7.option.3': 'The voyages with an even number of rb’s', /* he-todo */
-    'quiz.drawing-charts.q.7.why': 'Once a voyage reaches the treasure island, both routes stay there: after rb appears, nothing can lose any more. So it wins every voyage that contains rb, like rbr, which doesn’t end with rb.', /* he-todo */
+    'quiz.drawing-charts.q.7.why': 'Once a voyage reaches the treasure island, both routes stay there, so the map wins every voyage with an r and, later, a b, like rbr, which doesn’t end with rb. This is the same as containing rb: the first b after an r comes right after an r.', /* he-todo */
     'level.design-lesson.title': 'What Each Island Represents', /* he-todo */
+    'level.design-lesson.hints.0': [ /* he-todo */
+      'Where does a blue first parrot send the ship? Where do the parrots after it send it?',
+    ],
+    'level.design-lesson.hints.1': [ /* he-todo */
+      'What do you need to know at the end, and nothing more?',
+    ],
     'level.design-lesson.island.A': '', /* he-todo */
     'level.design-lesson.island.C': '', /* he-todo */
     'level.design-lesson.island.D': '', /* he-todo */
@@ -1273,7 +1270,12 @@
     'level.design-lesson.step.0': [ /* he-todo */
       'A DFA can’t store the voyage it has read: all it has is the island the ship is on. So each state represents one fact about the voyage so far: a sentence P(q) that is true whenever the ship is on q.',
       'On this map the treasure is found exactly when the first parrot is red. Its three islands represent “no parrots yet”, “the first parrot was red” and “the first parrot was blue”.',
-      'You can write that fact on an island as its name: right-click it, or press and hold. Names are notes for you: the game never checks them.',
+      'You can write that fact on an island as its name: right-click it. Names are notes for you: the game never checks them.',
+    ],
+    'level.design-lesson.step.0.touch': [ /* he-todo */
+      'A DFA can’t store the voyage it has read: all it has is the island the ship is on. So each state represents one fact about the voyage so far: a sentence P(q) that is true whenever the ship is on q.',
+      'On this map the treasure is found exactly when the first parrot is red. Its three islands represent “no parrots yet”, “the first parrot was red” and “the first parrot was blue”.',
+      'You can write that fact on an island as its name: press and hold it. Names are notes for you: the game never checks them.',
     ],
     'level.design-lesson.q.0': 'Click the island that represents: the first parrot was blue.', /* he-todo */
     'level.design-lesson.q.0.why': 'Blue from the starting island leads there, and every later parrot keeps the ship there: once the first parrot was blue, that stays true.', /* he-todo */
@@ -1290,10 +1292,6 @@
     'level.design-lesson.q.1.option.2': 'What the last parrot was.', /* he-todo */
     'level.design-lesson.q.1.option.3': 'The whole voyage so far.', /* he-todo */
     'level.design-lesson.q.1.why': 'Two islands are enough: “no blue yet” (the starting island) and “a blue has appeared” (treasure, and every route stays there). Counting the blues would need an island for every number, and the answer doesn’t depend on it.', /* he-todo */
-    'level.design-lesson.hints': [ /* he-todo */
-      'Step 1: where does a blue first parrot send the ship? Where do the parrots after it send it?',
-      'Step 2: what do you need to know at the end, and nothing more?',
-    ],
 
     'chapter.cloning-machine.title': 'מכונת השכפול',
     'chapter.cloning-machine.story': 'באיי המראה עדה מוצאת מכונה מוזרה מתחת לסיפון. כשלאי יש שני נתיבים באותו צבע, המכונה מפצלת את הספינה וכל שיבוט הולך בנתיב אחר. יש שיבוטים שטובעים, ויש שנסחפים בזרמי הים. אם שיבוט כלשהו מסיים על אוצר, המסע מנצח.',
@@ -1324,15 +1322,41 @@
     ],
     'level.currents-lesson.q.0': 'Give the shortest voyage that wins on this map.', /* he-todo */
     'level.currents-lesson.q.0.why': 'The empty voyage ε: before any parrot, the two currents carry a clone from the starting island all the way to the treasure.', /* he-todo */
-    'level.currents-lesson.hints': [ /* he-todo */
+    'level.currents-lesson.step.1': [ /* he-todo */
+      'A clone map is an NFA: N = (Q, Σ, δ, q₀, F), where Q, Σ, q₀ and F are as for a DFA. Only the routes change: from one island, one parrot color may lead to several islands or to none, and a current is a route labelled ε.',
+      'Define the parts that are new, and when an NFA accepts.',
+    ],
+    'level.currents-lesson.q.1': 'Define an NFA N = (Q, Σ, δ, q₀, F).', /* he-todo */
+    'level.currents-lesson.q.1.part.0': 'δ(q, σ), for a parrot σ', /* he-todo */
+    'level.currents-lesson.q.1.part.0.option.0': 'A set of islands, possibly empty', /* he-todo */
+    'level.currents-lesson.q.1.part.0.option.1': 'Exactly one island', /* he-todo */
+    'level.currents-lesson.q.1.part.0.option.2': 'One island, or none', /* he-todo */
+    'level.currents-lesson.q.1.part.1': 'δ(q, ε)', /* he-todo */
+    'level.currents-lesson.q.1.part.1.option.0': 'The islands a clone may move to without reading a parrot', /* he-todo */
+    'level.currents-lesson.q.1.part.1.option.1': 'The islands with no route out', /* he-todo */
+    'level.currents-lesson.q.1.part.1.option.2': 'Always {q}', /* he-todo */
+    'level.currents-lesson.q.1.part.2': 'N accepts w when', /* he-todo */
+    'level.currents-lesson.q.1.part.2.option.0': 'Some way of reading w ends on treasure', /* he-todo */
+    'level.currents-lesson.q.1.part.2.option.1': 'Every way of reading w ends on treasure', /* he-todo */
+    'level.currents-lesson.q.1.part.2.option.2': 'The first clone ends on treasure', /* he-todo */
+    'level.currents-lesson.q.1.part.3': 'N rejects w when', /* he-todo */
+    'level.currents-lesson.q.1.part.3.option.0': 'Every way of reading w dies or ends without treasure', /* he-todo */
+    'level.currents-lesson.q.1.part.3.option.1': 'Some clone is lost at sea', /* he-todo */
+    'level.currents-lesson.q.1.part.3.option.2': 'Some way of reading w ends without treasure', /* he-todo */
+    'level.currents-lesson.q.1.why': 'So δ : Q × (Σ ∪ {ε}) → ℘(Q): each value is a set of states, and ∅ means the clone is lost. One winning clone is enough to accept, and a voyage loses only when no way of reading it wins.', /* he-todo */
+    'level.currents-lesson.hints.0': [ /* he-todo */
       'Where are the clones before the first parrot?',
       'Follow the currents from the starting island, one after the other.',
+    ],
+    'level.currents-lesson.hints.1': [ /* he-todo */
+      'A route can lead to several islands, or to none.',
+      'One clone on treasure is enough to win.',
     ],
 
     'chapter.gluing-maps.title': 'Gluing Maps', /* he-todo */
     'chapter.gluing-maps.story': 'Ada finds a new use for sea currents: gluing small maps into bigger ones. One voyage after another, or again and again.', /* he-todo */
     'level.glue-lesson.title': 'Gluing with Currents', /* he-todo */
-    'level.glue-lesson.goal': 'Learn how sea currents glue maps together: read each step and answer its question.', /* he-todo */
+    'level.glue-lesson.goal': 'Learn how sea currents join two maps into a map for their concatenation: read each step and answer its question.', /* he-todo */
     'level.glue-lesson.island.A': 'Start of L', /* he-todo */
     'level.glue-lesson.island.B': 'End of L', /* he-todo */
     'level.glue-lesson.island.C': 'Start of K', /* he-todo */
@@ -1342,14 +1366,14 @@
       'Each box holds a map: one for L = {r}, one for K = {b}. A current leads from the end of L to the start of K, and the end of L no longer has treasure.',
     ],
     'level.glue-lesson.q.0': 'Pick every voyage that wins on this map.', /* he-todo */
-    'level.glue-lesson.q.0.why': 'Only rb: a voyage of L, then a voyage of K. The voyage r stops at the end of L, which has no treasure now. The glued map is a map for LK.', /* he-todo */
-    'level.glue-lesson.step.1': 'Now imagine any other map in box L, and any other map in box K. Would the same gluing still work?', /* he-todo */
-    'level.glue-lesson.q.1': 'To glue a map after another one, what must you know about each map?', /* he-todo */
+    'level.glue-lesson.q.0.why': 'Only rb: a voyage of L, then a voyage of K. The voyage r stops at the end of L, which has no treasure now. The new map is a map for LK, the concatenation of L and K.', /* he-todo */
+    'level.glue-lesson.step.1': 'Now imagine any other map in box L, and any other map in box K. Would the same currents still work?', /* he-todo */
+    'level.glue-lesson.q.1': 'To build the concatenation of two maps with currents, what must you know about each map?', /* he-todo */
     'level.glue-lesson.q.1.option.0': 'Only its starting island and its treasure islands', /* he-todo */
     'level.glue-lesson.q.1.option.1': 'All of its routes', /* he-todo */
     'level.glue-lesson.q.1.option.2': 'How many islands it has', /* he-todo */
     'level.glue-lesson.q.1.option.3': 'Which voyages it wins', /* he-todo */
-    'level.glue-lesson.q.1.why': 'The currents attach only to the starting island and the treasure islands; the routes inside the boxes stay as they are. So for any maps of L and K, the same gluing gives a map for LK, and currents glue maps for L ∪ K and L* in the same way. In CS terms: the regular languages are closed under union, concatenation and star.', /* he-todo */
+    'level.glue-lesson.q.1.why': 'The currents attach only to the starting island and the treasure islands; the routes inside the boxes stay as they are. So for any maps of L and K, the same currents give a map for LK, and currents build maps for L ∪ K and L* in the same way. In CS terms: the regular languages are closed under union, concatenation and star.', /* he-todo */
     'level.glue-lesson.hints': [ /* he-todo */
       'Try r, then rb: where are the clones after each parrot?',
       'The currents touch only the starting island and the treasure islands of each box.',
@@ -1409,9 +1433,36 @@
     'level.merge-lesson.step.1': 'To show that two islands are different, one voyage is enough: a voyage that ends on treasure from one of them but not from the other.', /* he-todo */
     'level.merge-lesson.q.1': 'Which voyage tells A and B apart?', /* he-todo */
     'level.merge-lesson.q.1.why': 'ε, the voyage with no parrots: it ends on A itself, without treasure, and on B itself, with treasure. Every other voyage here ends the same way from both.', /* he-todo */
-    'level.merge-lesson.hints': [ /* he-todo */
+    'level.merge-lesson.step.2': [ /* he-todo */
+      'Islands that no voyage tells apart are equivalent. Group them: every island is in exactly one group, and two islands share a group exactly when they behave the same.',
+      'Then the whole map can be redrawn with one island per group. Define that merged map, part by part.',
+    ],
+    'level.merge-lesson.q.2': 'Define the merged map of a complete map M whose islands are split into groups of equivalent islands.', /* he-todo */
+    'level.merge-lesson.q.2.part.0': 'Islands', /* he-todo */
+    'level.merge-lesson.q.2.part.0.option.0': 'One per group', /* he-todo */
+    'level.merge-lesson.q.2.part.0.option.1': 'One per island of M', /* he-todo */
+    'level.merge-lesson.q.2.part.0.option.2': 'One per treasure island of M', /* he-todo */
+    'level.merge-lesson.q.2.part.1': 'Start', /* he-todo */
+    'level.merge-lesson.q.2.part.1.option.0': 'The group of the starting island', /* he-todo */
+    'level.merge-lesson.q.2.part.1.option.1': 'The group of a treasure island', /* he-todo */
+    'level.merge-lesson.q.2.part.1.option.2': 'A new island', /* he-todo */
+    'level.merge-lesson.q.2.part.2': 'Route of color σ from a group G', /* he-todo */
+    'level.merge-lesson.q.2.part.2.option.0': 'To the group of δ(q, σ), for any island q in G', /* he-todo */
+    'level.merge-lesson.q.2.part.2.option.1': 'To every group that some δ(q, σ) is in', /* he-todo */
+    'level.merge-lesson.q.2.part.2.option.2': 'Back to G', /* he-todo */
+    'level.merge-lesson.q.2.part.3': 'Treasure', /* he-todo */
+    'level.merge-lesson.q.2.part.3.option.0': 'On the groups of treasure islands', /* he-todo */
+    'level.merge-lesson.q.2.part.3.option.1': 'On every group', /* he-todo */
+    'level.merge-lesson.q.2.part.3.option.2': 'On the groups with a route to treasure', /* he-todo */
+    'level.merge-lesson.q.2.why': 'Equivalent islands have the same treasure, and their routes of each color lead to equivalent islands. So all of G’s σ-routes lead into one group, and any q in G gives the same answer: the merged map is a DFA, and it wins exactly the voyages M wins.', /* he-todo */
+    'level.merge-lesson.hints.0': [ /* he-todo */
       'Follow each parrot from both islands and compare where the ship lands.',
+    ],
+    'level.merge-lesson.hints.1': [ /* he-todo */
       'Where does the voyage with no parrots end, starting from A, and starting from B?',
+    ],
+    'level.merge-lesson.hints.2': [ /* he-todo */
+      'Equivalent islands send each color into the same group.',
     ],
 
     'chapter.spot-difference.title': 'Spot the Difference', /* he-todo */
@@ -1453,6 +1504,15 @@
     'quiz.spot-difference.q.7': 'How many voyages of length at most n are there over {r, b}?', /* he-todo */
     'quiz.spot-difference.q.7.why': '1 + 2 + 4 + … + 2ⁿ = 2ⁿ⁺¹ − 1. A search for a shortest distinguishing voyage grows exponentially with the length.', /* he-todo */
     'level.equiv-lesson.title': 'Equivalent Maps', /* he-todo */
+    'level.equiv-lesson.hints.0': [ /* he-todo */
+      'Which facts are about the voyages that win, and which are only about how the maps look?',
+    ],
+    'level.equiv-lesson.hints.1': [ /* he-todo */
+      'Which facts are about every voyage, and which only about some?',
+    ],
+    'level.equiv-lesson.hints.2': [ /* he-todo */
+      'Where does the voyage with no parrots end?',
+    ],
     'level.equiv-lesson.goal': 'Learn when two maps do the same job: read each step and answer its question.', /* he-todo */
     'level.equiv-lesson.step.0': [ /* he-todo */
       'Two maps are equivalent when exactly the same voyages win on them: L(M₁) = L(M₂). They may look completely different and still be equivalent.',
@@ -1478,11 +1538,6 @@
     ],
     'level.equiv-lesson.q.2': 'Map A has treasure on its starting island and map B doesn’t. How long is the shortest voyage that tells them apart?', /* he-todo */
     'level.equiv-lesson.q.2.why': 'The empty voyage ε, of length 0: it ends on the starting island, so it wins on A and not on B.', /* he-todo */
-    'level.equiv-lesson.hints': [ /* he-todo */
-      'Step 1: which facts are about the voyages that win, and which are only about how the maps look?',
-      'Step 2: which facts are about every voyage, and which only about some?',
-      'Step 3: where does the voyage with no parrots end?',
-    ],
 
     'chapter.two-captains.title': 'שתי קפטניות',
     'chapter.two-captains.story': 'שתי קפטניות חולקות ספינה אחת. לכל אחת המפה שלה ורעיון משלה איפה נמצא האוצר. האם מפה אחת יכולה לעשות את העבודה של שתיהן?',
@@ -1492,15 +1547,29 @@
     'quiz.two-captains.q.1.map.0': 'Map 1: L', /* he-todo */
     'quiz.two-captains.q.1.map.1': 'Map 2: K', /* he-todo */
     'quiz.two-captains.q.1.why': 'The product: one island per pair (A, X), (A, Y), (B, X), (B, Y); start at (A, X); each color moves both halves; treasure only on (B, X), where both halves have treasure.', /* he-todo */
-    'quiz.two-captains.q.2': 'Put in order the steps that make a map for L ∪ K from a map for L and a map for K.', /* he-todo */
-    'quiz.two-captains.q.2.step.0': 'Complete both maps: add a sink wherever a route is missing.', /* he-todo */
-    'quiz.two-captains.q.2.step.1': 'Draw the pair of the two starting islands as the starting island.', /* he-todo */
-    'quiz.two-captains.q.2.step.2': 'From a pair, follow each color on both maps to the next pair, and draw the route to it.', /* he-todo */
-    'quiz.two-captains.q.2.step.3': 'Repeat from every new pair, until no new pair appears.', /* he-todo */
-    'quiz.two-captains.q.2.step.4': 'Bury treasure on the pairs where at least one half has treasure.', /* he-todo */
-    'quiz.two-captains.q.2.why': 'For the union the maps must be complete first: otherwise a voyage lost on one map is lost on the product, even when the other map wins it.', /* he-todo */
-    'quiz.two-captains.q.3': 'How many islands does the product of a 3-island map and a 4-island map have?', /* he-todo */
-    'quiz.two-captains.q.3.why': 'One island per pair: 3 · 4 = 12 (some may be unreachable from the start).', /* he-todo */
+    'quiz.two-captains.q.2': 'Define the product map for L ∪ K, made from a complete DFA for L (islands p, starting island s) and a complete DFA for K (islands q, starting island s′). Choose each part.', /* he-todo */
+    'quiz.two-captains.q.2.part.0': 'Islands', /* he-todo */
+    'quiz.two-captains.q.2.part.0.option.0': 'Every pair (p, q): an island of the map for L with an island of the map for K', /* he-todo */
+    'quiz.two-captains.q.2.part.0.option.1': 'The islands of both maps, side by side', /* he-todo */
+    'quiz.two-captains.q.2.part.0.option.2': 'Only the pairs (p, q) where p and q have the same name', /* he-todo */
+    'quiz.two-captains.q.2.part.1': 'Start', /* he-todo */
+    'quiz.two-captains.q.2.part.1.option.0': '(s, s′): the pair of the two starting islands', /* he-todo */
+    'quiz.two-captains.q.2.part.1.option.1': 's, the starting island of the map for L', /* he-todo */
+    'quiz.two-captains.q.2.part.1.option.2': 'Every pair that has a starting island in it', /* he-todo */
+    'quiz.two-captains.q.2.part.2': 'Route of color c', /* he-todo */
+    'quiz.two-captains.q.2.part.2.option.0': 'From (p, q) to (p′, q′), where c leads from p to p′ and from q to q′', /* he-todo */
+    'quiz.two-captains.q.2.part.2.option.1': 'From (p, q) to (p′, q), where c leads from p to p′: only the first half moves', /* he-todo */
+    'quiz.two-captains.q.2.part.2.option.2': 'From (p, q) to (q, p): the two halves swap', /* he-todo */
+    'quiz.two-captains.q.2.part.3': 'Treasure', /* he-todo */
+    'quiz.two-captains.q.2.part.3.option.0': 'On (p, q) when p or q has treasure (at least one of them)', /* he-todo */
+    'quiz.two-captains.q.2.part.3.option.1': 'On (p, q) when both p and q have treasure', /* he-todo */
+    'quiz.two-captains.q.2.part.3.option.2': 'On (p, q) when exactly one of p and q has treasure', /* he-todo */
+    'quiz.two-captains.q.2.part.3.option.3': 'On (p, q) when neither p nor q has treasure', /* he-todo */
+    'quiz.two-captains.q.2.why': 'Both halves move together, one parrot at a time, so (p, q) records where each map would be. The voyage is in L ∪ K when at least one map ends on treasure. The maps must be complete: on a partial map, a voyage lost on one map would be lost on the product too, even when the other map wins it.', /* he-todo */
+    'quiz.two-captains.q.3': 'Two ships sail these two maps at once. Of the 3 · 2 = 6 pairs of islands, how many can the ships reach together, the starting pair included?', /* he-todo */
+    'quiz.two-captains.q.3.map.0': 'Map 1: contains rb', /* he-todo */
+    'quiz.two-captains.q.3.map.1': 'Map 2: ends with r', /* he-todo */
+    'quiz.two-captains.q.3.why': 'From the start pair, r leads to (one r read, ends with r), and b keeps both ships home. After rb, Map 1 stays on its treasure, and Map 2 still moves between its two islands: 4 pairs in all. Two pairs are never reached: (start of Map 1, ends with r), because a voyage ending with r but with no r so far is impossible, and (one r read, not ending with r). The product map can leave them out.', /* he-todo */
     'quiz.two-captains.q.4': 'Swapping treasure on a partial map doesn’t give the complement of its language. Why?', /* he-todo */
     'quiz.two-captains.q.4.option.0': 'A voyage lost at sea loses on both maps, but it should win on the complement', /* he-todo */
     'quiz.two-captains.q.4.option.1': 'The starting island must change too', /* he-todo */
@@ -1519,8 +1588,8 @@
     'quiz.two-captains.q.7.map.0': 'Map 1', /* he-todo */
     'quiz.two-captains.q.7.map.1': 'Map 2', /* he-todo */
     'quiz.two-captains.q.7.why': 'Map 1: A →r B →b A. Map 2: X →r Y →b X. So the pair is (A, X).', /* he-todo */
-    'quiz.cloning-machine.q.0': 'On this clone map, on which islands is there a clone after the voyage rrb?', /* he-todo */
-    'quiz.cloning-machine.q.0.why': 'Follow every clone. Start: {A}. r: A stays and a clone goes to B: {A, B}. r: A → A and B, B → C: {A, B, C}. b: A → A, B → C, and the clone on C has no blue route, so it is lost: {A, C}.', /* he-todo */
+    'quiz.cloning-machine.q.0': 'On this clone map, on which islands is there a clone after the voyage rbbrb?', /* he-todo */
+    'quiz.cloning-machine.q.0.why': 'Follow the whole fleet: {A} → r → {A, B} → b → {A, B} → b → {A, B} → r → {A, B, C} → b → {A, B}. On the last b the clone on C sails back to A, where a clone already is: the two become one. No clone is left on C, so this voyage loses.', /* he-todo */
     'quiz.cloning-machine.q.1': 'Give the shortest voyage after which there is a clone on every island of this map.', /* he-todo */
     'quiz.cloning-machine.q.1.why': 'rr: {A} →r {A, B} →r {A, B, C}. One parrot reaches at most {A, B}, and the other voyages of length 2 give {A, C}, {A, B} and {A}.', /* he-todo */
     'quiz.cloning-machine.q.2': 'On this clone map, which voyages leave no clone at all: every clone lost at sea?', /* he-todo */
@@ -1541,19 +1610,30 @@
     'quiz.cloning-machine.q.7.why': 'δ(q, σ) is the set of islands that the routes of color σ from q lead to: δ(A, r) = {A, B} and δ(B, b) = {A}. B has no red route, so δ(B, r) = ∅. The current from A gives δ(A, ε) = {C}.', /* he-todo */
     'quiz.one-ship.q.0': 'Draw a map without clones (a DFA) that wins the same voyages as this clone map.', /* he-todo */
     'quiz.one-ship.q.0.why': 'One island per set of clones: the start {A}; {A, B} after a red; {A, B, C} after rr; {A, C} after rrb. Treasure on the sets that contain C.', /* he-todo */
-    'quiz.one-ship.q.1': 'Make the one-ship map of this clone map, with only the sets the ship can reach from its start. How many islands does it have?', /* he-todo */
-    'quiz.one-ship.q.1.why': '{A}, {A, B}, {A, B, C} and {A, C}: 4. The other sets of islands are never reached.', /* he-todo */
-    'quiz.one-ship.q.2': 'On the one-ship map of this clone map, where does the ship sail from each set, with each parrot?', /* he-todo */
-    'quiz.one-ship.q.2.why': 'Move every clone of the set along the routes of that color: {A} with red → {A, B}; {A, B} with blue → {A} (B has no blue route); {A, C} with blue → {A, C}; {A, B, C} with red → {A, B, C}.', /* he-todo */
+    'quiz.one-ship.q.1': 'The clone map for “the 4th parrot from the end is red” has 5 islands: one that loops on both colors and guesses, then a chain of 4. How many islands does its one-ship map have, counting only the sets the ship can reach?', /* he-todo */
+    'quiz.one-ship.q.1.why': '16 = 2⁴. The ship must remember which of the last 4 parrots were red, and every one of the 2⁴ patterns gives a different set: the start island together with the islands of the chain that some red has reached. Chapter 11 shows no map without clones can do with fewer.', /* he-todo */
+    'quiz.one-ship.q.2': 'On the one-ship map of this clone map, the ship is on the set {A, B, C, D}. Where does the red route lead?', /* he-todo */
+    'quiz.one-ship.q.2.why': 'Red moves the clone on A to C and the clone on C to B; B and D have no red route. That gives {B, C}, and then the currents: C → A → B → D. So {A, B, C, D}. Forgetting the currents gives {B, C}; stopping after C → A → B gives {A, B, C}.', /* he-todo */
     'quiz.one-ship.q.3': 'Which set is the starting island of the one-ship map of this clone map?', /* he-todo */
     'quiz.one-ship.q.3.why': 'The starting island and every island its currents reach: A → B → D. The current between C and A leads into A, not out of it.', /* he-todo */
-    'quiz.one-ship.q.4': 'Put in order the steps that make a map without clones from a clone map.', /* he-todo */
-    'quiz.one-ship.q.4.step.0': 'Draw the starting set: the starting island and every island its currents reach.', /* he-todo */
-    'quiz.one-ship.q.4.step.1': 'Take a set you haven’t handled yet, and a parrot color.', /* he-todo */
-    'quiz.one-ship.q.4.step.2': 'Move every clone of the set along the routes of that color, follow the currents, and draw a route to the set you get.', /* he-todo */
-    'quiz.one-ship.q.4.step.3': 'Repeat until every set and color has been handled.', /* he-todo */
-    'quiz.one-ship.q.4.step.4': 'Bury treasure on every set that contains a treasure island.', /* he-todo */
-    'quiz.one-ship.q.4.why': 'This is the subset construction. Only the sets the ship can reach are drawn; the empty set, if it appears, is a sink.', /* he-todo */
+    'quiz.one-ship.q.4': 'Define the map without clones D of a clone map N = (Q, Σ, δ, q₀, F). E(S) is S together with every island its currents reach.', /* he-todo */
+    'quiz.one-ship.q.4.part.0': 'Islands', /* he-todo */
+    'quiz.one-ship.q.4.part.0.option.0': 'Sets of islands of N', /* he-todo */
+    'quiz.one-ship.q.4.part.0.option.1': 'The islands of N', /* he-todo */
+    'quiz.one-ship.q.4.part.0.option.2': 'Pairs of islands of N', /* he-todo */
+    'quiz.one-ship.q.4.part.1': 'Start', /* he-todo */
+    'quiz.one-ship.q.4.part.1.option.0': 'E({q₀}): the starting island and every island its currents reach', /* he-todo */
+    'quiz.one-ship.q.4.part.1.option.1': '{q₀}: the starting island alone', /* he-todo */
+    'quiz.one-ship.q.4.part.1.option.2': 'Every island that has a current out of it', /* he-todo */
+    'quiz.one-ship.q.4.part.2': 'Route of color σ from a set S', /* he-todo */
+    'quiz.one-ship.q.4.part.2.option.0': 'Move every clone of S along σ, then follow the currents', /* he-todo */
+    'quiz.one-ship.q.4.part.2.option.1': 'Follow the currents from S, then move every clone along σ, and stop', /* he-todo */
+    'quiz.one-ship.q.4.part.2.option.2': 'Move every clone of S along σ, and stop', /* he-todo */
+    'quiz.one-ship.q.4.part.3': 'Treasure', /* he-todo */
+    'quiz.one-ship.q.4.part.3.option.0': 'On every set that contains a treasure island', /* he-todo */
+    'quiz.one-ship.q.4.part.3.option.1': 'On every set whose islands all have treasure', /* he-todo */
+    'quiz.one-ship.q.4.part.3.option.2': 'Only on the set of all treasure islands', /* he-todo */
+    'quiz.one-ship.q.4.why': 'This is the subset construction. The currents act after every parrot, not only before it: a clone that lands next to a current is carried on at once. One clone on treasure is enough, so a set has treasure if it contains a treasure island. Only the sets the ship can reach are drawn; the empty set, if it appears, is a sink.', /* he-todo */
     'quiz.one-ship.q.5': 'A clone map has n islands. At most how many islands does its map without clones need?', /* he-todo */
     'quiz.one-ship.q.5.why': 'Each island of the new map is a set of islands of the clone map, and n islands have 2ⁿ sets (counting ∅).', /* he-todo */
     'quiz.one-ship.q.6': 'When is the empty set ∅ an island of the one-ship map?', /* he-todo */
@@ -1579,18 +1659,22 @@
     'quiz.gluing-maps.q.2.map.1': 'Map 2: built for L*, wrongly', /* he-todo */
     'quiz.gluing-maps.q.2.why': 'For example rr: the routes r, r lead back to the old start, which now has treasure. But every non-empty word of L* ends with b, so rr ∉ L*. A new starting island avoids this: routes lead back into the old start, never into the new one.', /* he-todo */
     'quiz.gluing-maps.q.3': 'Which claims are true for all languages L and K over {r, b}?', /* he-todo */
-    'quiz.gluing-maps.q.3.why': '∅* = {ε}: a star always contains ε (zero words glued), and ∅ has no word to glue. L∅ = ∅, since there is no word of ∅ to put after one of L. (L*)* = L*, since words of L* glued together are still words of L glued together. The others fail for L = {r} and K = {b}: rbrb ∈ (LK)* but rbrb ∉ L*K*; rb ∈ LK but rb ∉ KL; L is finite but L* = {ε, r, rr, …} is not.', /* he-todo */
-    'quiz.gluing-maps.q.4': 'This NFA glues N₁ (an NFA for L) before N₂ (an NFA for K): a current from each accepting state of N₁ to the start of N₂, and only N₂’s accepting states accept. Put in order the proof that it accepts only words of LK.', /* he-todo */
-    'quiz.gluing-maps.q.4.step.0': 'Take a word w that the NFA accepts, and a path for w that ends on an accepting state.', /* he-todo */
-    'quiz.gluing-maps.q.4.step.1': 'That state is in N₂, and the only way from N₁ into N₂ is an ε-arrow from an accepting state of N₁ to the start of N₂; so the path takes exactly one such arrow.', /* he-todo */
-    'quiz.gluing-maps.q.4.step.2': 'Cut w where the path takes that arrow: w = uv.', /* he-todo */
-    'quiz.gluing-maps.q.4.step.3': 'Before the cut, the path is a path of N₁ on u from its start to an accepting state, so u ∈ L; after the cut, it is a path of N₂ on v from its start to an accepting state, so v ∈ K.', /* he-todo */
-    'quiz.gluing-maps.q.4.step.4': 'So w = uv with u ∈ L and v ∈ K: w ∈ LK.', /* he-todo */
-    'quiz.gluing-maps.q.4.why': 'This is one half of the proof (every accepted word is in LK). The other half goes the other way: for u ∈ L and v ∈ K, join an accepting path of N₁ on u, the ε-arrow, and an accepting path of N₂ on v.', /* he-todo */
+    'quiz.gluing-maps.q.3.why': '∅* = {ε}: a star always contains ε (the concatenation of zero words), and ∅ has no word to concatenate. L∅ = ∅, since there is no word of ∅ to put after one of L. (L*)* = L*, since a concatenation of words of L* is still a concatenation of words of L. The others fail for L = {r} and K = {b}: rbrb ∈ (LK)* but rbrb ∉ L*K*; rb ∈ LK but rb ∉ KL; L is finite but L* = {ε, r, rr, …} is not.', /* he-todo */
+    'quiz.gluing-maps.q.4': 'N* is the star map of a clone map N for L: a new start s with treasure and a current to N’s start s₁, and a current from every treasure island of N back to s₁. Prove that every voyage N* wins is in L*. Two lines don’t belong.', /* he-todo */
+    'quiz.gluing-maps.q.4.step.0': 'Take a voyage w that N* wins, and a path for w that ends on treasure.', /* he-todo */
+    'quiz.gluing-maps.q.4.step.1': 'If the path never leaves s, then w = ε, which is in L*.', /* he-todo */
+    'quiz.gluing-maps.q.4.step.2': 'Otherwise the path takes the current from s to s₁ and ends on a treasure island of N. Cut w at every current back to s₁: w = w₁w₂…w_k.', /* he-todo */
+    'quiz.gluing-maps.q.4.step.3': 'Each piece wᵢ is read by a path of N from s₁ to a treasure island of N, so wᵢ ∈ L.', /* he-todo */
+    'quiz.gluing-maps.q.4.step.4': 'So w is a concatenation of k voyages of L: w ∈ L*.', /* he-todo */
+    'quiz.gluing-maps.q.4.step.5': 'The path takes exactly one current back to s₁, so w = uv with u and v in L.', /* he-todo */
+    'quiz.gluing-maps.q.4.step.6': 'Each piece wᵢ is in L*, so w is in L.', /* he-todo */
+    'quiz.gluing-maps.q.4.why': 'Each current back to s₁ ends one voyage of L and begins the next, so cutting there splits w into voyages of L; a path may take any number of those currents. The other half (every voyage of L* wins) joins the pieces’ paths with the same currents. This is why the new start matters: with treasure on s₁ itself, a path could end on s₁ in the middle of a voyage of L.', /* he-todo */
     'quiz.gluing-maps.q.5': 'N₁ is an NFA for L₁ with m states, and N₂ an NFA for L₂ with n states. How many states do the NFAs that this chapter’s constructions build have?', /* he-todo */
     'quiz.gluing-maps.q.5.why': 'Union: a new start with ε-arrows to both starts, m + n + 1. Concatenation: only ε-arrows are added, m + n. Star: one new start, m + 1. The product of chapter 6 has m · n.', /* he-todo */
-    'quiz.gluing-maps.q.6': 'This is a DFA for L. For a word w, wᴿ is w written backwards (for example, the reverse of rrb is brr). Draw an NFA for Lᴿ = {wᴿ : w ∈ L}.', /* he-todo */
-    'quiz.gluing-maps.q.6.why': 'Turn every route around, make the old starting island a treasure island, and start from the old treasure islands: add a new starting island with a current to each of them. Here L is the words that start with rb, so Lᴿ is the words that end with br.', /* he-todo */
+    'quiz.gluing-maps.q.6': 'Map 1 is a clone map for L, map 2 one for K. Draw a clone map for L ∪ K.', /* he-todo */
+    'quiz.gluing-maps.q.6.map.0': 'Map 1: L', /* he-todo */
+    'quiz.gluing-maps.q.6.map.1': 'Map 2: K', /* he-todo */
+    'quiz.gluing-maps.q.6.why': 'Keep both maps and add a new starting island with a current to each old start; the treasure stays where it was. The new start matters here: map 1 has a route back into its start A, so using A as the shared start, with a current to X, would also win voyages like rbbr, which is in neither L nor K.', /* he-todo */
     'quiz.gluing-maps.q.7': 'L = {rb} and K = {b}. Give a word in (L ∪ K)* that is in (L* ∪ K*)ᶜ.', /* he-todo */
     'quiz.gluing-maps.q.7.why': 'For example brb = b · rb, so it is in (L ∪ K)*. It is not in L* (every non-empty word of L* starts with r) and not in K* (it has an r). So (L ∪ K)* ≠ L* ∪ K*.', /* he-todo */
     'quiz.parrot-code.q.0': 'Write a regular expression for the words with an odd number of b’s.', /* he-todo */
@@ -1598,31 +1682,50 @@
     'quiz.parrot-code.q.1': 'Write a regular expression for the language of this DFA.', /* he-todo */
     'quiz.parrot-code.q.1.why': 'The starting state is the only accepting state, and the two ways back to it read rb and br. Eliminating the other two states gives (rb∪br)*.', /* he-todo */
     'quiz.parrot-code.q.2': 'Draw an NFA for (rb∪b)*r.', /* he-todo */
-    'quiz.parrot-code.q.2.why': 'Build it from the inside out: rb and b, glued by union; their star; then r after it (Thompson’s construction). A small one: the start S loops on b, S →r R with R accepting, and R →b S.', /* he-todo */
+    'quiz.parrot-code.q.2.why': 'Build it from the inside out: rb and b, joined by union; their star; then r after it (Thompson’s construction). A small one: the start S loops on b, S →r R with R accepting, and R →b S.', /* he-todo */
     'quiz.parrot-code.q.3': 'Which expression means the same as rb*∪r, with all its brackets written?', /* he-todo */
     'quiz.parrot-code.q.3.why': 'Star binds tightest, then concatenation, then union: rb*∪r = (r(b*))∪r.', /* he-todo */
-    'quiz.parrot-code.q.4': 'In state elimination you remove a state q. There are arrows p →R₁ q and q →R₃ s, a loop R₂ on q, and an arrow p →R₄ s. What is the new label on the arrow from p to s?', /* he-todo */
-    'quiz.parrot-code.q.4.why': 'A path from p to s through q reads R₁, then the loop any number of times, then R₃: R₁R₂*R₃. The old arrow R₄ is still a way from p to s, so the two are joined by ∪.', /* he-todo */
+    'quiz.parrot-code.q.4': 'On this map, replace island q. Which code goes on the new loop at p?', /* he-todo */
+    'quiz.parrot-code.q.4.why': 'The only way through q starts and ends at p: in b, the loop r any number of times, out b, so br*b. Here p = s, so the new route is a loop on p, joined with the red loop that was already there: r ∪ br*b.', /* he-todo */
     'quiz.parrot-code.q.5': 'Which expressions are equivalent to (r∪b)*?', /* he-todo */
     'quiz.parrot-code.q.5.why': '(r*b*)*, (r*∪b*)* and (b*r)*b* describe every word: each word can be cut into single letters, and each letter fits. r*b* misses br, (rb)* misses r, and (r∪b)(r∪b)* misses ε.', /* he-todo */
     'quiz.parrot-code.q.6': 'Give a word that is in exactly one of L((r*b)*) and L((r∪b)*b).', /* he-todo */
     'quiz.parrot-code.q.6.why': 'ε: it is in (r*b)* (zero pieces) but it doesn’t end with b. Every other word is in both or in neither: both languages hold exactly the non-empty words that end with b.', /* he-todo */
     'quiz.parrot-code.q.7': 'Which identities hold for all regular expressions R and S?', /* he-todo */
-    'quiz.parrot-code.q.7.why': '(R∪S)* ≡ (R*S*)*: both glue any pieces of R and S in any order. R(SR)* ≡ (RS)*R: both read R, S, R, S, …, R. R*R ≡ RR*: one or more R’s either way. The others fail for R = r and S = b: rb is in (R∪S)* but not in R*∪S*, and br is in S*R* but not in R*S*.', /* he-todo */
-    'quiz.merge-islands.q.0': 'Draw the minimal complete DFA for the language of this DFA.', /* he-todo */
-    'quiz.merge-islands.q.0.why': 'A and E are equivalent, and so are B and F: merge each pair. The 4 states that are left are pairwise distinguishable (this DFA wins the words that end with rbr).', /* he-todo */
+    'quiz.parrot-code.q.7.why': '(R∪S)* ≡ (R*S*)*: both concatenate pieces of R and S in any order. R(SR)* ≡ (RS)*R: both read R, S, R, S, …, R. R*R ≡ RR*: one or more R’s either way. The others fail for R = r and S = b: rb is in (R∪S)* but not in R*∪S*, and br is in S*R* but not in R*S*.', /* he-todo */
+    'quiz.merge-islands.q.0': 'Define the minimal DFA of a complete DFA M in which every state can be reached.', /* he-todo */
+    'quiz.merge-islands.q.0.part.0': 'Its states', /* he-todo */
+    'quiz.merge-islands.q.0.part.0.option.0': 'The classes of ≡: groups of states that no word tells apart', /* he-todo */
+    'quiz.merge-islands.q.0.part.0.option.1': 'Groups of states with the same treasure', /* he-todo */
+    'quiz.merge-islands.q.0.part.0.option.2': 'Groups of states whose routes lead to the same states', /* he-todo */
+    'quiz.merge-islands.q.0.part.1': 'Start', /* he-todo */
+    'quiz.merge-islands.q.0.part.1.option.0': 'The group of q₀', /* he-todo */
+    'quiz.merge-islands.q.0.part.1.option.1': 'The group of every accepting state', /* he-todo */
+    'quiz.merge-islands.q.0.part.1.option.2': 'The largest group', /* he-todo */
+    'quiz.merge-islands.q.0.part.2': 'Transition on σ from a group G', /* he-todo */
+    'quiz.merge-islands.q.0.part.2.option.0': 'To the group of δ(q, σ), for any q in G', /* he-todo */
+    'quiz.merge-islands.q.0.part.2.option.1': 'To the union of the groups of δ(q, σ), for all q in G', /* he-todo */
+    'quiz.merge-islands.q.0.part.2.option.2': 'To G itself, if some δ(q, σ) is in G', /* he-todo */
+    'quiz.merge-islands.q.0.part.3': 'Accepting', /* he-todo */
+    'quiz.merge-islands.q.0.part.3.option.0': 'The groups of accepting states', /* he-todo */
+    'quiz.merge-islands.q.0.part.3.option.1': 'The groups with a transition to an accepting group', /* he-todo */
+    'quiz.merge-islands.q.0.part.3.option.2': 'Only the group of q₀', /* he-todo */
+    'quiz.merge-islands.q.0.why': 'Equivalent states have the same treasure and their σ-successors are equivalent, so the group of δ(q, σ) is the same for every q in G. Same treasure alone is only the first split of partition refinement; same successor states is too strict, since equivalent states may go to different but equivalent states.', /* he-todo */
     'quiz.merge-islands.q.1': 'Which pairs of states of this DFA are equivalent? Tip: writing the DFA as a table, one row per state and one column per color, can help.', /* he-todo */
     'quiz.merge-islands.q.1.why': 'Partition refinement: start with {D} and {A, B, C, E, F}. On r, only C goes to D, so C splits off. Then on b, B and F go to C while A and E go to A or E, so they split. The groups {A, E}, {B, F}, {C}, {D} don’t split any more.', /* he-todo */
     'quiz.merge-islands.q.2': 'Give the shortest word that distinguishes the states A and B of this DFA: from one of them it leads to an accepting state, from the other it doesn’t.', /* he-todo */
     'quiz.merge-islands.q.2.why': 'br: from B it reads B →b C →r D, accepting; from A it reads A →b E →r F, not accepting. No shorter word works: ε, r, b, rr, rb and bb lead to non-accepting states from both.', /* he-todo */
     'quiz.merge-islands.q.3': 'L is the words that contain rr. Which words are L-equivalent to r?', /* he-todo */
     'quiz.merge-islands.q.3.why': 'r needs only one more r to be in L, and so do br, rbr and bbr: they end with r and don’t contain rr. ε and b need two more r’s, so z = r distinguishes them from r. rr is already in L, so z = ε distinguishes it from r.', /* he-todo */
-    'quiz.merge-islands.q.4': 'Put in order the proof that if x₁, …, x_k are pairwise distinguishable words for L, then every DFA for L has at least k states.', /* he-todo */
-    'quiz.merge-islands.q.4.step.0': 'Suppose a DFA for L has fewer than k states.', /* he-todo */
-    'quiz.merge-islands.q.4.step.1': 'The k words x₁, …, x_k end on fewer than k states, so two of them, xᵢ and xⱼ, end on the same state (pigeonhole).', /* he-todo */
-    'quiz.merge-islands.q.4.step.2': 'Some word z distinguishes xᵢ and xⱼ: exactly one of xᵢz and xⱼz is in L.', /* he-todo */
-    'quiz.merge-islands.q.4.step.3': 'But from the same state, z leads to the same state, so xᵢz and xⱼz get the same answer: a contradiction.', /* he-todo */
-    'quiz.merge-islands.q.4.why': 'This lower bound is the half of Myhill–Nerode used most: pairwise distinguishable words force different states.', /* he-todo */
+    'quiz.merge-islands.q.4': 'L is the voyages whose n-th parrot from the end is red. Prove that every DFA for L has at least 2ⁿ states. Two lines don’t belong.', /* he-todo */
+    'quiz.merge-islands.q.4.step.0': 'Take the 2ⁿ words of length n.', /* he-todo */
+    'quiz.merge-islands.q.4.step.1': 'Two different ones, x and y, differ at some position i: say xᵢ = r and yᵢ = b.', /* he-todo */
+    'quiz.merge-islands.q.4.step.2': 'Append any z of length i − 1: position i becomes the n-th from the end.', /* he-todo */
+    'quiz.merge-islands.q.4.step.3': 'So xz ∈ L and yz ∉ L: z tells x and y apart.', /* he-todo */
+    'quiz.merge-islands.q.4.step.4': 'The 2ⁿ words are pairwise distinguishable, so by the lower bound every DFA for L has at least 2ⁿ states.', /* he-todo */
+    'quiz.merge-islands.q.4.step.5': 'x and y have the same length, so no word tells them apart.', /* he-todo */
+    'quiz.merge-islands.q.4.step.6': 'Append any z of length n, so that position i stays where it is.', /* he-todo */
+    'quiz.merge-islands.q.4.why': 'Every two words of length n are told apart by the right ending, so the 2ⁿ of them need 2ⁿ different states. This is why the one-ship map of chapter 8 can’t be smaller here.', /* he-todo */
     'quiz.merge-islands.q.5': 'Let n ≥ 1 and L = {w : the number of r’s in w is divisible by n}. How many classes does ≡_L have?', /* he-todo */
     'quiz.merge-islands.q.5.why': 'n: the classes are the remainders 0, 1, …, n − 1 of the number of r’s. Words rⁱ and rʲ with different remainders are distinguished by z = rⁿ⁻ⁱ, and words with the same remainder are never distinguished.', /* he-todo */
     'quiz.merge-islands.q.6': 'Let n ≥ 0. How many states does the minimal complete DFA for {w : |w| = n} have?', /* he-todo */
@@ -1637,12 +1740,14 @@
     'quiz.impossible-treasure.q.0.why': '{rⁿbⁿ : n ≤ 1000} is finite. {rⁱbʲ} is r*b*. For #r − #b modulo 3, a DFA keeps the remainder (3 states). The other four need unbounded counting: rⁿbⁿ and #r = #b by the suffix bⁱ, r^(n²) and ww by the pumping lemma.', /* he-todo */
     'quiz.impossible-treasure.q.1': 'L = {rⁿbⁿ : n ≥ 0}. For any i ≠ j, which suffix z always distinguishes rⁱ from rʲ?', /* he-todo */
     'quiz.impossible-treasure.q.1.why': 'rⁱbⁱ ∈ L but rʲbⁱ ∉ L. The others work only for some i and j: rbⁱ puts both words outside L, and b only tells r¹ from the others.', /* he-todo */
-    'quiz.impossible-treasure.q.2': 'Put in order the pumping-lemma proof that L = {rⁿbⁿ : n ≥ 0} is not regular.', /* he-todo */
-    'quiz.impossible-treasure.q.2.step.0': 'Suppose a DFA with p states recognizes L.', /* he-todo */
+    'quiz.impossible-treasure.q.2': 'Build the pumping-lemma proof that L = {rⁿbⁿ : n ≥ 0} is not regular. Two lines don’t belong.', /* he-todo */
+    'quiz.impossible-treasure.q.2.step.0': 'Suppose L were regular, with pumping length p.', /* he-todo */
     'quiz.impossible-treasure.q.2.step.1': 'Choose w = rᵖbᵖ: it is in L, and |w| ≥ p.', /* he-todo */
     'quiz.impossible-treasure.q.2.step.2': 'Take any split w = xyz with |xy| ≤ p and |y| ≥ 1. Since |xy| ≤ p, y = rᵐ with 1 ≤ m ≤ p.', /* he-todo */
     'quiz.impossible-treasure.q.2.step.3': 'Pump: xy²z = rᵖ⁺ᵐbᵖ, which is not in L.', /* he-todo */
     'quiz.impossible-treasure.q.2.step.4': 'But the pumping lemma says xy²z ∈ L: a contradiction. So no DFA recognizes L.', /* he-todo */
+    'quiz.impossible-treasure.q.2.step.5': 'Choose the split x = rᵖ, y = b, z = bᵖ⁻¹.', /* he-todo */
+    'quiz.impossible-treasure.q.2.step.6': 'Pump with every i: xyⁱz ∉ L for all i ≥ 0.', /* he-todo */
     'quiz.impossible-treasure.q.2.why': 'The split is not ours to choose: the proof works for every allowed split, because |xy| ≤ p keeps y inside the r’s.', /* he-todo */
     'quiz.impossible-treasure.q.3': 'L is regular. Which statement does the pumping lemma guarantee?', /* he-todo */
     'quiz.impossible-treasure.q.3.option.0': '∃p ∀w ∈ L with |w| ≥ p, ∃x, y, z with w = xyz, |xy| ≤ p, |y| ≥ 1, such that ∀i ≥ 0: xyⁱz ∈ L', /* he-todo */
@@ -1658,12 +1763,14 @@
     'quiz.impossible-treasure.q.5.option.2': 'L is regular, because it has a simple description', /* he-todo */
     'quiz.impossible-treasure.q.5.option.3': 'Nothing: distinguishable words say nothing about regularity', /* he-todo */
     'quiz.impossible-treasure.q.5.why': 'k pairwise distinguishable words force at least k states. With infinitely many, no finite number of states is enough, so no DFA recognizes L (Myhill–Nerode).', /* he-todo */
-    'quiz.impossible-treasure.q.6': 'Put in order the proof that L = {rⁿbⁿ : n ≥ 0} is not regular, using distinguishable words.', /* he-todo */
+    'quiz.impossible-treasure.q.6': 'Build the proof that L = {rⁿbⁿ : n ≥ 0} is not regular, using distinguishable words. Two lines don’t belong.', /* he-todo */
     'quiz.impossible-treasure.q.6.step.0': 'Suppose a DFA with n states recognizes L.', /* he-todo */
     'quiz.impossible-treasure.q.6.step.1': 'Take the n + 1 words r⁰, r¹, …, rⁿ.', /* he-todo */
     'quiz.impossible-treasure.q.6.step.2': 'They end on only n states, so two of them, rⁱ and rʲ with i < j, end on the same state (pigeonhole).', /* he-todo */
     'quiz.impossible-treasure.q.6.step.3': 'From that state, the suffix bⁱ leads to a single state, so rⁱbⁱ and rʲbⁱ get the same answer.', /* he-todo */
     'quiz.impossible-treasure.q.6.step.4': 'But rⁱbⁱ ∈ L and rʲbⁱ ∉ L: a contradiction. So no DFA recognizes L.', /* he-todo */
+    'quiz.impossible-treasure.q.6.step.5': 'Take the n words r¹, …, rⁿ.', /* he-todo */
+    'quiz.impossible-treasure.q.6.step.6': 'rⁱ and rʲ end on the same state, so rⁱ = rʲ.', /* he-todo */
     'quiz.impossible-treasure.q.6.why': 'The same argument works for any language with infinitely many pairwise distinguishable words: n states can’t keep n + 1 of them apart.', /* he-todo */
     'quiz.impossible-treasure.q.7': 'Which claims are true?', /* he-todo */
     'quiz.impossible-treasure.q.7.option.0': 'Every finite language is regular', /* he-todo */
@@ -1686,6 +1793,13 @@
     'quiz.impossible-treasure.q.9.option.4': 'It accepts at most 2ⁿ words', /* he-todo */
     'quiz.impossible-treasure.q.9.why': 'A shortest accepted path never repeats a state, so its length is less than n. A path of length at least n repeats a state, and that loop can be pumped. If the language is infinite, take a shortest accepted word of length at least n; cutting a loop out of its first n letters would give a shorter one, so it is shorter than 2n. With 3 states, the words of even length ≥ 2 have no word of length 3, and an infinite language has more than 2ⁿ words.', /* he-todo */
     'level.complement-lesson.title': 'The Complement', /* he-todo */
+    'level.complement-lesson.hints.0': [ /* he-todo */
+      'Does ε end with r?',
+    ],
+    'level.complement-lesson.hints.1': [ /* he-todo */
+      'Start from the two maps, then follow one word w through both.',
+      'On a complete map, where does a voyage end, before and after the swap?',
+    ],
     'level.complement-lesson.goal': 'Learn how to turn a map around: read each step and answer its question.', /* he-todo */
     'level.complement-lesson.step.0': [ /* he-todo */
       'The complement of a language L, written Lᶜ, is every word that is not in L: over Σ = {r, b}, Lᶜ = Σ* − L. The empty word counts too.',
@@ -1696,37 +1810,48 @@
       'If a map recognizes L, is there a map for Lᶜ? On a complete map there is: put treasure on exactly the islands that have none, and take it away from the others.',
       'So the complement of a regular language is regular too: regular languages are closed under complement.',
     ],
-    'level.complement-lesson.q.1': 'Why does swapping the treasure work on a complete map?', /* he-todo */
-    'level.complement-lesson.q.1.option.0': 'Every voyage ends on exactly one island, so its answer flips.', /* he-todo */
-    'level.complement-lesson.q.1.option.1': 'Swapping the treasure also reverses every route.', /* he-todo */
-    'level.complement-lesson.q.1.option.2': 'The starting island becomes a treasure island.', /* he-todo */
-    'level.complement-lesson.q.1.option.3': 'Voyages that were lost at sea start winning.', /* he-todo */
-    'level.complement-lesson.q.1.why': 'On a complete map every voyage has one run, ending on one island. The swap keeps that island and flips whether it has treasure, so each voyage wins exactly when it lost before.', /* he-todo */
-    'level.complement-lesson.hints': [ /* he-todo */
-      'Step 1: does ε end with r?',
-      'Step 2: on a complete map, where does a voyage end, before and after the swap?',
-    ],
+    'level.complement-lesson.q.1': 'Prove it: if L is regular, so is Lᶜ. Build the proof; two lines don’t belong.', /* he-todo */
+    'level.complement-lesson.q.1.step.0': 'Let M be a complete DFA for L, and M′ the same map with the treasure swapped: F′ = Q \\ F.', /* he-todo */
+    'level.complement-lesson.q.1.step.1': 'M is complete, so every word w has one run, and it ends on the same state δ*(q₀, w) in M and in M′.', /* he-todo */
+    'level.complement-lesson.q.1.step.2': 'w ∈ L(M′) ⇔ δ*(q₀, w) ∈ Q \\ F ⇔ δ*(q₀, w) ∉ F ⇔ w ∉ L.', /* he-todo */
+    'level.complement-lesson.q.1.step.3': 'So L(M′) = Lᶜ: the complement of a regular language is regular.', /* he-todo */
+    'level.complement-lesson.q.1.step.4': 'Voyages that were lost at sea on M now win on M′.', /* he-todo */
+    'level.complement-lesson.q.1.step.5': 'Swapping the treasure also reverses every route.', /* he-todo */
+    'level.complement-lesson.q.1.why': 'The swap keeps every state and every route, so each word ends on the same state as before, and only its answer flips. That needs one run for every word, which a complete map gives: on a partial map a lost voyage loses before and after the swap. Regular languages are closed under complement.', /* he-todo */
     'level.product-lesson.title': 'Two Maps at Once', /* he-todo */
     'level.product-lesson.goal': 'Learn how one map can do the work of two: read each step and answer its question.', /* he-todo */
     'level.product-lesson.step.0': [ /* he-todo */
-      'Sail two maps M₁ and M₂ at the same time, one ship on each. At every moment the ships are on a pair of islands (p, q): p on M₁ and q on M₂.',
-      'The product map has one island for each pair. It starts on the pair of starting islands (s₁, s₂), and a parrot of color σ moves each half on its own map: from (p, q) to (δ₁(p, σ), δ₂(q, σ)).',
+      'Sail two complete maps M₁ and M₂ at the same time, one ship on each. At every moment the ships are on a pair of islands (p, q): p on M₁ and q on M₂.',
+      'The product map has one island for every pair (p, q): with m and n islands, m · n islands. It starts on the pair of starting islands (s₁, s₂), and a parrot of color σ moves each half on its own map.',
     ],
-    'level.product-lesson.q.0': 'Map M₁ has 3 islands and map M₂ has 4. At most how many islands does the product map need?', /* he-todo */
-    'level.product-lesson.q.0.why': 'One for each pair: 3 · 4 = 12. Often the ships can reach fewer pairs, and only those are needed.', /* he-todo */
+    'level.product-lesson.q.0': 'Map M₁ has 3 islands and map M₂ has 4. How many islands does the product map have?', /* he-todo */
+    'level.product-lesson.q.0.why': 'One for every pair: 3 · 4 = 12. Some pairs may be unreachable from the start pair: they can be left out, and the map still finds the same voyages.', /* he-todo */
     'level.product-lesson.step.1': [ /* he-todo */
-      'The treasure decides what the product map does. Treasure on the pairs where both halves have treasure: it finds treasure exactly when both maps do, L(M₁) ∩ L(M₂). Treasure on the pairs where at least one half has treasure: L(M₁) ∪ L(M₂).',
-      'So intersections and unions of regular languages are regular too.',
+      'Which voyages the product map wins depends only on where its treasure goes.',
+      'Now define the product map for L(M₁) ∩ L(M₂), part by part.',
     ],
-    'level.product-lesson.q.1': 'Put the steps for building a map for L(M₁) ∩ L(M₂) in order.', /* he-todo */
-    'level.product-lesson.q.1.step.0': 'Draw the pair of starting islands (s₁, s₂) as the starting island.', /* he-todo */
-    'level.product-lesson.q.1.step.1': 'From a pair, follow each color on each map to the next pair. Draw that pair if it is new, and the route to it.', /* he-todo */
-    'level.product-lesson.q.1.step.2': 'Repeat from every new pair, until no new pair appears.', /* he-todo */
-    'level.product-lesson.q.1.step.3': 'Bury treasure on the pairs where both halves have treasure.', /* he-todo */
-    'level.product-lesson.q.1.why': 'Starting from the starting pair and following routes draws only the pairs a ship can reach, so no island is wasted. The treasure goes on at the end, once every pair is drawn.', /* he-todo */
+    'level.product-lesson.q.1': 'Define the product map for L(M₁) ∩ L(M₂). M₁ has islands p and starting island s₁; M₂ has islands q and starting island s₂.', /* he-todo */
+    'level.product-lesson.q.1.part.0': 'Islands', /* he-todo */
+    'level.product-lesson.q.1.part.0.option.0': 'Every pair (p, q): an island of M₁ with an island of M₂', /* he-todo */
+    'level.product-lesson.q.1.part.0.option.1': 'The islands of both maps, side by side', /* he-todo */
+    'level.product-lesson.q.1.part.0.option.2': 'Only the pairs (p, q) where p and q have the same name', /* he-todo */
+    'level.product-lesson.q.1.part.1': 'Start', /* he-todo */
+    'level.product-lesson.q.1.part.1.option.0': '(s₁, s₂): the pair of the two starting islands', /* he-todo */
+    'level.product-lesson.q.1.part.1.option.1': 's₁, the starting island of M₁', /* he-todo */
+    'level.product-lesson.q.1.part.1.option.2': 'Every pair that has a starting island in it', /* he-todo */
+    'level.product-lesson.q.1.part.2': 'Route of color σ', /* he-todo */
+    'level.product-lesson.q.1.part.2.option.0': 'From (p, q) to (δ₁(p, σ), δ₂(q, σ)): each half moves on its own map', /* he-todo */
+    'level.product-lesson.q.1.part.2.option.1': 'From (p, q) to (δ₁(p, σ), q): only the first half moves', /* he-todo */
+    'level.product-lesson.q.1.part.2.option.2': 'From (p, q) to (q, p): the halves swap', /* he-todo */
+    'level.product-lesson.q.1.part.3': 'Treasure', /* he-todo */
+    'level.product-lesson.q.1.part.3.option.0': 'On (p, q) when both p and q have treasure', /* he-todo */
+    'level.product-lesson.q.1.part.3.option.1': 'On (p, q) when at least one of p and q has treasure', /* he-todo */
+    'level.product-lesson.q.1.part.3.option.2': 'On (p, q) when exactly one of p and q has treasure', /* he-todo */
+    'level.product-lesson.q.1.part.3.option.3': 'On (p, q) when neither p nor q has treasure', /* he-todo */
+    'level.product-lesson.q.1.why': 'A pair records where each map’s ship is, so the voyage is in L(M₁) ∩ L(M₂) when both halves end on treasure. With treasure where at least one half has it, the same map finds L(M₁) ∪ L(M₂). Why this is right for every voyage is proved later in the chapter.', /* he-todo */
     'level.product-lesson.hints': [ /* he-todo */
       'Step 1: pair each of the 3 islands of M₁ with each of the 4 islands of M₂.',
-      'Step 2: you can only follow routes from a pair that is already drawn.',
+      'Step 2: a voyage is in L(M₁) ∩ L(M₂) when it wins on both maps.',
     ],
 
     'chapter.one-ship.title': "שכפול אסור!",
@@ -1752,22 +1877,58 @@
     'level.one-ship-lesson.q.2': 'Pick every set that is a treasure island of the new map.', /* he-todo */
     'level.one-ship-lesson.q.2.why': 'C is the only treasure island of the clone map, so exactly the sets that contain C have treasure.', /* he-todo */
     'level.one-ship-lesson.step.3': [ /* he-todo */
-      'Here are both maps. Why do they win exactly the same voyages? The claim: after any voyage w, the ship is on the island named by the set of islands where the clones are.',
-      'If the claim is true, the ship ends on treasure exactly when some clone does, so both maps win the same voyages. The same works for every clone map: every NFA has an equivalent DFA, whose states are sets of the NFA’s states. In CS this is the subset construction.',
-      'The claim is proved by induction on the length of w.',
+      'Here are both maps. The one-ship map was built by a recipe that works for every clone map N = (Q, Σ, δ, q₀, F). In CS it is the subset construction, and the result is a DFA D.',
+      'Define D, part by part. E(S) is the set S together with every island its currents reach.',
     ],
-    'level.one-ship-lesson.q.3': 'Put the steps of the proof in order.', /* he-todo */
+    'level.one-ship-lesson.q.3': 'Define the one-ship map D of a clone map N.', /* he-todo */
     'level.one-ship-lesson.q.3.map.0': 'The clone map', /* he-todo */
     'level.one-ship-lesson.q.3.map.1': 'The one-ship map', /* he-todo */
-    'level.one-ship-lesson.q.3.step.0': 'Before any parrot, the ship is on {A}, and the clones are on A.', /* he-todo */
-    'level.one-ship-lesson.q.3.step.1': 'Suppose that after a voyage w, the ship is on the island named by the clones’ set S.', /* he-todo */
-    'level.one-ship-lesson.q.3.step.2': 'The next parrot moves every clone in S, and the ship’s route of that color leads to the set of the clones’ new islands.', /* he-todo */
-    'level.one-ship-lesson.q.3.step.3': 'So after w and one more parrot, the ship is again on the clones’ set.', /* he-todo */
-    'level.one-ship-lesson.q.3.step.4': 'So the claim holds after every voyage, whatever its length.', /* he-todo */
-    'level.one-ship-lesson.q.3.why': 'First the start, then the step from w to one more parrot: that proves it for voyages of every length. So clones add no power: they only save islands, and the next levels show how many.', /* he-todo */
-    'level.one-ship-lesson.hints': [ /* he-todo */
+    'level.one-ship-lesson.q.3.part.0': 'Islands', /* he-todo */
+    'level.one-ship-lesson.q.3.part.0.option.0': 'Sets of islands of N', /* he-todo */
+    'level.one-ship-lesson.q.3.part.0.option.1': 'The islands of N', /* he-todo */
+    'level.one-ship-lesson.q.3.part.0.option.2': 'Pairs of islands of N', /* he-todo */
+    'level.one-ship-lesson.q.3.part.1': 'Start', /* he-todo */
+    'level.one-ship-lesson.q.3.part.1.option.0': 'E({q₀}): the starting island and every island its currents reach', /* he-todo */
+    'level.one-ship-lesson.q.3.part.1.option.1': '{q₀}', /* he-todo */
+    'level.one-ship-lesson.q.3.part.1.option.2': 'Q: every island of N', /* he-todo */
+    'level.one-ship-lesson.q.3.part.2': 'Route of color σ from a set S', /* he-todo */
+    'level.one-ship-lesson.q.3.part.2.option.0': 'To E(⋃_{q ∈ S} δ(q, σ)): every clone moves, then the currents', /* he-todo */
+    'level.one-ship-lesson.q.3.part.2.option.1': 'To ⋃_{q ∈ S} δ(q, σ)', /* he-todo */
+    'level.one-ship-lesson.q.3.part.2.option.2': 'To δ(q₀, σ)', /* he-todo */
+    'level.one-ship-lesson.q.3.part.3': 'Treasure', /* he-todo */
+    'level.one-ship-lesson.q.3.part.3.option.0': 'On every set that contains a treasure island of N', /* he-todo */
+    'level.one-ship-lesson.q.3.part.3.option.1': 'On every set inside F', /* he-todo */
+    'level.one-ship-lesson.q.3.part.3.option.2': 'Only on the set F itself', /* he-todo */
+    'level.one-ship-lesson.q.3.why': 'The ship stands for the whole fleet, so its islands are sets, it starts where the clones start (the currents act before any parrot), and each route moves every clone and then follows the currents. One clone on treasure wins, so a set has treasure when it contains a treasure island.', /* he-todo */
+    'level.one-ship-lesson.step.4': [ /* he-todo */
+      'Why do N and D win exactly the same voyages? Chapter 7 proved it for the fleet: after a voyage w, the fleet S_w is exactly the set of islands some path on w can reach, and N accepts w when S_w contains a treasure island.',
+      'Now prove that the ship of D is always on the fleet’s set.',
+    ],
+    'level.one-ship-lesson.q.4': 'Prove that L(D) = L(N). Build the proof; two lines don’t belong.', /* he-todo */
+    'level.one-ship-lesson.q.4.step.0': 'Claim: δ_D*(S₀, w) = S_w, the fleet of N after w. Proof by induction on the length of w.', /* he-todo */
+    'level.one-ship-lesson.q.4.step.1': 'Base: δ_D*(S₀, ε) = S₀ = E({q₀}) = S_ε.', /* he-todo */
+    'level.one-ship-lesson.q.4.step.2': 'Step: δ_D*(S₀, wσ) = δ_D(S_w, σ) = E(⋃_{q ∈ S_w} δ(q, σ)) = S_{wσ}.', /* he-todo */
+    'level.one-ship-lesson.q.4.step.3': 'So D accepts w ⇔ S_w contains a treasure island of N ⇔ N accepts w (chapter 7).', /* he-todo */
+    'level.one-ship-lesson.q.4.step.4': 'So L(D) = L(N): every NFA has an equivalent DFA. Every DFA is also an NFA, so NFAs recognize exactly the regular languages.', /* he-todo */
+    'level.one-ship-lesson.q.4.step.5': 'D has at most 2ⁿ islands, so it accepts the same voyages as N.', /* he-todo */
+    'level.one-ship-lesson.q.4.step.6': 'Each island of D is one island of N, so D follows one path of N.', /* he-todo */
+    'level.one-ship-lesson.q.4.why': 'The induction is the same as for the fleet in chapter 7: D’s routes are defined to do exactly what the fleet does. So clones add no power: they only save islands, and the next levels show how many.', /* he-todo */
+    'level.one-ship-lesson.hints.0': [ /* he-todo */
       'Follow every clone, one parrot at a time, and collect the islands they reach.',
-      'A proof by induction starts with the empty voyage, then goes from a voyage w to w with one more parrot.',
+    ],
+    'level.one-ship-lesson.hints.1': [ /* he-todo */
+      'Every clone moves at once: collect the islands they all reach.',
+    ],
+    'level.one-ship-lesson.hints.2': [ /* he-todo */
+      'A clone map wins when at least one clone ends on treasure.',
+    ],
+    'level.one-ship-lesson.hints.3': [ /* he-todo */
+      'The ship stands for the whole fleet: where does the fleet start, and how does it move?',
+      'A set has treasure exactly when one clone on it would win.',
+    ],
+    'level.one-ship-lesson.hints.4': [ /* he-todo */
+      'Start with the empty voyage, then go from w to wσ.',
+      'The route of D from S_w is defined to give the next fleet.',
     ],
 
     'chapter.impossible-treasure.title': 'האוצר הבלתי אפשרי',
@@ -1851,7 +2012,7 @@
     ],
     'level.welcome.q.1': 'How a voyage works', /* he-todo */
     'level.welcome.step.1': [ /* he-todo */
-      'A treasure map is a set of islands joined by colored routes. Every voyage starts on the island with the arrow, here A. The parrots squawk one at a time, and each one moves the ship along the route of its color.',
+      'A treasure map is a set of islands joined by colored routes. Every voyage starts on the island with the start arrow, here A. The parrots squawk one at a time, and each one moves the ship along the route of its color.',
       'The voyage wins if the ship ends on treasure (the red X), here C. On this map, red, red, blue (rrb) ends on C: it wins. Red, blue, red (rbr) ends on B: it doesn’t.',
     ],
     'level.welcome.q.2': 'The computer science behind it', /* he-todo */
@@ -1863,18 +2024,27 @@
     'level.welcome.step.3': [ /* he-todo */
       'Each chapter opens with a short lesson. After that, every level says what you’ll learn and what to do, and “How to play” explains its buttons.',
       'Stuck? 🦜 Hint gives one hint at a time. After the last one, 🗝 Show the answer shows it, and the level counts as solved with help. A map you draw earns up to three stars: the fewer islands, the more stars.',
-      'Pass a chapter’s 🎓 quiz to open the next chapter. The ⚓ Academy challenges are extra practice. Right-click an island to give it a name.',
+      'Pass a chapter’s 🎓 quiz to open the next chapter. The ⚓ Academy challenges are extra practice.',
     ],
     'level.welcome.q.4': 'The class notes', /* he-todo */
     'level.welcome.step.4': [ /* he-todo */
-      'The game follows a set of class notes, one section for each chapter, from the first states to the limits of finite memory.',
-      'In every level, “Read more in the class notes →” opens the section it comes from. 📖 Class notes on the home page opens them all, with a pirate ↔ CS dictionary at the end.',
-      'That’s all you need: from here on, every chapter teaches itself. Fair winds!',
+      'The game follows a set of class notes, one section for each chapter, from the first states to the limits of finite memory. The notes hold all the theory behind the game: every definition, construction and proof.',
+      'Stuck on a level, or not sure what an idea means? Open the class notes: they explain it with examples, and “Check yourself” questions with answers. In every level, “Read more in the class notes →” opens the section it comes from, and 📖 Class notes on the home page opens them all, with a pirate ↔ CS dictionary at the end.',
+      'Fair winds!',
     ],
     'level.welcome.hints': [ /* he-todo */
-      'Next page and Back turn the pages. Finish opens chapter 2. You can come back here any time from the home page.',
+      'Next page and Back turn the pages. Finish takes you back to the chapter map, where chapter 2 is open. You can come back here any time.',
     ],
     'level.words-lesson.title': 'Words and Languages', /* he-todo */
+    'level.words-lesson.hints.0': [ /* he-todo */
+      'A word may only use symbols of Σ, and the empty word counts.',
+    ],
+    'level.words-lesson.hints.1': [ /* he-todo */
+      'A language holds every input the rule says yes to, not only the shortest one.',
+    ],
+    'level.words-lesson.hints.2': [ /* he-todo */
+      'Write (rbb)⁴ out, or multiply the length of rbb by 4.',
+    ],
     'level.words-lesson.goal': 'Learn what words and languages are: read each step and answer its question.', /* he-todo */
     'level.words-lesson.step.0': [ /* he-todo */
     'In computer science, the input to a machine is a word: a finite sequence of symbols from a fixed set, the alphabet Σ. With Σ = {r, b}, rbbr is a word of length 4, written |rbbr| = 4.',
@@ -1900,11 +2070,6 @@
     ],
     'level.words-lesson.q.2': 'What is the length of (rbb)⁴?', /* he-todo */
     'level.words-lesson.q.2.why': '(rbb)⁴ = rbbrbbrbbrbb: 4 copies of a word of length 3, so 4 · 3 = 12. In general |wⁿ| = n · |w|.', /* he-todo */
-    'level.words-lesson.hints': [ /* he-todo */
-    'Step 1: a word may only use symbols of Σ, and the empty word counts.',
-    'Step 2: a language holds every input the rule says yes to, not only the shortest one.',
-    'Step 3: write (rbb)⁴ out, or multiply the length of rbb by 4.',
-    ],
 
     'level.words-build.title': 'Parrot Words', /* he-todo */
     'level.words-build.round.0': 'Make a voyage of length 3: exactly 3 parrots. (The length of a voyage w is written |w|.)', /* he-todo */
@@ -1927,11 +2092,11 @@
     'level.words-sort.roundDone.0': 'The winning voyages form a set: {r, rr, br, rrr, …}. A set of voyages is called a language. This one has infinitely many voyages, but each voyage is finite.', /* he-todo */
     'level.words-sort.round.1': 'Rule: “an even number of red parrots”. Which voyages win?', /* he-todo */
     'level.words-sort.roundDone.1': 'ε wins: it has 0 red parrots, and 0 is even. The empty voyage is easy to forget.', /* he-todo */
-    'level.words-sort.goal': 'Sort the voyages: for each one, say whether the rule says yes to it.', /* he-todo */
+    'level.words-sort.goal': 'Find the voyages the rule says yes to: click each one.', /* he-todo */
     'level.words-sort.q.0': 'How many voyages does the rule “the last parrot is red” say yes to?', /* he-todo */
-    'level.words-sort.q.0.option.0': 'Finitely many: they could all be listed', /* he-todo */
+    'level.words-sort.q.0.option.0': 'Finitely many', /* he-todo */
     'level.words-sort.q.0.option.1': 'Infinitely many', /* he-todo */
-    'level.words-sort.q.0.why': 'r, rr, br, rrr, …: a red parrot can end a voyage of any length. A language can be infinite even though every word in it is finite. That is why languages are described by rules, and soon by maps, instead of lists.', /* he-todo */
+    'level.words-sort.q.0.why': 'r, rr, br, rrr, …: a red parrot can end a voyage of any length 1 or more. A language can be infinite even though every word in it is finite. That is why languages are described by rules, and soon by maps, instead of lists.', /* he-todo */
 
     'level.words-sort.hints': [ /* he-todo */
       'Read each voyage from left to right, parrot by parrot.',
@@ -1994,6 +2159,15 @@
     'level.red-sky.taskMiss.pass': 'That voyage never reaches Red Cove. Pass over it on the way.', /* he-todo */
     'level.red-sky.taskDone.pass': 'The ship passed over the treasure, but Ada digs only where the voyage ends.', /* he-todo */
     'level.voyages-lesson.title': 'Following the Parrots', /* he-todo */
+    'level.voyages-lesson.hints.0': [ /* he-todo */
+      'Follow red from the starting island, then blue from where the ship is.',
+    ],
+    'level.voyages-lesson.hints.1': [ /* he-todo */
+      'Ada digs only where the voyage ends.',
+    ],
+    'level.voyages-lesson.hints.2': [ /* he-todo */
+      'Look for an island with two routes of the same color.',
+    ],
     'level.voyages-lesson.goal': 'Learn how a treasure map reads a voyage: read each step and answer its question.', /* he-todo */
     'level.voyages-lesson.step.0': [ /* he-todo */
       'A finite automaton is a machine that reads a word one symbol at a time. It has a finite set of states Q, and it starts in one of them, the start state q₀. For each state q and symbol σ, the transition δ(q, σ) is the state it moves to next.',
@@ -2011,16 +2185,11 @@
     'level.voyages-lesson.q.1.why': 'Only the end of the run counts: rb ∉ L(M), but r and rbr are in L(M).', /* he-todo */
     'level.voyages-lesson.step.2': [ /* he-todo */
       'On this map every island has exactly one route of each color. So every word has exactly one run, and its answer is never in doubt. A machine like this is a DFA: a deterministic finite automaton.',
-      'A language that some DFA accepts is called a regular language. Most of this voyage is about which languages are regular, and why.',
+      'A language that some DFA accepts is called a regular language.',
       'The map below has one route too many.',
     ],
     'level.voyages-lesson.q.2': 'Click a route that stops this map from being a DFA.', /* he-todo */
     'level.voyages-lesson.q.2.why': 'The starting island has two red routes, so after a red parrot the ship could go two ways. Remove either one and the map is a DFA again.', /* he-todo */
-    'level.voyages-lesson.hints': [ /* he-todo */
-      'Step 1: follow red from the starting island, then blue from where the ship is.',
-      'Step 2: Ada digs only where the voyage ends.',
-      'Step 3: look for an island with two routes of the same color.',
-    ],
 
     'level.empty-voyage.title': 'The Empty Voyage', /* he-todo */
     'level.empty-voyage.goal': 'Predict how the empty voyage ε ends on each map: the voyage with no parrots at all.', /* he-todo */
@@ -2074,6 +2243,20 @@
     'Read each row on the map: from that island, follow the red route, then the blue one.',
     'A route that loops back to the same island leads to that same state.',
     ],
+    'level.captains-table.q.0': 'Define how a DFA reads a word. δ*(q, w) is the state the DFA reaches from state q after reading the word w. Choose each part.', /* he-todo */
+    'level.captains-table.q.0.part.0': 'δ*(q, ε) =', /* he-todo */
+    'level.captains-table.q.0.part.0.option.0': 'q', /* he-todo */
+    'level.captains-table.q.0.part.0.option.1': 'q₀', /* he-todo */
+    'level.captains-table.q.0.part.0.option.2': 'no state', /* he-todo */
+    'level.captains-table.q.0.part.1': 'δ*(q, wc) =', /* he-todo */
+    'level.captains-table.q.0.part.1.option.0': 'δ(δ*(q, w), c)', /* he-todo */
+    'level.captains-table.q.0.part.1.option.1': 'δ(q, c)', /* he-todo */
+    'level.captains-table.q.0.part.1.option.2': 'δ*(q, w)', /* he-todo */
+    'level.captains-table.q.0.part.2': 'M accepts w when', /* he-todo */
+    'level.captains-table.q.0.part.2.option.0': 'δ*(q₀, w) ∈ F', /* he-todo */
+    'level.captains-table.q.0.part.2.option.1': 'the run passes through a state of F', /* he-todo */
+    'level.captains-table.q.0.part.2.option.2': 'δ*(q₀, w) = q₀', /* he-todo */
+    'level.captains-table.q.0.why': 'Reading nothing leaves the DFA where it is. Reading wc first reads w, then one more step on c from wherever w ended. Only where the run ends counts, so M accepts w exactly when δ*(q₀, w) is an accepting state. Every proof about DFAs from here on uses this definition.', /* he-todo */
 
     'level.table-draw.title': 'From Table to Map', /* he-todo */
     'level.table-draw.goal': 'Draw the map that this table describes. The starting island, q₀, is drawn for you.', /* he-todo */
@@ -2096,7 +2279,7 @@
     'level.what-map-wants.goal': 'Find out which voyages win on this map, then choose the sentence that describes them exactly.', /* he-todo */
     'level.what-map-wants.island.A': '', /* he-todo */
     'level.what-map-wants.island.B': '', /* he-todo */
-    'level.what-map-wants.round.0': 'Which voyages win on this map? Answer for each one.', /* he-todo */
+    'level.what-map-wants.round.0': 'Which voyages win on this map? Click every one that does.', /* he-todo */
     'level.what-map-wants.round.1': 'Which sentence describes exactly the winning voyages of this map?', /* he-todo */
     'level.what-map-wants.round.1.option.0': 'The voyages that end with a red parrot.', /* he-todo */
     'level.what-map-wants.round.1.option.1': 'The voyages that end with a red parrot, and the empty voyage.', /* he-todo */
@@ -2110,7 +2293,8 @@
 
     'level.twin-lagoons.title': 'Across and Back', /* he-todo */
     'level.twin-lagoons.goal': 'Name each island by what it represents about the voyage so far. Then win twice: with any voyage, then with the shortest one.', /* he-todo */
-    'level.twin-lagoons.task.labelAll': 'Name each island by what it represents about the voyage so far: right-click it, or press and hold. Use your own words: names are never checked.', /* he-todo */
+    'level.twin-lagoons.task.labelAll': 'Name each island by what it represents about the voyage so far: right-click it. Use your own words: names are never checked.', /* he-todo */
+    'level.twin-lagoons.task.labelAll.touch': 'Name each island by what it represents about the voyage so far: press and hold it. Use your own words: names are never checked.', /* he-todo */
     'level.twin-lagoons.island.E': '', /* he-todo */
     'level.twin-lagoons.island.W': '', /* he-todo */
     'level.twin-lagoons.hints': [ /* he-todo */
@@ -2130,6 +2314,12 @@
       'rb מנצח, וגם rbrb.',
     ],
     'level.lost-lesson.title': 'Missing Routes', /* he-todo */
+    'level.lost-lesson.hints.0': [ /* he-todo */
+      'Each island should have one route of each color. Count the routes each island has.',
+    ],
+    'level.lost-lesson.hints.1': [ /* he-todo */
+      'The starting island has no treasure. Where is the ship after no parrots at all?',
+    ],
     'level.lost-lesson.goal': 'Learn what happens when a route is missing: read each step and answer its question.', /* he-todo */
     'level.lost-lesson.step.0': [ /* he-todo */
       'A map doesn’t have to draw every route. If a parrot squawks a color that has no route from the ship’s island, the ship is lost at sea: the run stops, and the word is rejected, whatever parrots come after.',
@@ -2142,10 +2332,6 @@
     ],
     'level.lost-lesson.q.1': 'Give a voyage that ends 🏝 stranded: on an island without treasure, without getting lost at sea.', /* he-todo */
     'level.lost-lesson.q.1.why': 'For example ε, r or rbr. Stranded and lost voyages are both rejected: only the way they end is different.', /* he-todo */
-    'level.lost-lesson.hints': [ /* he-todo */
-      'Step 1: each island should have one route of each color. Count the routes each island has.',
-      'Step 2: the starting island has no treasure. Where is the ship after no parrots at all?',
-    ],
 
     'level.two-steps.title': 'אדום, ואז כחול',
     'level.two-steps.intro': "רק מסע ששני התוכים האחרונים שלו הם אדום ואז כחול מסתיים על האוצר.",
@@ -2173,14 +2359,6 @@
       'כלומר התוכי השלישי מהסוף חייב להיות אדום. נסו rbb.',
     ],
 
-    'level.cloning-machine.map0.island.Tbbb': '…bbb', /* he-todo */
-    'level.cloning-machine.map0.island.Tbbr': '…bbr', /* he-todo */
-    'level.cloning-machine.map0.island.Tbrb': '…brb', /* he-todo */
-    'level.cloning-machine.map0.island.Tbrr': '…brr', /* he-todo */
-    'level.cloning-machine.map0.island.Trbb': '…rbb', /* he-todo */
-    'level.cloning-machine.map0.island.Trbr': '…rbr', /* he-todo */
-    'level.cloning-machine.map0.island.Trrb': '…rrb', /* he-todo */
-    'level.cloning-machine.map0.island.Trrr': '…rrr', /* he-todo */
 
     'level.clones-sink.title': 'Clones Sink', /* he-todo */
     'level.clones-sink.goal': 'This cloning map is partial: some islands have no route of some color, and a clone with no route sinks. Before each voyage, click every island where a clone will be at the end (none, if every clone sinks), and say whether the voyage wins.', /* he-todo */
@@ -2258,11 +2436,21 @@
     ],
 
     'level.prove-it.title': 'Prove It', /* he-todo */
-    'level.prove-it.goal': 'This map should find treasure exactly when the voyage has two reds in a row. Each island’s name is what it represents: a sentence that should be true whenever the ship is there. One route breaks its sentences: find it by checking the routes, not by guessing voyages.', /* he-todo */
+    'level.prove-it.goal': 'This map should find treasure exactly when the voyage has two reds in a row. Each island’s name is what it represents: a sentence that should be true whenever the ship is there. One route breaks its sentences: find it.', /* he-todo */
     'level.prove-it.island.A': 'No rr; last not red', /* he-todo */
     'level.prove-it.island.L': 'No rr; last red', /* he-todo */
     'level.prove-it.island.F': 'rr found', /* he-todo */
     'level.prove-it.found': 'It should lead to “No rr; last not red”. The voyage rbr shows the bug: it wins here without two reds in a row.', /* he-todo */
+    'level.prove-it.q.0': 'The level used the invariant method on one map. Now prove the method works for every DFA. Each state q has a statement P(q) about the voyage so far, and every arrow keeps the statements true. Build the proof; two lines don’t belong.', /* he-todo */
+    'level.prove-it.q.0.step.0': 'Claim: after any word w, the DFA is in a state q with P(q) true of w. Proof by induction on the length of w.', /* he-todo */
+    'level.prove-it.q.0.step.1': 'Base: for w = ε the DFA is in q₀, and P(q₀) is true of ε (the start check).', /* he-todo */
+    'level.prove-it.q.0.step.2': 'Step: assume the claim for a word u: the DFA is in a state q with P(q) true of u.', /* he-todo */
+    'level.prove-it.q.0.step.3': 'Reading σ moves it to p = δ(q, σ), and the step check says P(p) is true of uσ.', /* he-todo */
+    'level.prove-it.q.0.step.4': 'So the claim holds for words of every length.', /* he-todo */
+    'level.prove-it.q.0.step.5': 'If the accepting states are exactly those whose statement says “w ∈ L”, the DFA accepts exactly L.', /* he-todo */
+    'level.prove-it.q.0.step.6': 'Check the claim on a few words of each length; then it holds for all.', /* he-todo */
+    'level.prove-it.q.0.step.7': 'Every state has an arrow of each color, so the claim holds.', /* he-todo */
+    'level.prove-it.q.0.why': 'This is a proof by induction on the length of the word: the start check is the base, the check of every arrow is the step. Testing words can only find a bug, never prove there is none; and a complete DFA can still be wrong. The product proof in chapter 6 uses the same induction.', /* he-todo */
     'level.prove-it.hints': [ /* he-todo */
     'Take each route with its two sentences. Does the first one, plus the parrot, make the second one true?',
     'Look at the routes that leave “No rr; last red”.',
@@ -2370,13 +2558,7 @@
     ],
 
     'level.code-lagoons.title': "מפצחים את הזוגיות",
-    'level.code-lagoons.goal': 'This map finds treasure after an even number of red parrots. Write its parrot code. Tip: first remove the island for an odd number of reds. Which code route from the other island back to itself replaces it?', /* he-todo */
-    'level.code-lagoons.q.0': 'You have turned code into a map, and a map into code. Removing islands one by one works on every map. Pick every true statement.', /* he-todo */
-    'level.code-lagoons.q.0.option.0': 'Every map has parrot code', /* he-todo */
-    'level.code-lagoons.q.0.option.1': 'Every parrot code has a map', /* he-todo */
-    'level.code-lagoons.q.0.option.2': 'Some languages have a map but no parrot code', /* he-todo */
-    'level.code-lagoons.q.0.option.3': 'Parrot code can describe voyages that no map can', /* he-todo */
-    'level.code-lagoons.q.0.why': 'This is Kleene’s theorem: maps and parrot code describe exactly the same languages, the regular languages. Removing islands one by one turns any map into code, and gluing small maps with currents turns any code into a map.', /* he-todo */
+    'level.code-lagoons.goal': 'This map finds treasure after an even number of red parrots. Write its parrot code.', /* he-todo */
     'level.code-lagoons.island.E': 'Even reds so far', /* he-todo */
     'level.code-lagoons.island.W': 'Odd reds so far', /* he-todo */
     'level.code-lagoons.hints': [ /* he-todo */
@@ -2447,6 +2629,16 @@
       'זרמים פועלים מיד: הגעה לצומת פירושה שיבוטים גם בשתי השוניות.',
       'בשונית, תוכי בצבע האחר מטביע את השיבוט הזה.',
     ],
+    'level.predict-currents.q.0': 'You predicted the fleet one parrot at a time. Now prove that this always decides the voyage, on every clone map. Write Sᵤ for the fleet after reading u. Build the proof; two lines don’t belong.', /* he-todo */
+    'level.predict-currents.q.0.step.0': 'Claim: after reading u, the fleet Sᵤ is exactly the set of islands that some path on u can reach. Proof by induction on the length of u.', /* he-todo */
+    'level.predict-currents.q.0.step.1': 'Base: S_ε = E({q₀}), the islands reachable from q₀ by currents only: exactly the ends of the paths on ε.', /* he-todo */
+    'level.predict-currents.q.0.step.2': 'Step: assume the claim for u. A path on uσ is a path on u, then one σ-route, then currents.', /* he-todo */
+    'level.predict-currents.q.0.step.3': 'By the claim for u, that path is on an island of Sᵤ before σ, so it ends in E(⋃_{q ∈ Sᵤ} δ(q, σ)) = S_{uσ}; and every island of S_{uσ} is reached this way.', /* he-todo */
+    'level.predict-currents.q.0.step.4': 'So the claim holds for words of every length.', /* he-todo */
+    'level.predict-currents.q.0.step.5': 'So N accepts w ⇔ some path on w ends on treasure ⇔ S_w contains a treasure island.', /* he-todo */
+    'level.predict-currents.q.0.step.6': 'Each clone follows one path, so the fleet has at most one island after each parrot.', /* he-todo */
+    'level.predict-currents.q.0.step.7': 'S_w contains a treasure island, so every path on w ends on treasure.', /* he-todo */
+    'level.predict-currents.q.0.why': 'This is the same induction as for δ* of a DFA, on sets of islands. Two clones on the same island are one: the fleet records only where some path can be. One treasure island in the fleet is enough to accept. Chapter 8 turns the fleet into a single ship.', /* he-todo */
 
     'level.differ-last-red.title': 'מצאו את ההבדל',
     'level.differ-last-red.goal': 'Find a voyage that ends on treasure on one map but not on the other.', /* he-todo */
@@ -2550,9 +2742,24 @@
     'level.witness-lesson.step.1': 'So if k voyages can all be told apart, every two of them, they need k different islands: every map for that treasure has at least k islands. In CS terms these are pairwise distinguishable words, and this is the lower bound of the Myhill–Nerode theorem.', /* he-todo */
     'level.witness-lesson.q.1': 'For “the last parrot is red”, ε and r can be told apart. At least how many islands does every map for it need?', /* he-todo */
     'level.witness-lesson.q.1.why': '2: ε and r must end on different islands. The map with 2 islands, one for “the last parrot was red” and one for “it wasn’t”, is as small as it can be.', /* he-todo */
-    'level.witness-lesson.hints': [ /* he-todo */
+    'level.witness-lesson.step.2': 'Why does this work for every language and every map? Prove it. Words are pairwise distinguishable for L when every two of them are told apart by some ending.', /* he-todo */
+    'level.witness-lesson.q.2': 'Prove that if x₁, …, x_k are pairwise distinguishable for L, every DFA for L has at least k states. Two lines don’t belong.', /* he-todo */
+    'level.witness-lesson.q.2.step.0': 'Suppose a DFA M for L had fewer than k states.', /* he-todo */
+    'level.witness-lesson.q.2.step.1': 'The k words x₁, …, x_k end on fewer than k states, so two of them, xᵢ and xⱼ, end on the same state (pigeonhole).', /* he-todo */
+    'level.witness-lesson.q.2.step.2': 'From that state every ending z leads to the same state, so xᵢz ∈ L ⇔ xⱼz ∈ L.', /* he-todo */
+    'level.witness-lesson.q.2.step.3': 'But some z distinguishes xᵢ and xⱼ: a contradiction.', /* he-todo */
+    'level.witness-lesson.q.2.step.4': 'So every DFA for L has at least k states.', /* he-todo */
+    'level.witness-lesson.q.2.step.5': 'There are k(k−1)/2 pairs of words, so M needs at least k(k−1)/2 states.', /* he-todo */
+    'level.witness-lesson.q.2.step.6': 'Two words that end on different states are always told apart by some ending.', /* he-todo */
+    'level.witness-lesson.q.2.why': 'The pigeonhole needs k words and fewer than k states: then two words share a state. Each pair must be told apart, but the count is of words, not of pairs. And different states don’t guarantee a difference: two equivalent states are different states. This lower bound is the half of the Myhill–Nerode theorem used most.', /* he-todo */
+    'level.witness-lesson.hints.0': [ /* he-todo */
       'From one island, does it matter how the ship got there?',
+    ],
+    'level.witness-lesson.hints.1': [ /* he-todo */
       'Each voyage that can be told apart from all the others needs its own island.',
+    ],
+    'level.witness-lesson.hints.2': [ /* he-todo */
+      'Suppose the map is too small, and look for two words on the same state.',
     ],
 
     'level.merge-six.title': "משושה ברמודה",
@@ -2591,7 +2798,7 @@
     ],
 
     'level.pairs-same.title': 'Are They the Same?', /* he-todo */
-    'level.pairs-same.goal': 'For each pair of maps, prove whether they find treasure on the same voyages. Sail both maps at once and visit the pairs of islands the ships can reach. A pair with treasure on one map only gives a voyage that tells the maps apart; if no reachable pair is like that, press “They are the same”.', /* he-todo */
+    'level.pairs-same.goal': 'For each pair of maps, decide whether they find treasure on the same voyages. Sail both maps at once. If you reach a pair of islands with treasure on one map only, press “⚓ Drop anchor”: your voyage tells the maps apart. If no pair the ships can reach is like that, press “They are the same”.', /* he-todo */
     'level.pairs-same.island.E': 'even reds', /* he-todo */
     'level.pairs-same.island.O': 'odd reds', /* he-todo */
     'level.pairs-same.map0.island.E': 'even reds', /* he-todo */
@@ -2614,11 +2821,11 @@
     ],
 
     'level.captains-and.title': "אי החיתוך",
-    'level.captains-and.goal': 'Draw one map that finds treasure exactly when both maps below the editor end on treasure: Map 1 (the last parrot is red) and Map 2 (an even number of blue parrots).', /* he-todo */
+    'level.captains-and.goal': 'Draw one map that finds treasure exactly when both reference maps end on treasure: Map 1 (the last parrot is red) and Map 2 (an even number of blue parrots).', /* he-todo */
     'level.captains-and.describe': 'אוצר בדיוק כששתי מפות העיון מסתיימות על אוצר.',
     'level.captains-and.island.A': '(not r, even blues)', /* he-todo: chart names in Hebrew */
     'level.one-ship-explode.title': 'The Exploding Map', /* he-todo */
-    'level.one-ship-explode.goal': 'Redraw the clone map below the editor for “the third parrot from the end is red” (islands Q0 to Q3) for a single ship. How many islands do you need?', /* he-todo */
+    'level.one-ship-explode.goal': 'Redraw the given clone map for “the third parrot from the end is red” (islands Q0 to Q3) for a single ship. How many islands do you need?', /* he-todo */
     'level.one-ship-explode.q.0': 'For “the n-th parrot from the end is red”, the clone map has n+1 islands. How many islands does the map built from its sets have?', /* he-todo */
     'level.one-ship-explode.q.0.why': 'Each set records which of the last n parrots were red: two choices for each of the n parrots, so 2ⁿ sets, and every one of them is reached. Here n = 3 gave 8. An NFA with n states can need up to 2ⁿ DFA states.', /* he-todo */
     'level.one-ship-explode.describe': 'The same voyages as the clone map, with one ship.', /* he-todo */
@@ -2630,7 +2837,7 @@
     ],
 
     'level.glue-either.title': 'Either Way', /* he-todo */
-    'level.glue-either.goal': 'The boxes hold maps for L (an r, then any number of b’s) and K (a b, then any number of r’s). Glue them into one map for L ∪ K. You may only add sea currents and change which islands have treasure.', /* he-todo */
+    'level.glue-either.goal': 'The boxes hold maps for L (an r, then any number of b’s) and K (a b, then any number of r’s). Build one map for L ∪ K from them. You may only add sea currents and change which islands have treasure.', /* he-todo */
     'level.glue-either.describe': 'Treasure exactly for the voyages of L ∪ K.', /* he-todo */
     'level.glue-either.island.H': 'Start of L ∪ K', /* he-todo */
     'level.glue-either.island.A': 'Start of L', /* he-todo */
@@ -2641,9 +2848,23 @@
       'A voyage wins if it wins on either map. So send a clone into each box before the first parrot.',
       'Draw a sea current from the starting island to the start of each map.',
     ],
+    'level.glue-either.q.0': 'Now for any two clone maps: N₁ with start s₁ and treasure islands F₁, and N₂ with start s₂ and treasure islands F₂. Define the map for L(N₁) ∪ L(N₂).', /* he-todo */
+    'level.glue-either.q.0.part.0': 'Start', /* he-todo */
+    'level.glue-either.q.0.part.0.option.0': 'A new island', /* he-todo */
+    'level.glue-either.q.0.part.0.option.1': 's₁', /* he-todo */
+    'level.glue-either.q.0.part.0.option.2': 'Both s₁ and s₂', /* he-todo */
+    'level.glue-either.q.0.part.1': 'Currents to add', /* he-todo */
+    'level.glue-either.q.0.part.1.option.0': 'From the new start to s₁ and to s₂', /* he-todo */
+    'level.glue-either.q.0.part.1.option.1': 'From every island of F₁ to s₂', /* he-todo */
+    'level.glue-either.q.0.part.1.option.2': 'From s₁ to s₂', /* he-todo */
+    'level.glue-either.q.0.part.2': 'Treasure', /* he-todo */
+    'level.glue-either.q.0.part.2.option.0': 'F₁ ∪ F₂', /* he-todo */
+    'level.glue-either.q.0.part.2.option.1': 'F₂ only', /* he-todo */
+    'level.glue-either.q.0.part.2.option.2': 'F₁ ∪ F₂ and the new start', /* he-todo */
+    'level.glue-either.q.0.why': 'Before any parrot, the currents put a clone at the start of each map, and each clone sails its own map: a voyage wins if it wins on either. A new start is safer than using s₁ with a current to s₂: if a route leads back into s₁, a clone could return there and switch to N₂ in the middle of a voyage. The new start has no treasure, unless ε should win.', /* he-todo */
 
     'level.glue-concat.title': 'One After Another', /* he-todo */
-    'level.glue-concat.goal': 'The boxes hold maps for L (any number of r’s, then a b) and K (an r, then any number of b’s). Glue them into one map for LK: a voyage of L, then a voyage of K. You may only add sea currents and change which islands have treasure.', /* he-todo */
+    'level.glue-concat.goal': 'The boxes hold maps for L (any number of r’s, then a b) and K (an r, then any number of b’s). Build one map for their concatenation LK: a voyage of L, then a voyage of K. You may only add sea currents and change which islands have treasure.', /* he-todo */
     'level.glue-concat.describe': 'Treasure exactly for the voyages of LK.', /* he-todo */
     'level.glue-concat.island.A': 'Start of L', /* he-todo */
     'level.glue-concat.island.B': 'End of L', /* he-todo */
@@ -2654,13 +2875,23 @@
       'Finishing only L isn’t enough. Which treasure must go?',
       'Take the treasure off “End of L”.',
     ],
+    'level.glue-concat.q.0': 'Now for any two clone maps: N₁ with start s₁ and treasure islands F₁, and N₂ with start s₂ and treasure islands F₂. Define the map for the concatenation L(N₁)L(N₂).', /* he-todo */
+    'level.glue-concat.q.0.part.0': 'Start', /* he-todo */
+    'level.glue-concat.q.0.part.0.option.0': 's₁', /* he-todo */
+    'level.glue-concat.q.0.part.0.option.1': 'A new island with currents to s₁ and s₂', /* he-todo */
+    'level.glue-concat.q.0.part.0.option.2': 's₂', /* he-todo */
+    'level.glue-concat.q.0.part.1': 'Currents to add', /* he-todo */
+    'level.glue-concat.q.0.part.1.option.0': 'From every island of F₁ to s₂', /* he-todo */
+    'level.glue-concat.q.0.part.1.option.1': 'From s₁ to s₂', /* he-todo */
+    'level.glue-concat.q.0.part.1.option.2': 'From every island of F₂ to s₁', /* he-todo */
+    'level.glue-concat.q.0.part.2': 'Treasure', /* he-todo */
+    'level.glue-concat.q.0.part.2.option.0': 'F₂ only', /* he-todo */
+    'level.glue-concat.q.0.part.2.option.1': 'F₁ ∪ F₂', /* he-todo */
+    'level.glue-concat.q.0.part.2.option.2': 'F₁ only', /* he-todo */
+    'level.glue-concat.q.0.why': 'A clone reads a voyage of N₁; from any treasure island of N₁ a current carries it to the start of N₂ for the rest of the voyage. Only N₂’s treasure counts, because the voyage must end inside N₂.', /* he-todo */
 
     'level.glue-star.title': 'Again and Again', /* he-todo */
-    'level.glue-star.goal': 'The box holds a map for L: any number of r’s, then a b. Glue it into a map for L*: any number of voyages of L, one after another, none at all included. A new starting island is ready. You may only add sea currents and change which islands have treasure.', /* he-todo */
-    'level.glue-star.q.0': 'Another captain skips the new starting island and puts treasure on the start of L instead: this map. Give a voyage that wins on her map but is not in L*.', /* he-todo */
-    'level.glue-star.q.0.why': 'Any voyage that ends with r, like r itself: on her map the start of L has treasure, but every voyage of L* other than ε ends with b. The currents lead back into the start of L, so its treasure also counts in the middle of a voyage. The new starting island has no routes into it, so its treasure only lets ε win.', /* he-todo */
-    'level.glue-star.q.0.on.other': ' on her map', /* he-todo */
-    'level.glue-star.q.0.on.solution': ', so it is in L*', /* he-todo */
+    'level.glue-star.goal': 'The box holds a map for L: any number of r’s, then a b. Build from it a map for L*: any number of voyages of L, one after another, none at all included. A new starting island is ready. You may only add sea currents and change which islands have treasure.', /* he-todo */
     'level.glue-star.describe': 'Treasure exactly for the voyages of L*.', /* he-todo */
     'level.glue-star.island.S': 'Start of L*', /* he-todo */
     'level.glue-star.island.A': 'Start of L', /* he-todo */
@@ -2669,6 +2900,40 @@
       'After one voyage of L, another may start: a current from the end of L back to its start.',
       'The voyage with no parrots must win. Which island should hold treasure for that?',
       'Treasure on the new starting island, and a current from it to the start of L.',
+    ],
+    'level.glue-star.q.0': 'Now for any clone map N with start s₁ and treasure islands F. Define the map for L(N)*: any number of voyages of L(N), one after another.', /* he-todo */
+    'level.glue-star.q.0.part.0': 'Start', /* he-todo */
+    'level.glue-star.q.0.part.0.option.0': 'A new island, with treasure', /* he-todo */
+    'level.glue-star.q.0.part.0.option.1': 'The old start s₁, with treasure added', /* he-todo */
+    'level.glue-star.q.0.part.0.option.2': 'The old start s₁, unchanged', /* he-todo */
+    'level.glue-star.q.0.part.1': 'Currents to add', /* he-todo */
+    'level.glue-star.q.0.part.1.option.0': 'From the new start to s₁, and from every island of F back to s₁', /* he-todo */
+    'level.glue-star.q.0.part.1.option.1': 'From every island of F to the new start', /* he-todo */
+    'level.glue-star.q.0.part.1.option.2': 'From s₁ to every island of F', /* he-todo */
+    'level.glue-star.q.0.part.2': 'Treasure', /* he-todo */
+    'level.glue-star.q.0.part.2.option.0': 'F and the new start', /* he-todo */
+    'level.glue-star.q.0.part.2.option.1': 'F only', /* he-todo */
+    'level.glue-star.q.0.part.2.option.2': 'The new start only', /* he-todo */
+    'level.glue-star.q.0.why': 'The new start has treasure, so ε wins, and its current enters N. The currents from F back to s₁ begin the next voyage. The classic mistake is to put treasure on s₁ instead of adding a new start. Here L = r*b, and the red route leads back into s₁, so the voyage r would win, in fact every voyage would, although every voyage of L* except ε ends with b.', /* he-todo */
+    'level.prove-concat.title': 'Prove the Concatenation', /* he-todo */
+    'level.prove-concat.goal': 'Prove that the concatenation map finds exactly the voyages of L(N₁)L(N₂): then the concatenation of two regular languages is regular.', /* he-todo */
+    'level.prove-concat.step.0': [ /* he-todo */
+      'N₁ and N₂ are clone maps with starts s₁, s₂ and treasure islands F₁, F₂. N is their concatenation map: start s₁, a current from every island of F₁ to s₂, and treasure only on F₂.',
+      'Two languages are equal when each is contained in the other: every voyage N wins is in L(N₁)L(N₂) (⊆), and every voyage of L(N₁)L(N₂) wins on N (⊇). You may prove the two directions in either order.',
+    ],
+    'level.prove-concat.q.0': 'Prove that L(N) = L(N₁)L(N₂). Build the proof; two lines don’t belong.', /* he-todo */
+    'level.prove-concat.q.0.step.0': '(⊆) Take a voyage w that N wins, and a path for w that ends on treasure.', /* he-todo */
+    'level.prove-concat.q.0.step.1': 'That treasure is in N₂, and the only way from N₁ into N₂ is a current from an island of F₁ to s₂: so the path takes exactly one such current.', /* he-todo */
+    'level.prove-concat.q.0.step.2': 'Cut w where the path takes it: w = uv. Before the cut it is a path of N₁ on u ending in F₁, so u ∈ L(N₁); after it, a path of N₂ on v ending in F₂, so v ∈ L(N₂).', /* he-todo */
+    'level.prove-concat.q.0.step.3': '(⊇) Take u ∈ L(N₁) and v ∈ L(N₂), with paths that end in F₁ and in F₂.', /* he-todo */
+    'level.prove-concat.q.0.step.4': 'Join them: the path on u, the current from its end to s₂, then the path on v. It is a path of N on uv that ends on treasure, so N wins uv.', /* he-todo */
+    'level.prove-concat.q.0.step.5': 'So L(N) = L(N₁)L(N₂): regular languages are closed under concatenation. The same cutting, at every current back to s₁, proves it for star.', /* he-todo */
+    'level.prove-concat.q.0.step.6': 'Cut w in the middle, so that u and v have the same length.', /* he-todo */
+    'level.prove-concat.q.0.step.7': 'The path may take several currents from N₁ into N₂, so w may be cut in several places.', /* he-todo */
+    'level.prove-concat.q.0.why': 'Cutting a path at its currents turns it into runs of the old maps, and joining runs with currents turns them back into a path. Union and star are proved the same way. So the regular languages are closed under union, concatenation and star, and the next chapter builds on exactly these three constructions.', /* he-todo */
+    'level.prove-concat.hints': [ /* he-todo */
+      'For ⊆, start from a voyage that N wins and cut its path.',
+      'For ⊇, start from u and v and join their paths.',
     ],
 
     'level.glue-shipwright.title': 'The Shipwright', /* he-todo */
@@ -2680,10 +2945,18 @@
       'From the Hub, currents go to the start of L and of K. From their treasure islands, currents go back to the Hub: that is the star.',
       'From the Hub, a current to the start of M. Only M’s treasure island keeps its treasure.',
     ],
+    'level.mirror-map.title': 'Mirror Map', /* he-todo */
+    'level.mirror-map.goal': 'The reference map finds the voyages of L: those that start with rb. Draw a clone map for Lᴿ: every voyage of L read backwards. For example, rbb is in L, so bbr is in Lᴿ.', /* he-todo */
+    'level.mirror-map.describe': 'Treasure exactly for the voyages of Lᴿ: the voyages of L read backwards.', /* he-todo */
+    'level.mirror-map.hints': [ /* he-todo */
+      'Read a voyage of Lᴿ backwards: it must follow the reference map from its start to its treasure.',
+      'Turn every route around, and put the treasure on the old start. The clones start from the old treasure islands: add a new start with a current to each of them.',
+      'Here there is only one old treasure island, so you can start on it directly, without the new start.',
+    ],
     'level.words-count.title': 'Counting Words', /* he-todo */
     'level.words-count.goal': 'Count the words of each length in {r, rb}*, then find the rule behind the counts.', /* he-todo */
     'level.words-count.island.A': '', /* he-todo */
-    'level.words-count.step.0': 'A word of {r, rb}* is glued together from the pieces r and rb, in any order. For example, r · rb · r = rrbr has length 4.', /* he-todo */
+    'level.words-count.step.0': 'A word of {r, rb}* is a concatenation of pieces, each r or rb. For example, r · rb · r = rrbr has length 4.', /* he-todo */
     'level.words-count.q.0': 'How many different words of length 4 are in {r, rb}*?', /* he-todo */
     'level.words-count.q.0.why': 'Five: rrrr, rbrr, rrbr, rrrb and rbrb.', /* he-todo */
     'level.words-count.step.1': 'Write count(n) for the number of words of length n in {r, rb}*. So count(4) = 5.', /* he-todo */
@@ -2708,12 +2981,13 @@
     'level.words-same.q.0.why': '(LK)* is ε, rb, rbrb, …, while L*K* is some reds followed by some blues.', /* he-todo */
     'level.words-same.step.1': 'They differ, so some word is in exactly one of them.', /* he-todo */
     'level.words-same.q.1': 'Give a word that is in exactly one of (LK)* and L*K*.', /* he-todo */
+    'level.words-same.q.1.recap': 'L = {r}, K = {b}: (LK)* = {ε, rb, rbrb, …} and L*K* = some r’s, then some b’s.', /* he-todo */
     'level.words-same.q.1.why': 'For example rrb, which is only in L*K*, or rbrb, which is only in (LK)*. ε and rb are in both.', /* he-todo */
     'level.words-same.step.2': 'The same L = {r} and K = {b}.', /* he-todo */
     'level.words-same.q.2': 'Are (L ∪ K)* and (L*K*)* the same language?', /* he-todo */
     'level.words-same.q.2.option.0': 'Yes, the same', /* he-todo */
     'level.words-same.q.2.option.1': 'No, they differ', /* he-todo */
-    'level.words-same.q.2.why': 'Both are every word. (L ∪ K)* glues single parrots in any order, and so does (L*K*)*, because r and b are both in L*K*. Trying words can’t show this: you need a reason that covers every word.', /* he-todo */
+    'level.words-same.q.2.why': 'Both are every word. (L ∪ K)* concatenates single parrots in any order, and so does (L*K*)*, because r and b are both in L*K*. Trying words can’t show this: you need a reason that covers every word.', /* he-todo */
     'level.words-same.step.3': 'Now L = {rb} and K = {r}.', /* he-todo */
     'level.words-same.q.3': 'Are (L ∪ K)* and L*K* the same language?', /* he-todo */
     'level.words-same.q.3.option.0': 'Yes, the same', /* he-todo */
@@ -2721,11 +2995,17 @@
     'level.words-same.q.3.why': 'L*K* is some rb’s followed by some r’s, while (L ∪ K)* puts the pieces in any order.', /* he-todo */
     'level.words-same.step.4': 'They differ, so some word is in exactly one of them.', /* he-todo */
     'level.words-same.q.4': 'Give a word that is in exactly one of (L ∪ K)* and L*K*.', /* he-todo */
+    'level.words-same.q.4.recap': 'L = {rb}, K = {r}: (L ∪ K)* puts rb’s and r’s in any order; L*K* has every rb before every r.', /* he-todo */
     'level.words-same.q.4.why': 'For example rrb = r · rb. It is in (L ∪ K)*, but in L*K* every rb comes before every r.', /* he-todo */
     'level.words-same.hints': [ /* he-todo */
       'Try short words first: ε, r, b, rr, rb, br.',
       'One word in one language and not the other proves they differ. To show they are the same, explain why every word of each is in the other.',
-      'Last pair: try a word where an r comes before an rb.',
+    ],
+    'level.words-same.hints.3': [ /* he-todo */
+      'Try a word where an r comes before an rb.',
+    ],
+    'level.words-same.hints.4': [ /* he-todo */
+      'Try a word where an r comes before an rb.',
     ],
 
     'level.long-haul.title': 'The Long Haul', /* he-todo */
@@ -2862,11 +3142,13 @@
     'level.explode-count.hints': [ /* he-todo */
       'Start from the starting set and follow red and blue, writing each new set down.',
       'Counters: after the first parrot, the clones are on exactly one island of each counter.',
-      'Last map: which of A, B, C and D hold a clone depends on which of the last parrots were red.',
+    ],
+    'level.explode-count.hints.3': [ /* he-todo */
+      'Which of A, B, C and D hold a clone depends on which of the last parrots were red.',
     ],
 
     'level.one-ship-big.title': 'One Ship, Big Map', /* he-todo */
-    'level.one-ship-big.goal': 'Redraw the clone map below the editor for a single ship. It finds treasure when the voyage ends with rb, or has an even number of blues. The current from E means a ship on E also has a clone on P.', /* he-todo */
+    'level.one-ship-big.goal': 'Redraw the given clone map for a single ship. It finds treasure when the voyage ends with rb, or has an even number of blues. The current from E means a ship on E also has a clone on P.', /* he-todo */
     'level.one-ship-big.describe': 'The same voyages as the clone map, with one ship.', /* he-todo */
     'level.one-ship-big.island.S0': '', /* he-todo */
     'level.one-ship-big.q.0': 'How many sets does the construction reach on this clone map?', /* he-todo */
@@ -2882,7 +3164,7 @@
     'level.code-to-chart-2.describe': 'Treasure exactly for the voyages this code describes.', /* he-todo */
     'level.code-to-chart-2.island.E': '', /* he-todo */
     'level.code-to-chart-2.hints': [ /* he-todo */
-      'Read the code as pieces glued together in any order: rb*r (a red, any number of blues, a red) or bb.',
+      'Read the code as a concatenation of pieces, in any order: rb*r (a red, any number of blues, a red) or bb.',
       'From the start, a red opens a red pair: on a second island, blues loop until the closing red brings the ship back to the start.',
       'From the start, a blue must be followed by exactly one more blue: a third island with only a blue route back. Three islands and five routes.',
     ],
@@ -2894,7 +3176,7 @@
     'level.code-even-even.island.C': 'Even reds, odd blues', /* he-todo */
     'level.code-even-even.island.D': 'Odd reds, odd blues', /* he-todo */
     'level.code-even-even.hints': [ /* he-todo */
-      'Remove D first. From B, bb leads back to B and br leads to C. Write the same for C.',
+      'Replace D first. From B, bb leads back to B and br leads to C. Write the same for C.',
       'Think in pairs of parrots: rr and bb keep each count even or odd as it was; rb and br change both.',
       'From A back to A: rr or bb; or rb or br, then any number of rr or bb, then rb or br again. Repeat all of it with *.',
     ],
@@ -2912,6 +3194,15 @@
     ],
 
     'level.reg-tricky.title': 'Tricky Ones', /* he-todo */
+    'level.reg-tricky.hints.0': [ /* he-todo */
+      'A limit on n leaves only finitely many voyages.',
+    ],
+    'level.reg-tricky.hints.1': [ /* he-todo */
+      'Compare it with rⁿbⁿ. The same voyages rⁱ work, with the ending’s verdicts swapped.',
+    ],
+    'level.reg-tricky.hints.2': [ /* he-todo */
+      'Write a voyage’s colors in a row and count the changes from red to blue and from blue to red.',
+    ],
     'level.reg-tricky.goal': 'For each treasure, decide whether a map can find it, then prove it. Careful: each one looks like a treasure you already know.', /* he-todo */
     'level.reg-tricky.round.0': 'rⁿbⁿ with n at most 100: n reds, then n blues, for n = 0, 1, …, 100.', /* he-todo */
     'level.reg-tricky.round.0.wrong': 'Think again: n can’t go above 100. How many voyages win?', /* he-todo */
@@ -2930,55 +3221,10 @@
     'level.reg-tricky.round.1.q.1.why': 'rⁱbⁱ has as many reds as blues, so it doesn’t win; rʲbⁱ has j ≠ i, so it wins. The ending loses after rⁱ and wins after rʲ: that still tells them apart.', /* he-todo */
     'level.reg-tricky.round.2': 'As many rb’s as br’s in the voyage: rbbr has one of each, and so does rbr; rb has one rb and no br.', /* he-todo */
     'level.reg-tricky.roundDone.2': 'Each change of color adds one rb or one br, and they take turns. So the counts are equal exactly when the voyage starts and ends with the same parrot, or is empty.', /* he-todo */
-    'level.reg-tricky.hints': [ /* he-todo */
-      'First treasure: a limit on n leaves only finitely many voyages.',
-      'Second: compare it with rⁿbⁿ. The same voyages rⁱ work, with the ending’s verdicts swapped.',
-      'Third: write a voyage’s colors in a row and count the changes from red to blue and from blue to red.',
-    ],
 
-    'level.council-three.title': 'Three Conditions', /* he-todo */
-    'level.council-three.goal': 'The shelf (📋 Copy a map) holds maps for L (ends with rb), K (has rr somewhere) and M (an even number of b’s). Build a map for the voyages that end with rb, never have rr, and have an even number of b’s. Use 🧩 Add block: a box whose voyages are given by a formula over L, K and M, built with the constructions you proved.', /* he-todo */
-    'level.council-three.describe': 'Treasure exactly for the voyages that end with rb, have no rr and have an even number of b’s.', /* he-todo */
-    'level.council-three.hints': [ /* he-todo */
-      'Each condition is one of the maps, or the opposite of one.',
-      '“Never has rr” is the complement of K.',
-      'One block is enough: L∩Kᶜ∩M.',
-    ],
-    'level.council-one.title': 'Exactly One Captain', /* he-todo */
-    'level.council-one.goal': 'L is “ends with rb” and K is “has rr somewhere”. Build a map for the voyages that exactly one of the two captains accepts: in L but not in K, or in K but not in L.', /* he-todo */
-    'level.council-one.describe': 'Treasure exactly for the voyages in exactly one of L and K.', /* he-todo */
-    'level.council-one.hints': [ /* he-todo */
-      '“In L but not in K” is L∩Kᶜ.',
-      'Join the two cases with ∪.',
-      'One block: (L∩Kᶜ)∪(Lᶜ∩K).',
-    ],
-    'level.council-own.title': 'A Piece of Your Own', /* he-todo */
-    'level.council-own.goal': 'The shelf has only L, “ends with rb”. Build a map for the voyages that start with b and end with rb. The map for “starts with b” isn’t on the shelf: draw it, select it and 💾 save it as a map, then use it in a block.', /* he-todo */
-    'level.council-own.describe': 'Treasure exactly for the voyages that start with b and end with rb.', /* he-todo */
-    'level.council-own.hints': [ /* he-todo */
-      'First draw a small map for “starts with b” (two islands are enough), select its islands and 💾 Save as a map.',
-      'Your saved map is now on the shelf, so a block’s formula can name it. Make the block the starting island, then delete the islands you drew.',
-      'One block: L ∩ your map.',
-    ],
-    'level.glue-master.title': 'The Master Shipwright', /* he-todo */
-    'level.glue-master.goal': 'The shelf holds L = {rb}, K = {b}, M = {r} and N, “has bb somewhere”. Build a map for the Shipwright’s voyages, (L ∪ K)*M, but only those that never have two b’s in a row.', /* he-todo */
-    'level.glue-master.describe': 'Treasure exactly for the voyages of (L ∪ K)*M with no bb.', /* he-todo */
-    'level.glue-master.hints': [ /* he-todo */
-      'Write the Shipwright’s voyages as a formula first: (L∪K)*M.',
-      '“Never bb” is the complement of N.',
-      'One block: ((L∪K)*M)∩Nᶜ.',
-    ],
-    'level.glue-block-then.title': 'A Block, Then One More', /* he-todo */
-    'level.glue-block-then.goal': 'L is “an even number of b’s” and K is “ends with rb”. Build a map for the voyages that are in both L and K, followed by exactly one more parrot of either color. Parrot letters can’t be written in a formula yet, so the last parrot needs islands of your own.', /* he-todo */
-    'level.glue-block-then.describe': 'Treasure exactly for a voyage of L ∩ K followed by one more parrot.', /* he-todo */
-    'level.glue-block-then.hints': [ /* he-todo */
-      'A block for L∩K, then a sea current out of it to an island of your own: only currents leave a block.',
-      'Switch the block’s own treasure off: a voyage of L∩K alone doesn’t win.',
-      'From your island, a red route and a blue route to a treasure island.',
-    ],
 
     'level.code-read.title': 'Read the Code', /* he-todo */
-    'level.code-read.goal': 'Sort the voyages of each round: does the code describe the voyage, or not?', /* he-todo */
+    'level.code-read.goal': 'In each round, click every voyage the code describes.', /* he-todo */
     'level.code-read.round.0': 'Which voyages does r(r∪b)* describe?', /* he-todo */
     'level.code-read.round.1': 'Which voyages does (r∪b)*b describe?', /* he-todo */
     'level.code-read.round.2': 'Which voyages does b*rb* describe?', /* he-todo */
@@ -2991,7 +3237,7 @@
     ],
 
     'level.code-precedence.title': 'Which Comes First?', /* he-todo */
-    'level.code-precedence.goal': 'Without brackets, parrot code has an order: first the star, then parrots one after another, and ∪ last. So rb* means r(b*), not (rb)*. Sort the voyages of each code.', /* he-todo */
+    'level.code-precedence.goal': 'Without brackets, parrot code has an order: first the star, then parrots one after another, and ∪ last. So rb* means r(b*), not (rb)*. In each round, click every voyage the code describes.', /* he-todo */
     'level.code-precedence.round.0': 'Which voyages does rb* describe?', /* he-todo */
     'level.code-precedence.round.1': 'Which voyages does (rb)* describe?', /* he-todo */
     'level.code-precedence.round.2': 'Which voyages does r∪bg describe?', /* he-todo */
@@ -3004,39 +3250,7 @@
       'The star belongs only to the parrot (or bracket) just before it.',
       '∪ splits the whole code in two, unless brackets say otherwise.',
     ],
-    'level.elim-lesson.title': 'Routes with Code', /* he-todo */
-    'level.elim-lesson.goal': 'Learn how removing an island turns part of a map into code: read the step and answer its question.', /* he-todo */
-    'level.elim-lesson.island.P': 'P', /* he-todo */
-    'level.elim-lesson.island.X': 'X', /* he-todo */
-    'level.elim-lesson.island.Q': 'Q', /* he-todo */
-    'level.elim-lesson.step.0': [ /* he-todo */
-      'A route can carry parrot code instead of one parrot: a ship may take it with any voyage the code describes.',
-      'Then any island X can be removed. Every way through X becomes one route: the way in, then X’s loop any number of times (a star), then the way out. If a route already joined the same two islands, join both codes with ∪.',
-      'Here X is removed: in r, the loop b*, out r. That gives one route from P to Q with the code rb*r.',
-    ],
-    'level.elim-lesson.q.0': 'If X had no loop, which code would replace it?', /* he-todo */
-    'level.elim-lesson.q.0.map.0': 'Before', /* he-todo */
-    'level.elim-lesson.q.0.map.1': 'After: X removed', /* he-todo */
-    'level.elim-lesson.q.0.why': 'rr: in, then straight out. The star in rb*r comes from the loop; with no loop, there is nothing to repeat.', /* he-todo */
-    'level.elim-lesson.hints': [ /* he-todo */
-      'Without the loop, a ship through X takes only the way in and the way out.',
-    ],
 
-    'level.code-eliminate.title': 'Remove an Island', /* he-todo */
-    'level.code-eliminate.goal': 'Remove the island with the dashed ring. Write the code of the one route that replaces it.', /* he-todo */
-    'level.code-eliminate.island.P': 'P', /* he-todo */
-    'level.code-eliminate.island.X': 'X', /* he-todo */
-    'level.code-eliminate.island.Q': 'Q', /* he-todo */
-    'level.code-eliminate.round.0': 'There is already a red route from P to Q.', /* he-todo */
-    'level.code-eliminate.round.1': 'X has a red loop and a blue loop, and the way out is green.', /* he-todo */
-    'level.code-eliminate.roundDone.0': 'In (b), the loop any number of times (r*), out (b): br*b. Or the old route r. Together: br*b∪r.', /* he-todo */
-    'level.code-eliminate.roundDone.1': 'In (r), then any number of loops, each red or blue ((r∪b)*), then out (g): r(r∪b)*g.', /* he-todo */
-    'level.code-eliminate.hints': [ /* he-todo */
-      'Into X is blue, X loops on red, out of X is blue.',
-      'The loop can be sailed any number of times: a star.',
-      'The old red route from P to Q is another way: join it with ∪.',
-      'In round 2, each time round a loop is red or blue: (r∪b), any number of times.',
-    ],
 
     'level.code-no-rr.title': 'No Two Reds', /* he-todo */
     'level.code-no-rr.goal': 'This map finds treasure as long as two red parrots never squawk in a row. Write its parrot code. It is easier to describe the voyages that lose: Aᶜ means every voyage except those of A.', /* he-todo */
@@ -3046,6 +3260,108 @@
       'The losing voyages have rr somewhere: (r∪b)*rr(r∪b)*.',
       'Aᶜ means every voyage except those of A.',
       '((r∪b)*rr(r∪b)*)ᶜ. Bonus: can you write it without ᶜ?',
+    ],
+    'level.code-maps.title': 'Code Maps', /* he-todo */
+    'level.code-maps.goal': 'Learn what a code map is, and how to replace one of its islands: read each step and answer its question.', /* he-todo */
+    'level.code-maps.island.S': '', /* he-todo */
+    'level.code-maps.island.Q': '', /* he-todo */
+    'level.code-maps.island.F': '', /* he-todo */
+    'level.code-maps.step.0': [ /* he-todo */
+      'A code map is a clone map whose routes carry parrot code instead of one parrot. A ship follows a route by reading a piece of the voyage that the route’s code describes.',
+      'A voyage wins if there is a path from the start to treasure, route by route, and the voyage can be cut into pieces, one for each route of the path, each described by its route’s code. In CS terms a code map is a generalized NFA.',
+    ],
+    'level.code-maps.q.0': 'Pick every voyage that wins on this code map.', /* he-todo */
+    'level.code-maps.q.0.why': 'rbbr = rbb · r, rr = r · r and rbb = rb · b: a piece for rb* (a red, then any number of blues), then one parrot for r∪b. The voyage r leaves no piece for the second route, rbrb would need rbr to be described by rb*, and br doesn’t start with red.', /* he-todo */
+    'level.code-maps.step.1': [ /* he-todo */
+      'Replacing an island q that is neither the start nor a treasure island makes a smaller code map that wins exactly the same voyages.',
+      'For every island p with a route into q (code R₁) and every island s with a route out of q (code R₃), p = s included, the route from p to s gets the code R₁R₂*R₃, where R₂ is q’s loop (with no loop, R₂* is just ε). If a route R₄ already went from p to s, the two are joined: R₁R₂*R₃ ∪ R₄. Then q and all its routes are taken off the map.',
+    ],
+    'level.code-maps.q.1': 'Define the new route from p to s when island q is replaced.', /* he-todo */
+    'level.code-maps.q.1.part.0': 'The voyages from p through q to s', /* he-todo */
+    'level.code-maps.q.1.part.0.option.0': 'R₁R₂*R₃', /* he-todo */
+    'level.code-maps.q.1.part.0.option.1': 'R₁R₂R₃', /* he-todo */
+    'level.code-maps.q.1.part.0.option.2': 'R₁R₃', /* he-todo */
+    'level.code-maps.q.1.part.1': 'With the route R₄ already from p to s', /* he-todo */
+    'level.code-maps.q.1.part.1.option.0': 'R₁R₂*R₃ ∪ R₄', /* he-todo */
+    'level.code-maps.q.1.part.1.option.1': 'R₁R₂*R₃R₄', /* he-todo */
+    'level.code-maps.q.1.part.1.option.2': 'R₁R₂*R₃: R₄ is dropped', /* he-todo */
+    'level.code-maps.q.1.part.2': 'Which pairs (p, s) get a new route', /* he-todo */
+    'level.code-maps.q.1.part.2.option.0': 'Every p with a route into q and every s with a route out of q, p = s included', /* he-todo */
+    'level.code-maps.q.1.part.2.option.1': 'Only the start and the treasure island', /* he-todo */
+    'level.code-maps.q.1.part.2.option.2': 'Only pairs with p ≠ s', /* he-todo */
+    'level.code-maps.q.1.why': 'A ship passes through q by coming in once (R₁), looping any number of times (R₂*), and leaving once (R₃). The old route from p to s still works, so it is joined with ∪. When p = s, the new route is a loop on p.', /* he-todo */
+    'level.code-maps.step.2': 'Now replace island q on this map. Its routes carry single parrots, and a single parrot is parrot code too.', /* he-todo */
+    'level.code-maps.q.2': 'Which code goes on the new route from p to s?', /* he-todo */
+    'level.code-maps.q.2.why': 'In r, the loop b any number of times, out r: rb*r. The blue route from p to s was already there, so it is joined: rb*r ∪ b. Without the star, voyages that loop twice are lost; without ∪ b, the old route is lost.', /* he-todo */
+    'level.code-maps.step.3': 'Why does replacing never change which voyages win? Prove it for any code map, and any island q that is neither the start nor a treasure island.', /* he-todo */
+    'level.code-maps.q.3': 'Prove that replacing q keeps the language. Build the proof; two lines don’t belong.', /* he-todo */
+    'level.code-maps.q.3.step.0': 'Take a voyage w that wins on the code map before replacing, and a path for it.', /* he-todo */
+    'level.code-maps.q.3.step.1': 'Each time the path enters q, it comes from some p by R₁, loops at q by R₂ any number of times, and leaves to some s by R₃.', /* he-todo */
+    'level.code-maps.q.3.step.2': 'That stretch of w is described by R₁R₂*R₃, so the new route from p to s covers it. The rest of the path is unchanged, so w still wins.', /* he-todo */
+    'level.code-maps.q.3.step.3': 'Conversely, a piece described by R₁R₂*R₃ on a new route splits into pieces for p → q, the loops and q → s, so every voyage that wins after replacing won before.', /* he-todo */
+    'level.code-maps.q.3.step.4': 'So replacing q keeps the language.', /* he-todo */
+    'level.code-maps.q.3.step.5': 'Replacing q deletes the paths through q, so fewer voyages win.', /* he-todo */
+    'level.code-maps.q.3.step.6': 'A stretch through q is described by R₁R₃: the loop adds nothing new.', /* he-todo */
+    'level.code-maps.q.3.why': 'Every visit to q is one stretch: in, loops, out. The new routes describe exactly those stretches, and nothing else changes. This lemma does the work in the next level: replacing the islands one at a time turns any map into parrot code.', /* he-todo */
+    'level.code-maps.hints.0': [ /* he-todo */
+      'Cut the voyage into two pieces: the first for rb*, the second for r∪b.',
+    ],
+    'level.code-maps.hints.1': [ /* he-todo */
+      'How can a ship pass through q? In once, around the loop any number of times, out once.',
+    ],
+    'level.code-maps.hints.2': [ /* he-todo */
+      'Find the route in, the loop and the route out. Then look for a route that already joins p and s.',
+    ],
+    'level.code-maps.hints.3': [ /* he-todo */
+      'Start from a voyage that wins before replacing, and follow its path.',
+      'The other direction starts from a piece on a new route.',
+    ],
+    'level.kleene-lesson.title': 'Kleene’s Theorem', /* he-todo */
+    'level.kleene-lesson.goal': 'Prove Kleene’s theorem: a language has a map exactly when it has parrot code. Then prove that ∩ and ᶜ add no power.', /* he-todo */
+    'level.kleene-lesson.step.0': [ /* he-todo */
+      'Kleene’s theorem: a language is regular if and only if some parrot code describes it. It has two directions: every code has a map, and every map has a code.',
+      'First, code → map. Chapter 9 built maps for union, concatenation and star, and every code is built from single parrots with exactly these operations.',
+    ],
+    'level.kleene-lesson.q.0': 'Prove that every parrot code R has a map. Build the proof; two lines don’t belong.', /* he-todo */
+    'level.kleene-lesson.q.0.step.0': 'Claim: every parrot code R has a clone map N with L(N) = L(R). Proof by induction on how R is built.', /* he-todo */
+    'level.kleene-lesson.q.0.step.1': 'Base: ∅, ε and a single parrot σ each have a map with at most 2 islands.', /* he-todo */
+    'level.kleene-lesson.q.0.step.2': 'Step: if R is S ∪ T, ST or S*, then S and T are shorter codes, so by induction they have maps.', /* he-todo */
+    'level.kleene-lesson.q.0.step.3': 'The union, concatenation and star constructions of chapter 9 build a map for R from those maps.', /* he-todo */
+    'level.kleene-lesson.q.0.step.4': 'By chapter 8 that clone map has a one-ship map, so L(R) is regular.', /* he-todo */
+    'level.kleene-lesson.q.0.step.5': 'A code describes finitely many voyages, so the map can list them.', /* he-todo */
+    'level.kleene-lesson.q.0.step.6': 'Build one branch of the map for each voyage of R.', /* he-todo */
+    'level.kleene-lesson.q.0.why': 'The induction follows how the code is built: single parrots first, then ∪, concatenation and star, each one a construction of chapter 9. In CS this is Thompson’s construction. Codes like r* describe infinitely many voyages, so listing them could never work.', /* he-todo */
+    'level.kleene-lesson.step.1': [ /* he-todo */
+      'Now map → code, with code maps and the replacing lemma of the last level.',
+      'A new start and a new treasure island make sure that neither is ever replaced, so that in the end one route is left between them.',
+    ],
+    'level.kleene-lesson.q.1': 'Prove that every DFA M has parrot code. Build the proof; two lines don’t belong.', /* he-todo */
+    'level.kleene-lesson.q.1.step.0': 'Make M a code map: each route keeps its parrot as its code, and two routes between the same islands are joined with ∪.', /* he-todo */
+    'level.kleene-lesson.q.1.step.1': 'Add a new start with an ε-route to the old start, and a new treasure island with ε-routes from the old treasure islands, which lose their treasure. The language stays the same.', /* he-todo */
+    'level.kleene-lesson.q.1.step.2': 'Replace the old islands one at a time. By the lemma, each replacement keeps the language.', /* he-todo */
+    'level.kleene-lesson.q.1.step.3': 'Only the new start and the new treasure are left. No route enters the start and none leaves the treasure, so there is at most one route between them.', /* he-todo */
+    'level.kleene-lesson.q.1.step.4': 'Its code describes L(M), or ∅ if there is no route.', /* he-todo */
+    'level.kleene-lesson.q.1.step.5': 'The order of replacing changes the language.', /* he-todo */
+    'level.kleene-lesson.q.1.step.6': 'Replace the new start and the new treasure too: the last loop is the code.', /* he-todo */
+    'level.kleene-lesson.q.1.why': 'The lemma does all the work: each replacement keeps the language, so the code on the last route describes L(M). Another order of replacing gives code that looks different but describes the same voyages. With the first proof: maps and parrot code describe exactly the same languages, the regular languages.', /* he-todo */
+    'level.kleene-lesson.step.2': 'No Two Reds used ᶜ, and parrot code may also use ∩. Can they describe voyages that no map can?', /* he-todo */
+    'level.kleene-lesson.q.2': 'Prove that every code with ∩ and ᶜ describes a regular language, which also has code without them. Two lines don’t belong.', /* he-todo */
+    'level.kleene-lesson.q.2.step.0': 'Take a code that may use ∩ and ᶜ. Proof by induction on how it is built: its parts are shorter codes.', /* he-todo */
+    'level.kleene-lesson.q.2.step.1': 'By induction, each part has a map, so its language is regular.', /* he-todo */
+    'level.kleene-lesson.q.2.step.2': 'The product (chapter 6) gives a map for L(R) ∩ L(S), and swapping the treasure on a complete map gives one for L(R)ᶜ; ∪, concatenation and star are built as in the first proof.', /* he-todo */
+    'level.kleene-lesson.q.2.step.3': 'So the code’s language is regular, and by map → code, some code without ∩ and ᶜ describes it too.', /* he-todo */
+    'level.kleene-lesson.q.2.step.4': '∩ and ᶜ can’t be built with currents, so they add power.', /* he-todo */
+    'level.kleene-lesson.q.2.step.5': 'Rᶜ is R with every parrot color swapped.', /* he-todo */
+    'level.kleene-lesson.q.2.why': 'Closure under ∩ and complement (chapter 6) turns each ∩ and ᶜ into a map, and map → code turns that map back into classic code. So ∩ and ᶜ make codes shorter, never more powerful.', /* he-todo */
+    'level.kleene-lesson.hints.0': [ /* he-todo */
+      'Start with the claim, then the base cases.',
+    ],
+    'level.kleene-lesson.hints.1': [ /* he-todo */
+      'First make room: a new start and a new treasure island.',
+      'Then use the replacing lemma once for every old island.',
+    ],
+    'level.kleene-lesson.hints.2': [ /* he-todo */
+      'Induction on the code again: the new cases are ∩ and ᶜ.',
     ],
 
     'level.twins.title': 'Twin Islands', /* he-todo */
@@ -3088,6 +3404,45 @@
     'level.witness-rb.hints': [ /* he-todo */
       'Think about what a map must remember: nothing useful yet, “last parrot was red”, or “just ended with rb”.',
       'One voyage for each: ε, r and rb.',
+    ],
+    'level.same-future.title': 'Same Future', /* he-todo */
+    'level.same-future.goal': 'Learn when two voyages have the same future, and how that alone decides the smallest map: read each step and answer its question.', /* he-todo */
+    'level.same-future.step.0': [ /* he-todo */
+      'So far, islands were told apart. The same works for voyages, with no map at all. Two voyages x and y have the same future for a language L when no ending tells them apart: for every ending z, xz ∈ L exactly when yz ∈ L.',
+      'In CS this is written x ≡_L y, and the voyages split into classes: groups of voyages with the same future.',
+    ],
+    'level.same-future.q.0': 'L is the voyages that end with r. Pick every voyage with the same future as r: x ≡_L r.', /* he-todo */
+    'level.same-future.q.0.why': 'rr, br and rbr end with r, like r: after any ending z, xz ends with r exactly when rz does. ε, b and rb don’t end with r, and the empty ending tells them apart from r. So ≡_L has two classes here: the voyages that end with r, and the others.', /* he-todo */
+    'level.same-future.step.1': 'Each class is one fact worth remembering about the voyage so far.', /* he-todo */
+    'level.same-future.q.1': 'L is the voyages whose number of red parrots is divisible by 3. How many classes does ≡_L have?', /* he-todo */
+    'level.same-future.q.1.why': '3: the number of reds so far, counted modulo 3. Voyages with the same remainder have the same future, and an ending of 1 or 2 reds tells different remainders apart.', /* he-todo */
+    'level.same-future.step.2': 'If ≡_L has finitely many classes, they make a map by themselves: one island per class. Define it, writing [x] for the class of x.', /* he-todo */
+    'level.same-future.q.2': 'Define the class map of L.', /* he-todo */
+    'level.same-future.q.2.part.0': 'Islands', /* he-todo */
+    'level.same-future.q.2.part.0.option.0': 'One per class', /* he-todo */
+    'level.same-future.q.2.part.0.option.1': 'One per voyage', /* he-todo */
+    'level.same-future.q.2.part.0.option.2': 'One per voyage of length at most 3', /* he-todo */
+    'level.same-future.q.2.part.1': 'Start', /* he-todo */
+    'level.same-future.q.2.part.1.option.0': '[ε], the class of the empty voyage', /* he-todo */
+    'level.same-future.q.2.part.1.option.1': 'The class of some voyage of L', /* he-todo */
+    'level.same-future.q.2.part.1.option.2': 'Every class', /* he-todo */
+    'level.same-future.q.2.part.2': 'Route of color σ from [x]', /* he-todo */
+    'level.same-future.q.2.part.2.option.0': 'To [xσ]', /* he-todo */
+    'level.same-future.q.2.part.2.option.1': 'To [σx]', /* he-todo */
+    'level.same-future.q.2.part.2.option.2': 'Back to [x]', /* he-todo */
+    'level.same-future.q.2.part.3': 'Treasure', /* he-todo */
+    'level.same-future.q.2.part.3.option.0': 'On the classes of voyages in L', /* he-todo */
+    'level.same-future.q.2.part.3.option.1': 'On every class except [ε]', /* he-todo */
+    'level.same-future.q.2.part.3.option.2': 'Only on [ε]', /* he-todo */
+    'level.same-future.q.2.why': 'The routes are well defined: if x ≡_L y, then xσ ≡_L yσ. After a voyage w the ship is on [w], and [w] has treasure exactly when w ∈ L, so the map is right. This is the Myhill–Nerode theorem: L is regular exactly when ≡_L has finitely many classes, and then the class map is the smallest map for L.', /* he-todo */
+    'level.same-future.hints.0': [ /* he-todo */
+      'Try the empty ending first, then an ending of one parrot.',
+    ],
+    'level.same-future.hints.1': [ /* he-todo */
+      'What is all a map needs to remember about the reds so far?',
+    ],
+    'level.same-future.hints.2': [ /* he-todo */
+      'After the voyage x and one more parrot σ, the voyage so far is xσ.',
     ],
 
     'level.witness-third.title': 'No Smaller Map', /* he-todo */
@@ -3137,58 +3492,96 @@
     'level.runs-out.step.4': 'The map was any map, of any size n. So no map finds rⁿbⁿ: the language is not regular.', /* he-todo */
     'level.runs-out.q.4': 'The legend’s treasure: as many reds as blues, in any order. Which pair of voyages shows that a map for it is wrong, if rⁱ and rʲ end on the same island?', /* he-todo */
     'level.runs-out.q.4.why': 'rⁱbⁱ has as many reds as blues and rʲbⁱ doesn’t, so the same proof works: no map finds the legend’s treasure either.', /* he-todo */
+    'level.runs-out.step.5': 'Now put the whole proof together, for a map of any size.', /* he-todo */
+    'level.runs-out.q.5': 'Prove that no map finds rⁿbⁿ. Build the proof; two lines don’t belong.', /* he-todo */
+    'level.runs-out.q.5.step.0': 'Suppose a map with n islands finds rⁿbⁿ.', /* he-todo */
+    'level.runs-out.q.5.step.1': 'Sail the n + 1 voyages r⁰, r¹, …, rⁿ on it.', /* he-todo */
+    'level.runs-out.q.5.step.2': 'There are more voyages than islands, so two of them, rⁱ and rʲ with i < j, end on the same island (pigeonhole).', /* he-todo */
+    'level.runs-out.q.5.step.3': 'From that island, the ending bⁱ leads to one island, so rⁱbⁱ and rʲbⁱ get the same result.', /* he-todo */
+    'level.runs-out.q.5.step.4': 'But rⁱbⁱ must win and rʲbⁱ must not: the map is wrong. So no map finds rⁿbⁿ.', /* he-todo */
+    'level.runs-out.q.5.step.5': 'Each voyage rⁱ ends on its own island, one island for each i.', /* he-todo */
+    'level.runs-out.q.5.step.6': 'Try maps with 1, 2 and 3 islands: none of them works, so no map finds rⁿbⁿ.', /* he-todo */
+    'level.runs-out.q.5.why': 'More voyages than islands, so two share an island, and one ending tells them apart. Checking small maps proves nothing about bigger ones: the proof works because n is any number.', /* he-todo */
     'level.runs-out.hints': [ /* he-todo */
       'There are more voyages than islands.',
       'Voyages that end on the same island get the same result after the same ending.',
     ],
-    'level.pump-lesson.title': 'A Loop on the Way', /* he-todo */
-    'level.pump-lesson.goal': 'Learn the pumping lemma, another way to prove that no map finds a treasure: read each step and answer its question.', /* he-todo */
+    'level.pump-lesson.title': 'The Pumping Lemma', /* he-todo */
+    'level.pump-lesson.goal': 'Learn the pumping lemma, why it holds, and how to use it to prove that no map finds a treasure: read each step and answer its question.', /* he-todo */
     'level.pump-lesson.island.A': 'A', /* he-todo */
     'level.pump-lesson.island.B': 'B', /* he-todo */
     'level.pump-lesson.island.C': 'C', /* he-todo */
     'level.pump-lesson.island.D': 'D', /* he-todo */
-    'level.pump-lesson.step.0': 'Here is a map with 4 islands, and a winning voyage longer than that: rbrbb.', /* he-todo */
-    'level.pump-lesson.q.0': 'Sail rbrbb. Click an island where the ship stops twice.', /* he-todo */
-    'level.pump-lesson.q.0.why': 'The ship stops on A, B, C, B, C, D: six stops, four islands.', /* he-todo */
-    'level.pump-lesson.step.1': 'Between its two stops on B, the ship sails b, then r: a loop, y = br. So rbrbb = xyz, with x = r, y = br and z = bb.', /* he-todo */
-    'level.pump-lesson.q.1': 'Which of these voyages win?', /* he-todo */
-    'level.pump-lesson.q.1.why': 'Skipping the loop (xz = rbb) or sailing it again (xyyz = rbrbrbb) still ends on treasure. In general, xyⁱz wins for every i = 0, 1, 2, …', /* he-todo */
-    'level.pump-lesson.step.2': [ /* he-todo */
-      'Now any map with p islands, and a winning voyage w with at least p parrots.',
-      'Count the ship’s stops during the first p parrots, the starting island included.',
+    'level.pump-lesson.step.0': [ /* he-todo */
+      'The pumping lemma: if a language L is regular, there is a number p, a pumping length, such that every voyage w ∈ L with at least p parrots can be split as w = xyz, where xy has at most p parrots, y is not empty, and xyⁱz ∈ L for every i = 0, 1, 2, …',
+      'Every regular language has a pumping length: the number of islands of any map for it is one, as this lesson proves. But the converse fails: some languages have a pumping length and still no map.',
     ],
-    'level.pump-lesson.q.2': 'Why must the ship stop on some island twice during the first p parrots?', /* he-todo */
-    'level.pump-lesson.q.2.option.0': 'It makes p+1 stops, and there are only p islands', /* he-todo */
-    'level.pump-lesson.q.2.option.1': 'Because w wins', /* he-todo */
-    'level.pump-lesson.q.2.option.2': 'Because every map has a loop', /* he-todo */
-    'level.pump-lesson.q.2.option.3': 'Because every island has a route of each color', /* he-todo */
-    'level.pump-lesson.q.2.why': 'The pigeonhole principle once more.', /* he-todo */
-    'level.pump-lesson.step.3': [ /* he-todo */
-      'So w = xyz, where y is the loop: xy has at most p parrots, and y is not empty. Then xyⁱz wins for every i = 0, 1, 2, … This is the pumping lemma, and p is the pumping length.',
-      'Turned around, it can prove that no map finds a treasure.',
+    'level.pump-lesson.q.0': 'This map has 4 islands. Pick every number that is a pumping length for its language.', /* he-todo */
+    'level.pump-lesson.q.0.why': '4, the number of islands, works (the proof below shows why), and so does every larger number. 3 doesn’t: rbb has 3 parrots, its ship visits 4 different islands, and no allowed split of it can be pumped. 2 fails for the same voyage.', /* he-todo */
+    'level.pump-lesson.step.1': 'Here is the lemma at work on this map: a winning voyage with at least 4 parrots, rbrbb.', /* he-todo */
+    'level.pump-lesson.q.1': 'Sail rbrbb. Click an island where the ship stops twice.', /* he-todo */
+    'level.pump-lesson.q.1.why': 'The ship stops on A, B, C, B, C, D: six stops, four islands.', /* he-todo */
+    'level.pump-lesson.step.2': 'Between its two stops on B, the ship sails b, then r: a loop, y = br. So rbrbb = xyz, with x = r, y = br and z = bb.', /* he-todo */
+    'level.pump-lesson.q.2': 'Which of these voyages win?', /* he-todo */
+    'level.pump-lesson.q.2.why': 'Skipping the loop (xz = rbb) or sailing it again (xyyz = rbrbrbb) still ends on treasure. In general, xyⁱz wins for every i = 0, 1, 2, …', /* he-todo */
+    'level.pump-lesson.step.3': 'Why does this work on every map? Prove the lemma.', /* he-todo */
+    'level.pump-lesson.q.3': 'Prove the pumping lemma for a regular language L. Build the proof; two lines don’t belong.', /* he-todo */
+    'level.pump-lesson.q.3.step.0': 'Let M be a DFA for L with p states, and w ∈ L with at least p parrots.', /* he-todo */
+    'level.pump-lesson.q.3.step.1': 'During the first p parrots the ship makes p + 1 stops, the start included, so it stops on some island twice (pigeonhole).', /* he-todo */
+    'level.pump-lesson.q.3.step.2': 'Let x be the voyage up to the first of those stops, y the part between them, and z the rest: xy has at most p parrots, and y is not empty.', /* he-todo */
+    'level.pump-lesson.q.3.step.3': 'y leads from that island back to itself, so the ship can sail y any number of times, or skip it, and still end where w ended.', /* he-todo */
+    'level.pump-lesson.q.3.step.4': 'So xyⁱz ∈ L for every i ≥ 0: the number of states is a pumping length for L.', /* he-todo */
+    'level.pump-lesson.q.3.step.5': 'w wins, so every part of w wins too.', /* he-todo */
+    'level.pump-lesson.q.3.step.6': 'y can be anywhere in w, as long as it isn’t empty.', /* he-todo */
+    'level.pump-lesson.q.3.why': 'The loop comes from the pigeonhole within the first p parrots, which is why xy has at most p parrots. It says nothing about parts of w on their own, and y can’t be just anywhere: it is a loop the ship really sails.', /* he-todo */
+    'level.pump-lesson.step.4': 'Turned around, the lemma proves that a language is not regular: suppose it were, and contradict the lemma. Define such a proof, part by part.', /* he-todo */
+    'level.pump-lesson.q.4': 'Define a pumping proof that L is not regular.', /* he-todo */
+    'level.pump-lesson.q.4.part.0': 'p', /* he-todo */
+    'level.pump-lesson.q.4.part.0.option.0': 'Any p: the proof must work for every pumping length', /* he-todo */
+    'level.pump-lesson.q.4.part.0.option.1': 'A p you choose', /* he-todo */
+    'level.pump-lesson.q.4.part.0.option.2': 'The number of voyages in L', /* he-todo */
+    'level.pump-lesson.q.4.part.1': 'w', /* he-todo */
+    'level.pump-lesson.q.4.part.1.option.0': 'A voyage of L with at least p parrots, which you choose', /* he-todo */
+    'level.pump-lesson.q.4.part.1.option.1': 'Any voyage', /* he-todo */
+    'level.pump-lesson.q.4.part.1.option.2': 'A voyage not in L', /* he-todo */
+    'level.pump-lesson.q.4.part.2': 'The split w = xyz', /* he-todo */
+    'level.pump-lesson.q.4.part.2.option.0': 'Every split where xy has at most p parrots and y is not empty', /* he-todo */
+    'level.pump-lesson.q.4.part.2.option.1': 'A split you choose', /* he-todo */
+    'level.pump-lesson.q.4.part.2.option.2': 'Only the split in the middle', /* he-todo */
+    'level.pump-lesson.q.4.part.3': 'i', /* he-todo */
+    'level.pump-lesson.q.4.part.3.option.0': 'One i you choose, which may depend on the split', /* he-todo */
+    'level.pump-lesson.q.4.part.3.option.1': 'Every i ≥ 0', /* he-todo */
+    'level.pump-lesson.q.4.part.3.option.2': 'Always i = 2', /* he-todo */
+    'level.pump-lesson.q.4.why': 'The lemma promises a split for every long voyage of L, but doesn’t say which, and its p is unknown. So p and the split are given to you, any of them, and you choose w and i. If xyⁱz ∉ L for one i, the lemma is contradicted: L is not regular.', /* he-todo */
+    'level.pump-lesson.step.5': 'You try a voyage w, and find a split that can’t be broken: every xyⁱz wins.', /* he-todo */
+    'level.pump-lesson.q.5': 'What does that prove?', /* he-todo */
+    'level.pump-lesson.q.5.option.0': 'Nothing: another w may work, or the treasure may have a map', /* he-todo */
+    'level.pump-lesson.q.5.option.1': 'The treasure has a map', /* he-todo */
+    'level.pump-lesson.q.5.option.2': 'The treasure has no map', /* he-todo */
+    'level.pump-lesson.q.5.option.3': 'p was too small', /* he-todo */
+    'level.pump-lesson.q.5.why': 'Only a voyage that breaks every split proves something. Some treasures with no map even pass the pumping lemma, so a failed attempt never proves that a map exists.', /* he-todo */
+    'level.pump-lesson.hints.0': [ /* he-todo */
+      'Try the shortest winning voyage, rbb.',
     ],
-    'level.pump-lesson.q.3': 'Put the steps of such a proof in order.', /* he-todo */
-    'level.pump-lesson.q.3.step.0': 'Suppose a map with p islands finds the treasure.', /* he-todo */
-    'level.pump-lesson.q.3.step.1': 'Choose a winning voyage w with at least p parrots.', /* he-todo */
-    'level.pump-lesson.q.3.step.2': 'Take any split w = xyz where xy has at most p parrots and y is not empty.', /* he-todo */
-    'level.pump-lesson.q.3.step.3': 'Find an i for which xyⁱz doesn’t win.', /* he-todo */
-    'level.pump-lesson.q.3.step.4': 'The map wins xyⁱz all the same, so it is wrong: no map finds the treasure.', /* he-todo */
-    'level.pump-lesson.q.3.why': 'You choose w and i, but not the split: the proof must work for every split.', /* he-todo */
-    'level.pump-lesson.step.4': 'You try a voyage w, and find a split that can’t be broken: every xyⁱz wins.', /* he-todo */
-    'level.pump-lesson.q.4': 'What does that prove?', /* he-todo */
-    'level.pump-lesson.q.4.option.0': 'Nothing: another w may work, or the treasure may have a map', /* he-todo */
-    'level.pump-lesson.q.4.option.1': 'The treasure has a map', /* he-todo */
-    'level.pump-lesson.q.4.option.2': 'The treasure has no map', /* he-todo */
-    'level.pump-lesson.q.4.option.3': 'p was too small', /* he-todo */
-    'level.pump-lesson.q.4.why': 'Only a voyage that breaks every split proves something. Some treasures with no map even pass the pumping lemma, so a failed attempt never proves that a map exists.', /* he-todo */
-    'level.pump-lesson.hints': [ /* he-todo */
+    'level.pump-lesson.hints.1': [ /* he-todo */
       'Count the stops: the start, then one after each parrot.',
-      'You choose the voyage and i; the split is not yours to choose.',
+    ],
+    'level.pump-lesson.hints.2': [ /* he-todo */
+      'Skipping the loop is sailing it zero times.',
+    ],
+    'level.pump-lesson.hints.3': [ /* he-todo */
+      'Start from a DFA with p states, then look at the first p parrots.',
+    ],
+    'level.pump-lesson.hints.4': [ /* he-todo */
+      'You choose the voyage and i; p and the split are not yours to choose.',
+    ],
+    'level.pump-lesson.hints.5': [ /* he-todo */
+      'One split is not every split.',
     ],
     'level.pump-anbn.title': 'Pump rⁿbⁿ', /* he-todo */
     'level.pump-anbn.goal': 'Prove with the pumping lemma that no map finds rⁿbⁿ: first with p = 3, then for any p.', /* he-todo */
     'level.pump-anbn.island.A': '', /* he-todo */
-    'level.pump-anbn.step.0': 'First with a number: suppose a map with p = 3 islands finds rⁿbⁿ, and take w = rrrbbb.', /* he-todo */
+    'level.pump-anbn.step.0': 'First with a number: suppose rⁿbⁿ were regular, with pumping length p = 3, and take w = rrrbbb.', /* he-todo */
     'level.pump-anbn.q.0': 'Which splits x | y | z are allowed?', /* he-todo */
     'level.pump-anbn.q.0.why': 'xy has at most 3 parrots and y is not empty, so y lies inside rrr.', /* he-todo */
     'level.pump-anbn.step.1': 'Take the split r | rr | bbb, and i = 2.', /* he-todo */
@@ -3197,16 +3590,19 @@
     'level.pump-anbn.q.1.option.1': 'rrrrrbbb, and it wins', /* he-todo */
     'level.pump-anbn.q.1.option.2': 'rrrbbb, and it wins', /* he-todo */
     'level.pump-anbn.q.1.option.3': 'rbbb, and it doesn’t win', /* he-todo */
-    'level.pump-anbn.step.2': 'Now for any p: suppose a map with p islands finds rⁿbⁿ.', /* he-todo */
+    'level.pump-anbn.step.2': 'Now for any p: suppose rⁿbⁿ were regular, with pumping length p.', /* he-todo */
     'level.pump-anbn.q.2': 'Which voyage w do you choose?', /* he-todo */
     'level.pump-anbn.q.2.why': '(rb)ᵖ and rᵖ don’t win, and r³b³ is shorter than p when p > 6. rᵖbᵖ wins and has 2p parrots.', /* he-todo */
     'level.pump-anbn.step.3': 'The split is not yours to choose: it may be any split the lemma allows.', /* he-todo */
     'level.pump-anbn.q.3': 'What is y, in any allowed split of rᵖbᵖ?', /* he-todo */
+    'level.pump-anbn.q.3.recap': 'w = rᵖbᵖ.', /* he-todo */
     'level.pump-anbn.q.3.why': 'xy has at most p parrots, and the first p parrots of w are all red.', /* he-todo */
     'level.pump-anbn.step.4': 'Now choose how many times y is sailed.', /* he-todo */
     'level.pump-anbn.q.4': 'Which i give a voyage that doesn’t win, for every allowed split?', /* he-todo */
-    'level.pump-anbn.q.4.why': 'xy²z = rᵖ⁺ᵐbᵖ has more reds than blues, and xy⁰z = rᵖ⁻ᵐbᵖ fewer. The map is wrong about them, so no map finds rⁿbⁿ.', /* he-todo */
+    'level.pump-anbn.q.4.recap': 'w = rᵖbᵖ; in every allowed split, y = rᵐ with 1 ≤ m ≤ p.', /* he-todo */
+    'level.pump-anbn.q.4.why': 'xy²z = rᵖ⁺ᵐbᵖ has more reds than blues, and xy⁰z = rᵖ⁻ᵐbᵖ fewer. That contradicts the pumping lemma, so rⁿbⁿ is not regular: no map finds it.', /* he-todo */
     'level.pump-anbn.hints': [ /* he-todo */
+      'The pumping lemma: if L is regular with pumping length p, every w ∈ L with at least p parrots splits as w = xyz, where xy has at most p parrots and y is not empty, and xyⁱz ∈ L for every i ≥ 0.',
       'Where are the first p parrots of w?',
       'Sailing y again only adds reds.',
     ],
@@ -3215,23 +3611,78 @@
     'level.pump-more-reds.island.A': '', /* he-todo */
     'level.pump-more-reds.step.0': [ /* he-todo */
       'The treasure: some reds, then some blues, with more reds than blues. rrb wins; rb and rrbb don’t.',
-      'Suppose a map with p islands finds it.',
+      'Suppose it were regular, with pumping length p.',
     ],
-    'level.pump-more-reds.q.0': 'Which voyage w do you choose?', /* he-todo */
+    'level.pump-more-reds.q.0': 'Which voyage w do you choose, so that no allowed split can be pumped?', /* he-todo */
     'level.pump-more-reds.q.0.why': 'rᵖbᵖ doesn’t win. r²ᵖbᵖ and rᵖ⁺¹ win, but they keep winning when a few reds are removed. rᵖ⁺¹bᵖ has just one red to spare.', /* he-todo */
     'level.pump-more-reds.step.1': 'First with a number: p = 3, so w = rrrrbbb. Take the split r | r | rrbbb.', /* he-todo */
     'level.pump-more-reds.q.1': 'Which i give a voyage that doesn’t win?', /* he-todo */
     'level.pump-more-reds.q.1.why': 'Sailing y again adds reds: still more reds than blues. Only i = 0 removes one: rrrbbb.', /* he-todo */
     'level.pump-more-reds.step.2': 'Now any p, and any allowed split: y = rᵐ with 1 ≤ m ≤ p.', /* he-todo */
     'level.pump-more-reds.q.2': 'Why does i = 0 work for every split?', /* he-todo */
-    'level.pump-more-reds.q.2.option.0': 'xz = rᵖ⁺¹⁻ᵐbᵖ, and p+1−m ≤ p: not more reds than blues', /* he-todo */
-    'level.pump-more-reds.q.2.option.1': 'xz is shorter than w', /* he-todo */
-    'level.pump-more-reds.q.2.option.2': 'xz has no reds left', /* he-todo */
-    'level.pump-more-reds.q.2.option.3': 'i = 0 works for every treasure', /* he-todo */
-    'level.pump-more-reds.q.2.why': 'Here the loop must be skipped, not sailed again: “pumping down”. So no map finds this treasure.', /* he-todo */
+    'level.pump-more-reds.q.2.option.0': 'xz = rᵖ⁺¹⁻ᵐbᵖ, and p + 1 − m ≤ p: no more reds than blues', /* he-todo */
+    'level.pump-more-reds.q.2.option.1': 'xy²z has even more reds, so it doesn’t win', /* he-todo */
+    'level.pump-more-reds.q.2.option.2': 'xz = rᵖ⁺¹⁻ᵐbᵖ, and m may be 0, so it may still win', /* he-todo */
+    'level.pump-more-reds.q.2.option.3': 'xz = rᵖbᵖ⁻ᵐ: it has fewer blues', /* he-todo */
+    'level.pump-more-reds.q.2.why': 'Here the loop must be skipped, not sailed again: “pumping down”. Sailing y again keeps more reds than blues, so xy²z still wins and proves nothing; y is never empty, so m ≥ 1; and y lies among the first p parrots, which are all red. So no map finds this treasure.', /* he-todo */
     'level.pump-more-reds.hints': [ /* he-todo */
       'Choose a voyage with just one red more than it needs.',
       'Try sailing the loop zero times.',
+    ],
+    'level.map-can-tell.title': 'What a Map Can Tell', /* he-todo */
+    'level.map-can-tell.goal': 'Learn what the size of a map tells about its treasure: read each step and answer its question.', /* he-todo */
+    'level.map-can-tell.step.0': 'A treasure with finitely many voyages can be written as code: the voyages joined by ∪ (or ∅ if there are none). So every finite language is regular, and a language with no map must be infinite.', /* he-todo */
+    'level.map-can-tell.q.0': 'Is {rⁿbⁿ : n ≤ 1000} regular?', /* he-todo */
+    'level.map-can-tell.q.0.option.0': 'Yes: it is finite, so the union of its 1001 voyages is parrot code', /* he-todo */
+    'level.map-can-tell.q.0.option.1': 'No: it is rⁿbⁿ', /* he-todo */
+    'level.map-can-tell.q.0.option.2': 'No: a map for it would need more than 1000 islands', /* he-todo */
+    'level.map-can-tell.q.0.option.3': 'Only if 1000 is a pumping length', /* he-todo */
+    'level.map-can-tell.q.0.why': 'Finite means regular. The proof that rⁿbⁿ has no map needs voyages rᵖbᵖ for every p; with n ≤ 1000 there is no such voyage once p > 2000. A big map is still a map.', /* he-todo */
+    'level.map-can-tell.step.1': 'A map with n islands. If it wins some voyage, how long must the shortest one be?', /* he-todo */
+    'level.map-can-tell.q.1': 'Prove that if a DFA with n states accepts some word, it accepts one with fewer than n letters. Two lines don’t belong.', /* he-todo */
+    'level.map-can-tell.q.1.step.0': 'Take a shortest word w that the DFA accepts, and suppose w has at least n letters.', /* he-todo */
+    'level.map-can-tell.q.1.step.1': 'Reading w, the ship makes more than n stops, so it stops on some state twice.', /* he-todo */
+    'level.map-can-tell.q.1.step.2': 'Cut out the part between those two stops: the shorter word ends on the same state, so it is accepted too.', /* he-todo */
+    'level.map-can-tell.q.1.step.3': 'That contradicts w being shortest, so w has fewer than n letters.', /* he-todo */
+    'level.map-can-tell.q.1.step.4': 'w is accepted, so every beginning of w is accepted.', /* he-todo */
+    'level.map-can-tell.q.1.step.5': 'A DFA with n states accepts at most n words.', /* he-todo */
+    'level.map-can-tell.q.1.why': 'So to know whether a map wins any voyage at all, it is enough to try the voyages shorter than n. Pigeonhole again: a long voyage repeats an island, and the loop can be cut out.', /* he-todo */
+    'level.map-can-tell.step.2': 'And if it wins a long voyage, with at least n parrots?', /* he-todo */
+    'level.map-can-tell.q.2': 'Prove that if a DFA with n states accepts a word w with at least n letters, its language is infinite. Two lines don’t belong.', /* he-todo */
+    'level.map-can-tell.q.2.step.0': 'By the pumping lemma with p = n, w = xyz with y not empty, and xyⁱz is accepted for every i ≥ 0.', /* he-todo */
+    'level.map-can-tell.q.2.step.1': 'The words xyⁱz have different lengths, so they are all different.', /* he-todo */
+    'level.map-can-tell.q.2.step.2': 'So the DFA accepts infinitely many words.', /* he-todo */
+    'level.map-can-tell.q.2.step.3': 'w is long, so every state has a loop.', /* he-todo */
+    'level.map-can-tell.q.2.step.4': 'Every word longer than n is accepted.', /* he-todo */
+    'level.map-can-tell.q.2.why': 'One long winning voyage is enough: its loop can be sailed again and again. Together with the first proof, a map’s size bounds which voyages need to be tried to answer “any treasure?” and “endlessly many?”.', /* he-todo */
+    'level.map-can-tell.hints.0': [ /* he-todo */
+      'Can you write a finite list of voyages as code?',
+    ],
+    'level.map-can-tell.hints.1': [ /* he-todo */
+      'A shortest winning voyage can’t have a loop in it.',
+    ],
+    'level.map-can-tell.hints.2': [ /* he-todo */
+      'Use the pumping lemma, with the number of states as p.',
+    ],
+    'level.closure-trick.title': 'The Closure Trick', /* he-todo */
+    'level.closure-trick.goal': 'Prove that a language is not regular by intersecting it with a regular one: read each step and answer its question.', /* he-todo */
+    'level.closure-trick.step.0': 'Chapter 6 proved that the intersection of two regular languages is regular. Turned around, it gives a quick proof that a language is not regular.', /* he-todo */
+    'level.closure-trick.q.0': 'Prove: if R is regular and L ∩ R is not, then L is not regular. Two lines don’t belong.', /* he-todo */
+    'level.closure-trick.q.0.step.0': 'Suppose L were regular.', /* he-todo */
+    'level.closure-trick.q.0.step.1': 'Then L ∩ R would be regular, since regular languages are closed under ∩ (chapter 6).', /* he-todo */
+    'level.closure-trick.q.0.step.2': 'But L ∩ R is not regular: a contradiction.', /* he-todo */
+    'level.closure-trick.q.0.step.3': 'So L is not regular.', /* he-todo */
+    'level.closure-trick.q.0.step.4': 'L ∩ R ⊆ L, and a part of a regular language is regular.', /* he-todo */
+    'level.closure-trick.q.0.step.5': 'R is regular, so L ∪ R is regular, so L is.', /* he-todo */
+    'level.closure-trick.q.0.why': 'Only closure is used: ∩ of two regular languages is regular. Parts of a regular language need not be regular: rⁿbⁿ is a part of r*b*. And L ∪ R being regular says nothing about L.', /* he-todo */
+    'level.closure-trick.step.1': 'Now use it. The pumping lemma already proved that rⁿbⁿ is not regular.', /* he-todo */
+    'level.closure-trick.q.1': 'L = {w : the number of reds equals the number of blues}. Which regular R shows that L is not regular?', /* he-todo */
+    'level.closure-trick.q.1.why': 'L ∩ r*b* = rⁿbⁿ, which is not regular, so L is not regular. With (r∪b)* the intersection is L itself, which is what we want to prove; L ∩ (rb)* = (rb)* is regular; and L ∩ rb* = {rb} is finite, so regular.', /* he-todo */
+    'level.closure-trick.hints.0': [ /* he-todo */
+      'Use closure under ∩, and look for the contradiction.',
+    ],
+    'level.closure-trick.hints.1': [ /* he-todo */
+      'Which R cuts L down to rⁿbⁿ?',
     ],
 
     'level.duel-anbn.title': 'The Pumping Duel', /* he-todo */
@@ -3347,14 +3798,19 @@
     'level.captains-and.chart0.C': "…r",
     'level.captains-and.chart1.E': "כחולים זוגי",
     'level.captains-and.chart1.O': "כחולים אי־זוגי",
-    'level.captains-and.hints': [ /* he-todo: English changed */
-      'כל אי במפה שלכם צריך לזכור זוג: איפה הספינה של הקפטנית האדומה, ואיפה הספינה של הקפטנית הכחולה.',
-      'שני איים כפול שני איים זה ארבעה זוגות. האוצר הולך לזוג שבו לשתיהן יש אוצר.',
-      'תנו לאיים שמות לפי הזוגות, למשל „…r × כחולים אי־זוגי”, כדי לעקוב.',
+    'level.captains-and.hints': [ /* he-todo */
+      'Each island of your map should represent a pair: where Captain Red’s ship is, and where Captain Blue’s ship is.',
+      'Two islands times two islands makes four pairs. Treasure goes on the pair where both have treasure.',
+      'If it helps, name each island by its pair, like (…r, odd blues): right-click it.',
+    ],
+    'level.captains-and.hints.touch': [ /* he-todo */
+      'Each island of your map should represent a pair: where Captain Red’s ship is, and where Captain Blue’s ship is.',
+      'Two islands times two islands makes four pairs. Treasure goes on the pair where both have treasure.',
+      'If it helps, name each island by its pair, like (…r, odd blues): press and hold it.',
     ],
 
     'level.captains-or.title': "נמל האיחוד",
-    'level.captains-or.goal': 'Draw one map that finds treasure when at least one of the two maps below the editor ends on treasure: Map 1 (the last parrot is red) or Map 2 (an even number of blue parrots).', /* he-todo */
+    'level.captains-or.goal': 'Draw one map that finds treasure when at least one of the two reference maps ends on treasure: Map 1 (the last parrot is red) or Map 2 (an even number of blue parrots).', /* he-todo */
     'level.captains-or.describe': 'אוצר בדיוק כשלפחות אחת ממפות העיון מסתיימת על אוצר.',
     'level.captains-or.island.A': '(not r, even blues)', /* he-todo: chart names in Hebrew */
     'level.captains-or.chart0.H': "לא r",
@@ -3371,6 +3827,45 @@
     'level.captains-or.q.0.right.2': 'On the pairs where the first half has treasure and the second doesn’t', /* he-todo */
     'level.captains-or.q.0.right.3': 'On the pairs where at least one half has treasure', /* he-todo */
     'level.captains-or.q.0.why': 'A pair says where each map’s ship ends, so its treasure follows the rule for one voyage. Remember L₁ △ L₂: it is empty exactly when the two maps are equivalent.', /* he-todo */
+    'level.prove-product.title': 'Prove the Product', /* he-todo */
+    'level.prove-product.goal': 'Prove that the product map finds exactly the voyages both maps find: then the intersection of two regular languages is regular.', /* he-todo */
+    'level.prove-product.step.0': [ /* he-todo */
+      'M₁ and M₂ are complete DFAs, and M is their product map for L(M₁) ∩ L(M₂). To prove M is right for every voyage, follow the chapter 4 method: an induction on the length of the voyage.',
+    ],
+    'level.prove-product.q.0': 'Prove that L(M) = L(M₁) ∩ L(M₂). Build the proof; two lines don’t belong.', /* he-todo */
+    'level.prove-product.q.0.step.0': 'Claim: for every word w, δ*((s₁, s₂), w) = (δ₁*(s₁, w), δ₂*(s₂, w)). Proof by induction on the length of w.', /* he-todo */
+    'level.prove-product.q.0.step.1': 'Base: for w = ε both sides are (s₁, s₂).', /* he-todo */
+    'level.prove-product.q.0.step.2': 'Step: assume the claim for w. Reading σ from (δ₁*(s₁, w), δ₂*(s₂, w)) moves each half by its own map.', /* he-todo */
+    'level.prove-product.q.0.step.3': 'That gives (δ₁*(s₁, wσ), δ₂*(s₂, wσ)), so the claim holds for wσ.', /* he-todo */
+    'level.prove-product.q.0.step.4': 'So M accepts w ⇔ both halves end on treasure ⇔ w ∈ L(M₁) and w ∈ L(M₂).', /* he-todo */
+    'level.prove-product.q.0.step.5': 'So L(M) = L(M₁) ∩ L(M₂): regular languages are closed under intersection.', /* he-todo */
+    'level.prove-product.q.0.step.6': 'A word is accepted if its run passes a pair where both halves have treasure.', /* he-todo */
+    'level.prove-product.q.0.step.7': 'The product has more islands than M₁ and M₂, so it accepts more voyages.', /* he-todo */
+    'level.prove-product.q.0.why': 'The induction shows the product always knows where both ships are. The rest is the treasure rule: both halves for ∩. The same proof with “at least one half” gives ∪, and with “the first half but not the second” gives \\. So regular languages are closed under intersection, union and difference, and later chapters build on this.', /* he-todo */
+    'level.prove-product.hints': [ /* he-todo */
+      'A proof by induction has a claim, a base case and a step, in that order.',
+      'Acceptance looks only at where the run ends.',
+    ],
+    'level.prove-product.hints.0': [ /* he-todo */
+      'Start with the claim, then the base (the empty voyage).',
+    ],
+    'level.captains-minus.title': 'Difference Island', /* he-todo */
+    'level.captains-minus.goal': 'Draw one map that finds treasure exactly when Map 1 ends on treasure and Map 2 doesn’t: Map 1 (the last parrot is red) minus Map 2 (an even number of blue parrots).', /* he-todo */
+    'level.captains-minus.describe': 'Treasure exactly when the first reference map ends on treasure and the second doesn’t.', /* he-todo */
+    'level.captains-minus.island.A': '(not r, even blues)', /* he-todo */
+    'level.captains-minus.hints': [ /* he-todo */
+      'Each island of your map stands for a pair: an island of Map 1 and an island of Map 2.',
+      'The treasure goes on the pairs where the first half has treasure and the second doesn’t.',
+    ],
+    'level.captains-xor.title': 'Exactly One Captain', /* he-todo */
+    'level.captains-xor.goal': 'Draw one map that finds treasure exactly when one of the two reference maps ends on treasure and the other doesn’t: Map 1 (the voyage starts with red) or Map 2 (the last parrot is red), but not both.', /* he-todo */
+    'level.captains-xor.describe': 'Treasure exactly when one reference map ends on treasure and the other doesn’t.', /* he-todo */
+    'level.captains-xor.island.A': '(start, not r)', /* he-todo */
+    'level.captains-xor.hints': [ /* he-todo */
+      'Each island of your map stands for a pair: an island of Map 1 and an island of Map 2.',
+      'Map 1 is decided by the first parrot. After it, only Map 2 still changes.',
+      'The treasure goes on the pairs where exactly one half has treasure.',
+    ],
 
     'level.captains-not.title': "יום הפוך", /* he-todo: now The Missing Route Trap */
     'level.captains-not.goal': 'Change this map so that it finds treasure on exactly the voyages it doesn’t reward now, including the ones that are lost at sea. Its islands and routes are locked (🔒). Try swapping the treasure first, and check.', /* he-todo */
@@ -3388,7 +3883,7 @@
     ],
 
     'level.one-ship-bet.title': "פרקו את מכונת השכפול",
-    'level.one-ship-bet.goal': 'Redraw the clone map below the editor (islands A, B and C) for a single ship. Each of your islands stands for a set of islands where the clones can be, like {A} or {A,B}.', /* he-todo */
+    'level.one-ship-bet.goal': 'Redraw the given clone map (islands A, B and C) for a single ship. Each of your islands stands for a set of islands where the clones can be, like {A} or {A,B}.', /* he-todo */
     'level.one-ship-bet.describe': 'The same voyages as the clone map, with one ship.', /* he-todo */
     'level.one-ship-bet.island.S': "{A}",
     'level.one-ship-bet.hints': [
@@ -3399,7 +3894,7 @@
     ],
 
     'level.one-ship-current.title': "מפרץ סגור־ε",
-    'level.one-ship-current.goal': 'Redraw the clone map below the editor (islands P, R and G) for a single ship. A set also includes every island the sea currents lead to, before the first parrot too.', /* he-todo */
+    'level.one-ship-current.goal': 'Redraw the given clone map (islands P, R and G) for a single ship. A set also includes every island the sea currents lead to, before the first parrot too.', /* he-todo */
     'level.one-ship-current.describe': 'The same voyages as the clone map, with one ship.', /* he-todo */
     'level.one-ship-current.island.S': '', /* he-todo */
     'level.one-ship-current.hints': [

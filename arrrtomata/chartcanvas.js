@@ -13,8 +13,6 @@
  *     mapOptions: () => ({ fleet, lastStep, hasNote, ... }),  // extra MapView options
  *     shelf: () => [{ name, map, group: 'level' | 'solved' | 'saved', index }],  // maps to copy in
  *                                                     // (📋 Copy a map); also turns on 💾 Save as a map
- *     blocks: () => ({ allowed }) or null,                // formula blocks (blocks.js): adds 🧩 Add block;
- *                                                     // their formulas name the shelf's maps; allowed = Blocks.ops(...)
  *     onNote(text),                                       // a message that changes nothing on the map
  *     onChange(result), onMoved(), onSelect(id), onRender(),
  *   });
@@ -23,23 +21,42 @@
 const ChartCanvas = (() => {
   // What Copy took, shared by every chart on the page (so a group can be pasted into another one).
   let clipboard = null;
+  // Every chart made on the page that is still in the document, so a map copied from a picture shows Paste at once.
+  const charts = new Set();
+
+  /** Copy a whole shown map (a reference map, a map in a question…), so ⌘V or Paste puts it into the chart (F140, F141). */
+  function copyMap(map, name) {
+    clipboard = Object.assign(MapEditor.fit(new MapEditor({ kind: 'nfa', map }).copyGroup(map.islands.map((i) => i.id))), { name: name || null });
+    for (const c of [...charts]) {
+      if (!c.svg.isConnected) charts.delete(c);
+      else c.rerender();
+    }
+  }
+
+  /** A small 📋 Copy button for a shown map: it says "Copied" for a moment after a click. */
+  function copyButton(map, name) {
+    const U = ArghUI;
+    const b = U.button(U.t('copy.map'), () => {
+      copyMap(map, name);
+      b.textContent = U.t('copy.done');
+      b.classList.add('copied');
+      setTimeout(() => { b.textContent = U.t('copy.map'); b.classList.remove('copied'); }, 1600);
+    }, { cls: 'small-btn copy-map' });
+    b.title = U.t('copy.title');
+    return b;
+  }
 
   function create(o) {
     const U = ArghUI;
     const { t } = U;
     const svg = o.svg;
-    const baseTools = o.tools || ['move', 'island', 'route', 'delete'];
-    // 🧩 Add block comes after 🏝 Add island, in charts whose level allows formula blocks.
-    const toolList = () => {
-      if (!o.blocks || !o.blocks()) return baseTools;
-      const at = baseTools.indexOf('island') + 1;
-      return [...baseTools.slice(0, at), 'block', ...baseTools.slice(at)];
-    };
+    const toolList = () => o.tools || ['move', 'island', 'route', 'delete'];
     const st = { active: false, tool: 'move', color: null, selected: null, routeFrom: null, pointer: null, drag: null, routeDrag: null,
       group: new Set(), multi: false, box: null, shelfOpen: false, saving: false, renaming: null, replace: null };
     const ed = () => o.editor();
     const changed = (res) => o.onChange(res);
     const rerender = () => (o.onRender ? o.onRender() : draw());
+    charts.add({ svg, rerender: () => rerender() });
     const select = (id) => {
       st.selected = id;
       if (o.onSelect) o.onSelect(id);
@@ -54,12 +71,17 @@ const ChartCanvas = (() => {
     }
     function copy() {
       const ids = chosen();
-      if (ids.length) clipboard = ed().copyGroup(ids);
+      if (ids.length) clipboard = Object.assign(ed().copyGroup(ids), { name: null });
     }
     function paste() {
       if (!clipboard) return;
-      const res = ed().pasteGroup(clipboard);
-      if (res.ok) choose(res.ids);
+      // A whole copied map goes in its own labeled frame, like a map from the shelf.
+      const res = clipboard.name ? ed().pasteGroup(clipboard, undefined, undefined, { frame: clipboard.name }) : ed().pasteGroup(clipboard);
+      if (res.ok) {
+        st.tool = 'move';
+        choose(res.ids);
+        if (clipboard.name && !res.message) res.message = t('shelf.pasted', { name: clipboard.name });
+      }
       changed(res);
     }
     /** Paste a whole map from the shelf, made smaller if needed, in its own labeled frame. */
@@ -181,71 +203,9 @@ const ChartCanvas = (() => {
       changed(res);
     }
 
-    /** The maps a block's formula may name: the block's own, then the shelf's, each under its atom name. */
-    function blockMaps(block) {
-      const alphabet = o.alphabet();
-      const out = Object.entries(block.maps || {}).map(([name, map]) => ({ name, map }));
-      for (const entry of o.shelf ? o.shelf() : []) {
-        const name = Blocks.atomName(entry.name, alphabet, []);
-        const same = out.find((m) => m.name === name);
-        if (same) same.map = entry.map; // the shelf has the newest copy
-        else out.push({ name: Blocks.atomName(entry.name, alphabet, out.map((m) => m.name)), map: entry.map });
-      }
-      return out;
-    }
-    /** Open the formula editor of a block, next to it. */
-    function editFormula(id) {
-      const block = ed().island(id);
-      if (!Blocks.isBlock(block) || !o.blocks || !o.blocks()) return;
-      const anchor = svg.querySelector(`[data-focus-key="i:${id}"]`) || svg;
-      BlockEdit.open(anchor, {
-        formula: block.formula, alphabet: o.alphabet(), maps: blockMaps(block), allowed: o.blocks().allowed,
-        onSave: (formula, maps) => changed(ed().setFormula(id, formula, maps)),
-      });
-    }
-
-    /** A block's menu: its formula, a look inside, opening it up, its treasure. */
-    function blockMenu(id) {
-      const block = ed().island(id);
-      const anchor = svg.querySelector(`[data-focus-key="i:${id}"]`) || svg;
-      const built = Blocks.build(block, o.alphabet());
-      const items = [];
-      if (o.blocks && o.blocks()) items.push({ label: t('blocks.editButton'), action: () => editFormula(id) });
-      if (!built.error) {
-        items.push({ label: t('blocks.menu.peek'), action: () => peekInside(id) });
-        items.push({ label: t('blocks.menu.open'), action: () => openUp(id) });
-      }
-      items.push({ label: t(block.treasure ? 'blocks.menu.treasureOff' : 'blocks.menu.treasureOn'), action: () => changed(ed().setTreasure(id, !block.treasure)) });
-      BlockEdit.menu(anchor, items);
-    }
-    /** The block's smallest map, with the ships of the voyage on its islands. */
-    function peekInside(id) {
-      const block = ed().island(id);
-      const built = Blocks.build(block, o.alphabet());
-      if (built.error) return;
-      const fleet = ((o.mapOptions ? o.mapOptions() : {}).fleet || []).filter((f) => Blocks.outer(f) === id).map((f) => String(f).slice(id.length + 1));
-      BlockEdit.peek(svg.querySelector(`[data-focus-key="i:${id}"]`) || svg, { formula: block.formula, map: built.map, fleet });
-    }
-    /** Open the block up into its islands: they end up selected. */
-    function openUp(id) {
-      const formula = ed().island(id).formula;
-      const res = ed().openBlock(id);
-      if (res.ok) {
-        st.tool = 'move';
-        choose(res.ids);
-        res.message = t('blocks.opened', { formula });
-      }
-      changed(res);
-    }
-
     function draw() {
       const from = st.routeFrom && ed().island(st.routeFrom);
       const extra = o.mapOptions ? o.mapOptions() : {};
-      // Right-click (or press and hold) on a block opens its menu; on an island, the level's menu.
-      const menu = (id, element) => {
-        if (Blocks.isBlock(ed().island(id))) blockMenu(id);
-        else if (extra.onIslandMenu) extra.onIslandMenu(id, element);
-      };
       MapView.draw(svg, ed().map, {
         parrots: U.PARROTS,
         selected: st.selected,
@@ -257,12 +217,12 @@ const ChartCanvas = (() => {
         ghost: from && st.pointer ? { from, to: st.pointer, color: st.color } : null,
         ...extra,
         // Opening an island's menu (a press and hold) cancels whatever that press started.
-        ...(extra.onIslandMenu || ed().map.islands.some(Blocks.isBlock) ? {
+        ...(extra.onIslandMenu ? {
           onIslandMenu: (id, element) => {
             const pending = st.routeFrom || st.drag;
             Object.assign(st, { drag: null, routeDrag: null, routeFrom: null, pointer: null });
             if (pending) draw();
-            menu(id, (element.isConnected ? element : svg.querySelector(`[data-focus-key="i:${id}"]`)) || element);
+            extra.onIslandMenu(id, (element.isConnected ? element : svg.querySelector(`[data-focus-key="i:${id}"]`)) || element);
           },
         } : {}),
       });
@@ -275,9 +235,7 @@ const ChartCanvas = (() => {
       let best = null;
       let bestD = Infinity;
       for (const isl of ed().map.islands) {
-        // A block is a box: the distance is from its edge (0 inside).
-        const hw = Routing.isBlock(isl) ? Routing.blockHalf(isl, R) : 0;
-        const d = Math.hypot(Math.max(0, Math.abs(isl.x - p.x) - hw), isl.y - p.y);
+        const d = Math.hypot(isl.x - p.x, isl.y - p.y);
         if (d <= reach && d < bestD) (best = isl), (bestD = d);
       }
       return best ? best.id : null;
@@ -307,11 +265,6 @@ const ChartCanvas = (() => {
         case 'island':
           select(id);
           rerender();
-          break;
-        case 'block':
-          select(id);
-          rerender();
-          if (Blocks.isBlock(ed().island(id))) editFormula(id);
           break;
         case 'route':
           if (!st.routeFrom) {
@@ -346,10 +299,9 @@ const ChartCanvas = (() => {
 
     /** Enter or Space on a focused island: the same as a click with the current tool (no dragging). */
     function onIslandKey(id) {
-      if (st.tool === 'move' || st.tool === 'island' || st.tool === 'block') {
+      if (st.tool === 'move' || st.tool === 'island') {
         select(id);
         rerender();
-        if (st.tool === 'block') editFormula(id);
       } else if (st.tool === 'route') {
         if (!st.routeFrom) {
           st.routeFrom = id;
@@ -393,13 +345,6 @@ const ChartCanvas = (() => {
         const res = ed().addIsland(p.x, p.y);
         select(res.id);
         changed(res);
-      } else if (st.tool === 'block') {
-        // A new block, then straight to its formula.
-        const p = MapView.point(svg, e);
-        const res = ed().addBlock(p.x, p.y);
-        select(res.id);
-        changed(res);
-        editFormula(res.id);
       } else if (st.routeFrom) {
         st.routeFrom = null;
         rerender();
@@ -535,8 +480,13 @@ const ChartCanvas = (() => {
         row.append(U.button(t('build.multi'), () => { st.multi = !st.multi; rerender(); }, { pressed: st.multi, cls: 'small-btn' }));
         if (st.group.size) row.append(U.htmlEl('span', { class: 'muted small-text' }, t('build.group.count', { n })));
         if (n) row.append(U.button(t('build.group.copy'), () => { copy(); rerender(); }, { cls: 'small-btn' }));
-        if (clipboard) row.append(U.button(t('build.group.paste', { n: clipboard.islands.length }), paste, { cls: 'small-btn' }));
+        if (clipboard) row.append(U.button(clipboard.name ? t('build.group.pasteMap', { name: clipboard.name }) : t('build.group.paste', { n: clipboard.islands.length }), paste, { cls: 'small-btn' }));
         if (st.group.size) row.append(U.button(t('build.group.delete'), removeChosen, { cls: 'small-btn' }));
+        if (st.group.size) {
+          // Treasure for the whole selection (F108): on, unless every selected island already has it.
+          const all = chosen().every((id) => ed().island(id)?.treasure);
+          row.append(U.button(t(all ? 'build.group.treasureOff' : 'build.group.treasureOn'), () => changed(ed().setTreasureAll(chosen(), !all)), { cls: 'small-btn' }));
+        }
         if (o.shelf && n) row.append(U.button(t('shelf.save'), () => { st.saving = !st.saving; st.shelfOpen = false; rerender(); }, { pressed: st.saving, cls: 'small-btn' }));
         boxes.tools.append(row);
         if (st.saving && n) {
@@ -579,12 +529,6 @@ const ChartCanvas = (() => {
     return {
       draw,
       renderTools,
-      editFormula,
-      closeBlock(id) {
-        const res = ed().closeBlock(id);
-        if (res.ok) choose([res.id]);
-        changed(res);
-      },
       activate() {
         st.active = true;
         svg.classList.add('editing');
@@ -605,5 +549,5 @@ const ChartCanvas = (() => {
     };
   }
 
-  return { create };
+  return { create, copyMap, copyButton };
 })();

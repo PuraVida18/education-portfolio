@@ -15,7 +15,6 @@ const ArghTests = (() => {
   const C = node ? require('./campaign.js') : Campaign;
   const LC = node ? require('./levelcheck.js') : LevelCheck;
   const RT = node ? require('./routing.js') : Routing;
-  const BL = node ? require('./blocks.js') : Blocks;
   const CL = node ? require('./custom.js') : CustomLevels;
   const NM = node ? require('./notes.js') : NotesMd;
   /** A file next to tests.js, as text (node: fs; browser: a synchronous request, fine for a test page). */
@@ -101,7 +100,7 @@ const ArghTests = (() => {
       for (const w of lv.solutions) check(`level "${lv.id}": "${w}" wins`, G.checkSail(lv, w).pass, G.checkSail(lv, w).message);
     }
     for (const lv of L.LEVELS.filter((l) => l.goal.type === 'build')) {
-      // A chart may start empty (formula-block challenges: the first block becomes the start).
+      // A chart may start empty (the player draws it all).
       const startProblems = lv.map.islands.length ? A.validate(lv.map, lv.kind) : [];
       check(`chart "${lv.id}": the starting chart follows the ${lv.kind.toUpperCase()} rules`, !startProblems.length, startProblems.join(' '));
       check(`chart "${lv.id}": the starting chart is not already a solution`, !G.checkChart(lv, lv.map).pass);
@@ -468,80 +467,24 @@ const ArghTests = (() => {
       sh.removeIslands(sh.map.islands.map((i) => i.id));
       check('editor: a frame left empty goes too', !sh.map.frames);
       const fixedEd = new E(lv);
+      {
+        const te = new E(lv);
+        const ids = te.map.islands.slice(0, 2).map((i) => i.id);
+        const res = te.setTreasureAll(ids, true);
+        check('editor: treasure on for a selection is one undo step (F108)', res.ok && ids.every((id) => te.island(id).treasure) && te.undo() && !ids.every((id) => te.island(id).treasure));
+      }
       check('editor: a group with a fixed island can\'t be removed', !fixedEd.removeIslands(fixedEd.map.islands.map((i) => i.id)).ok);
     }
     {
-      // Formula blocks (theme G3).
+      // Formula blocks were removed (2026-12-14): no level, editor or parser feature is left of them.
       const sig = ['r', 'b'];
-      const Lm = R.toMap('rb*', sig), Km = R.toMap('br*', sig);
-      const ast = R.parse('(L∩Kb)ᶜ*r', sig, { vars: ['L', 'K', 'Kb'] });
-      check('regex: map names are atoms, the longest name first', R.toString(ast) === '((L∩Kb)ᶜ)*r' && JSON.stringify(ast).includes('"name":"Kb"'));
-      const cases = [['L∪K', 'rb*∪br*'], ['LK', 'rb*br*'], ['L*', '(rb*)*'], ['(L∪K)ᶜ', '(rb*∪br*)ᶜ'], ['L∩K', '∅'], ['Lr', 'rb*r'], ['(LᶜK)*∪ε', '((rb*)ᶜbr*)*'], ['L∩(r∪b)*b', 'rb*b']];
-      const wrong = cases.filter(([f, re]) => {
-        const out = BL.build({ formula: f, maps: { L: Lm, K: Km } }, sig);
-        return out.error || !A.equivalent(out.map, R.toMap(re, sig)).equal || out.map.islands.length !== A.minimize(R.toMap(re, sig)).islands.length;
-      });
-      check('blocks: a formula gives its language as the smallest map', !wrong.length, wrong.map((c) => c[0]).join(', '));
-      check('blocks: an unfinished formula is an error, not a map', !!BL.build({ formula: '(L∩', maps: { L: Lm } }, sig).error && !!BL.build({ formula: '', maps: {} }, sig).error);
-      const glued = { alphabet: sig, start: 'P', islands: [
-        { id: 'P', name: 'P', x: 100, y: 190, treasure: false, formula: 'L', maps: { L: Lm } },
-        { id: 'Q', name: 'Q', x: 400, y: 190, treasure: true, formula: 'K', maps: { K: Km } }], routes: [{ from: 'P', to: 'Q', color: null }] };
-      check('blocks: a current from block L to block K glues them (L then K)', A.equivalent(BL.flatten(glued), R.toMap('rb*br*', sig)).equal);
-      const into = { alphabet: sig, start: 'S', islands: [{ id: 'S', x: 60, y: 190, treasure: false }, { ...glued.islands[1] }], routes: [{ from: 'S', to: 'Q', color: 'b' }] };
-      check('blocks: a route into a block goes to its start', A.equivalent(BL.flatten(into), R.toMap('bbr*', sig)).equal);
-      const off = { alphabet: sig, start: 'Q', islands: [{ ...glued.islands[1], treasure: false }], routes: [] };
-      check('blocks: with its treasure off, a block\'s treasure islands don\'t count', A.isEmpty(BL.flatten(off)));
-      check('blocks: a map without blocks is left as it is', BL.flatten(Lm) === Lm);
-      const colored = { ...glued, routes: [{ from: 'P', to: 'Q', color: 'r' }] };
-      check('blocks: a colored route out of a block is a problem', BL.problems(colored).length === 1);
-      const both = { alphabet: sig, start: 'P', islands: [{ id: 'P', x: 100, y: 190, treasure: true, formula: 'L∩K', maps: { L: Lm, K: Km } }], routes: [] };
-      check('blocks: an operation not unlocked yet is a problem', BL.problems(both, new Set(['or'])).length === 1 && !BL.problems(both, new Set(['and'])).length);
-      const passed = new Set(['two-captains']);
-      const open = BL.ops((ch) => passed.has(ch));
-      check('blocks: ∩ ∪ ᶜ open with the Two Captains quiz, the rest later', open.has('and') && open.has('or') && open.has('not') && !open.has('concat') && !open.has('star') && !open.has('letters'));
-      check('blocks: a shelf map\'s name as an atom avoids parrot letters, operators and names taken', BL.atomName('r', sig) === 'r′' && BL.atomName('L∪K', sig) === 'LK' && BL.atomName('L', sig, ['L']) === 'L′');
-
-      const be = new E({ kind: 'nfa', map: { alphabet: sig, start: null, islands: [], routes: [] } });
-      const nb = be.addBlock(100, 190);
-      be.setFormula(nb.id, 'L∪K', { L: Lm, K: Km });
-      check('editor: a new block becomes the start, and its formula is one undo step', be.map.start === nb.id && be.undo() && be.island(nb.id).formula === '' && be.redo());
-      const t2 = be.addIsland(400, 190).id;
-      check('editor: only sea currents leave a block', !be.addRoute(nb.id, t2, 'r').ok && be.addRoute(nb.id, t2, null).ok && be.addRoute(t2, nb.id, 'r').ok);
-      be.setTreasure(t2, true);
-      check('editor: the map to check has the blocks opened up', A.equivalent(be.toMap(), R.toMap('(rb*∪br*)(r(rb*∪br*))*', sig)).equal && !be.toMap().islands.some(BL.isBlock));
-      const bc = be.copyGroup([nb.id]);
-      be.pasteGroup(bc, 0, 120);
-      check('editor: a copied block keeps its formula and maps', be.map.islands.filter(BL.isBlock).length === 2 && be.map.islands.filter(BL.isBlock)[1].maps.K !== undefined);
-      const oe = new E({ kind: 'nfa', map: { alphabet: sig, start: 'S', islands: [{ id: 'S', name: 'S', x: 60, y: 190, treasure: false }], routes: [] } });
-      const ob = oe.addBlock(300, 190, 'L∪K', { L: Lm, K: Km }).id;
-      oe.addRoute('S', ob, 'r');
-      const ot = oe.addIsland(560, 300).id;
-      oe.setTreasure(ot, true);
-      oe.addRoute(ob, ot, null);
-      const lang = oe.toMap();
-      const op = oe.openBlock(ob);
-      check('editor: opening a block up gives ordinary islands in a frame, with the same language',
-        op.ok && !oe.map.islands.some(BL.isBlock) && oe.map.frames[0].label === 'L∪K' && A.equivalent(lang, oe.toMap()).equal);
-      check('editor: an opened block closes back while unchanged', oe.canClose(op.ids[0]) && oe.closeBlock(op.ids[0]).ok && oe.map.islands.some(BL.isBlock) && A.equivalent(lang, oe.toMap()).equal);
-      const op2 = oe.openBlock(oe.map.islands.find(BL.isBlock).id);
-      oe.addRoute(op2.ids[0], op2.ids[0], 'b');
-      check('editor: once its islands change, an opened block can\'t close back, but undo still works',
-        !oe.canClose(op2.ids[0]) && !oe.closeBlock(op2.ids[0]).ok && oe.undo() && oe.undo() && oe.map.islands.some(BL.isBlock));
-      const de = new E({ kind: 'dfa', map: { alphabet: sig, start: null, islands: [], routes: [] } });
-      const db = de.addBlock(300, 190).id;
-      check('editor: in a DFA map nothing leaves a block', !de.addRoute(db, de.addIsland(500, 190).id, 'r').ok);
+      check('blocks removed: no level asks for blocks, and map names are not parrot code', L.LEVELS.every((l) => !l.goal.blocks)
+        && (() => { try { R.parse('L', sig); return false; } catch (e) { return true; } })());
+      check('blocks removed: the editor has no block tools', !('addBlock' in E.prototype) && !('openBlock' in E.prototype) && !('setFormula' in E.prototype));
 
       const many = (n, extra = []) => ({ alphabet: sig, start: 'I0', islands: [...Array.from({ length: n }, (_, k) => ({ id: `I${k}`, x: 0, y: 0 })), ...extra], routes: [] });
       check('routing: islands keep their size up to a load of 16, then shrink to 22 and 19 (never below)',
         RT.radius(many(16)) === 26 && RT.radius(many(17)) === 22 && RT.radius(many(22)) === 22 && RT.radius(many(23)) === 19 && RT.radius(many(60)) === 19);
-      check('routing: a block counts by its width', RT.load(many(14, [{ id: 'B', x: 0, y: 0, formula: '(L∩K)ᶜ∪(L∪K)*∩L' }])) === 18 && RT.radius(many(14, [{ id: 'B', x: 0, y: 0, formula: 'L∩K' }])) === 26);
-      const bmap = { alphabet: sig, start: 'A', islands: [{ id: 'A', name: 'A', x: 100, y: 190, treasure: false }, { id: 'B', name: 'B', x: 330, y: 190, treasure: true, formula: '(L∩K)ᶜ∪L', maps: {} }, { id: 'C', name: 'C', x: 560, y: 190, treasure: true }],
-        routes: [{ from: 'A', to: 'B', color: 'r' }, { from: 'B', to: 'C', color: null }, { from: 'B', to: 'B', color: null }] };
-      const hw = RT.blockHalf(bmap.islands[1], 26);
-      const shapes = RT.layout(bmap, 26);
-      const end = shapes[0].d.match(/-?\d+(\.\d+)?/g).map(Number).slice(-2);
-      check('routing: a block is as wide as its formula, and a route into it ends at its edge',
-        hw > 26 && hw <= 3.5 * 26 && Math.abs(end[0] - (330 - hw - 4)) < 3 && !RT.problems(bmap, 26).length, `${hw} ${end} ${RT.problems(bmap, 26)}`);
     }
     {
       const log = level('chart-captains-log');
@@ -657,11 +600,10 @@ const ArghTests = (() => {
       const cn = L.LEVELS.find((l) => l.id === 'captains-not');
       const swapOnly = { ...A.clone(cn.map), islands: cn.map.islands.map((i) => ({ ...i, treasure: !i.treasure })) };
       check('missing route trap: swapping the treasure alone fails', !G.checkChart(cn, swapOnly).pass);
-      // The cloning machine, chapter 7: map B is the one-ship map for the same voyages; clones can all sink.
+      // The cloning machine, chapter 7: no map beside it (F123); its debrief says a one-ship map needs 8 islands.
       const cm = L.LEVELS.find((l) => l.id === 'cloning-machine');
-      const one = cm.goal.maps[cm.goal.beside];
-      check('cloning machine: map B has no clones, 8 islands, and finds treasure on exactly the same voyages',
-        !A.validate(one, 'dfa', { complete: true }).length && one.islands.length === 8 && A.equivalent(cm.map, one).equal && A.minimize(one).islands.length === 8);
+      check('cloning machine: 4 islands, no map beside it, and the smallest one-ship map for it has 8 islands',
+        cm.map.islands.length === 4 && cm.goal.beside === undefined && A.minimize(A.determinize(cm.map)).islands.length === 8);
       const cs = L.LEVELS.find((l) => l.id === 'clones-sink');
       check('clones sink: some voyages end with no ship at all, and some still win',
         cs.goal.rounds.some((w) => !A.run(cs.map, w).fleet.length) && cs.goal.rounds.some((w) => A.accepts(cs.map, w)));
@@ -737,6 +679,14 @@ const ArghTests = (() => {
       const loc = I.localizeLevel(level('differ-clones'));
       check('text: borrowed island names, and no clues on chart B', loc.map.islands[0].name === 'Cloning Dock' && loc.map.islands[0].note
         && loc.goal.other.islands[0].name === 'Cloning Dock' && !loc.goal.other.islands[0].note);
+      {
+        // F103: every ".touch" copy has its computer version, and neither says both ways.
+        const en = (node ? require('./strings/en.js') : ArghStrings).en;
+        const touchKeys = Object.keys(en).filter((k) => k.endsWith('.touch'));
+        const flat = (v) => [].concat(v).join(' ');
+        const bad = touchKeys.filter((k) => !(k.slice(0, -6) in en) || /right-click/i.test(flat(en[k])) || /press and hold (it|an island|the island)/i.test(flat(en[k.slice(0, -6)])));
+        check('text: right-click on a computer, press and hold on a touch screen (".touch" copies)', touchKeys.length >= 8 && !bad.length, bad.join(', '));
+      }
       check('text: rule hints keep their wording when the level has no text for them', I.localizeLevel(level('rule-clones')).goal.rules[1].hint === 'exactly one red parrot');
     }
 
@@ -985,9 +935,21 @@ const ArghTests = (() => {
         chk({ type: 'point', what: 'island', endOf: 'rb' }, end).pass && !chk({ type: 'point', what: 'island', endOf: 'rb' }, 'P').pass
         && chk({ type: 'point', what: 'route', answers: [1] }, 1).pass && !chk({ type: 'point', what: 'route', answers: [1] }, 0).pass);
       const sh = QS.shuffled(4, 'x:0');
-      check('questions (order): shown shuffled (never already right); partly in place is partial',
+      check('questions (order): a fixed shuffle (never already right); a wrong order is partial',
         sh.slice().sort().join() === '0,1,2,3' && sh.join() !== '0,1,2,3' && QS.shuffled(4, 'x:0').join() === sh.join()
-        && chk({ type: 'order', steps: 3 }, [0, 1, 2]).pass && chk({ type: 'order', steps: 3 }, [0, 2, 1]).placed === 1 && chk({ type: 'order', steps: 3 }, [0, 2, 1]).partial);
+        && chk({ type: 'order', steps: 3 }, [0, 1, 2]).pass && chk({ type: 'order', steps: 3 }, [0, 2, 1]).late === 1 && chk({ type: 'order', steps: 3 }, [0, 2, 1]).partial);
+      // Proof Blocks (F121): wrong lines must be left out, every right line used, and any order that keeps `after`.
+      const blocks = { type: 'order', steps: 4, wrong: 2, after: { 2: [0, 1], 3: [2] } };
+      check('questions (order, Proof Blocks): any order that keeps "after"; wrong lines and missing lines fail',
+        chk(blocks, [0, 1, 2, 3]).pass && chk(blocks, [1, 0, 2, 3]).pass && !chk(blocks, [0, 2, 1, 3]).pass && chk(blocks, [0, 2, 1, 3]).late === 1
+        && chk(blocks, [0, 1, 4, 2, 3]).extra === 1 && !chk(blocks, [0, 1, 4, 2, 3]).pass && chk(blocks, [0, 1, 2]).missing === 1
+        && QS.problems(lv(blocks)).length === 0 && QS.keys(lv(blocks)).filter((k) => /\.step\.\d+$/.test(k)).length === 6
+        && QS.problems(lv({ type: 'order', steps: 2, after: { 1: [5] } })).length === 1);
+      const def = { type: 'define', parts: [3, ['a', 'b']], answer: [2, 0] };
+      check('questions (define): every part right; some right is partial; its text keys',
+        chk(def, [2, 0]).pass && chk(def, [2, 1]).wrong.join() === '1' && chk(def, [2, 1]).partial && !chk(def, [null, null]).partial
+        && QS.problems(lv(def)).length === 0 && QS.keys(lv(def)).filter((k) => k.includes('.part.')).length === 5
+        && QS.problems(lv({ type: 'define', parts: [1], answer: [0] })).length === 1);
       const match = { type: 'match', left: 2, right: 3, answer: [1, 0] };
       check('questions (match): every pair right; some right is partial',
         chk(match, [1, 0]).pass && chk(match, [1, 1]).wrong.join() === '1' && chk(match, [1, 1]).partial && !chk(match, [null, null]).partial);
@@ -1271,7 +1233,7 @@ const ArghTests = (() => {
           const keys = [...['title', 'story', 'conceptTitle', 'concept'].map((p) => `chapter.${ch.id}.${p}`)];
           for (const id of [...ch.levels, ...ch.challenges]) {
             const lv = level(id);
-            keys.push(`level.${id}.intro`, `level.${id}.goal`, `level.${id}.hints`, `level.${id}.describe`);
+            keys.push(`level.${id}.intro`, `level.${id}.goal`, `level.${id}.hints`, `level.${id}.describe`, ...Array.from({ length: 10 }, (_, k) => `level.${id}.hints.${k}`));
             for (const tk of (lv.goal.tasks || [])) {
               if (typeof tk === 'object' && tk.id) keys.push(`level.${id}.task.${tk.id}`, `level.${id}.taskMiss.${tk.id}`);
               if (typeof tk === 'string') keys.push(`level.${id}.task.${tk}`);
@@ -1403,9 +1365,13 @@ const ArghTests = (() => {
       star.islands.find((i) => i.id === 'S').treasure = false;
       star.islands.find((i) => i.id === 'A').treasure = true;
       check('glue-star: making the old start a treasure is caught by r', !G.checkChart(level('glue-star'), star).pass && A.accepts(star, 'r'));
-      const wrong = level('glue-star').goal.other;
-      check('glue-star question: the classic mistake (treasure on L’s own start) lets r win, and the right map does not',
-        A.accepts(wrong, 'r') && !A.accepts(level('glue-star').solution, 'r') && !(node ? require('./questions.js') : Questions).problems(level('glue-star')).length);
+      // F139: the debrief is a Define it; its why says the classic mistake wins every voyage here.
+      const wrong = A.clone(level('glue-star').map);
+      wrong.islands.find((i) => i.id === 'A').treasure = true;
+      wrong.start = 'A';
+      wrong.routes.push({ from: 'B', to: 'A', color: null });
+      check('glue-star question: the classic mistake (treasure on L’s own start) wins every voyage, and the define question is well formed',
+        allWords(['r', 'b'], 5).every((w) => A.accepts(wrong, w)) && !(node ? require('./questions.js') : Questions).problems(level('glue-star')).length);
       check('glue-lesson: on L = {r} glued before K = {b}, only rb wins', ['r', 'b', 'rb', 'br', 'rbb'].filter((w) => A.accepts(level('glue-lesson').map, w)).join() === 'rb');
       // F051: every frame names islands of its map, and every gluing map has frames.
       const framed = L.LEVELS.flatMap((l) => [l.map, l.solution, l.goal.other].filter((m) => m && m.frames).map((m) => [l.id, m]));
@@ -1418,10 +1384,9 @@ const ArghTests = (() => {
         const lockX1 = { locked: (id) => id === 'x1' };
         check('campaign: a locked challenge is skipped by Continue and by Next',
           C.nextLevel(chs, prog, lockX1).levelId === 'x2' && C.nextLevel(chs, prog).levelId === 'x1' && C.after(chs, prog, 'm1', lockX1).levelId === 'x2');
-        const needs = L.LEVELS.filter((l) => l.needsQuiz);
-        check('blocks: every block challenge waits for the quiz that opens its operations, and sits in that chapter\'s Academy',
-          needs.length === 5 && needs.every((l) => l.goal.blocks && (CH.find((c) => c.id === l.needsQuiz).challenges || []).includes(l.id)
-            && [...BL.used(BL.build(l.solution.islands.find(BL.isBlock), ['r', 'b']).ast)].every((op) => BL.OPS[op] === 'two-captains' || (l.needsQuiz === 'gluing-maps' && BL.OPS[op] === 'gluing-maps'))));
+        const needs = L.LEVELS.filter((l) => l.needsQuiz && !l.retired);
+        check('campaign: every challenge that waits for a quiz sits in that chapter\'s Academy',
+          needs.every((l) => (CH.find((c) => c.id === l.needsQuiz).challenges || []).includes(l.id)));
       }
       const sw = level('glue-shipwright');
       check('glue-shipwright: only the Hub is given; L, K and M are on the shelf, and the solution uses them with sea currents',
@@ -1457,20 +1422,16 @@ const ArghTests = (() => {
         check(`${id}: every two voyages of the solution have an ending that tells them apart`, ok);
       }
       check('split-groups is retired (Ari, F056) and in no chapter', level('split-groups').retired && !CH.some((c) => [...c.levels, ...c.challenges].includes('split-groups')));
-      // Ch 10: remove an island; the answers read and match.
-      const el = level('code-eliminate');
-      for (const [i, r] of el.goal.rounds.entries()) {
-        // The answer is exactly the voyages from P to Q (Q has no way out, P no way in).
-        const m = el.goal.maps[r.map];
-        const pq = { ...m, start: r.from, islands: m.islands.map((isl) => ({ ...isl, treasure: isl.id === r.to })) };
-        check(`code-eliminate round ${i + 1}: the answer is the P → Q voyages, and forgetting the loop's star is wrong`,
-          G.checkRegex(r.answer, pq).pass && !G.checkCode(r.answer.replace('*', ''), r.answer, m.alphabet).pass);
-      }
-      check('code-eliminate: the round 1 answer without ∪r misses r', G.checkCode('br*b', 'br*b∪r', ab).message.includes('r'));
-      const lessonEl = level('elim-lesson');
-      const pqBefore = { ...lessonEl.map, islands: lessonEl.map.islands.map((isl) => ({ ...isl, treasure: isl.id === 'Q' })) };
-      check('elim-lesson: the worked example is right (rb*r), and the after map carries that code', G.checkRegex('rb*r', pqBefore).pass
-        && lessonEl.goal.other.routes.length === 1 && lessonEl.goal.other.routes[0].code === 'rb*r' && !lessonEl.goal.other.islands.some((i) => i.id === 'X'));
+      // Ch 10 (beta 3): code maps and replacing an island.
+      const cmap = level('code-maps');
+      const cq = cmap.goal.questions[0];
+      check('code-maps: the code map wins exactly rb*(r∪b), and the pick answers are its winners',
+        cq.options.every((w, k) => R.matches('rb*(r∪b)', w, ['r', 'b']) === cq.answers.includes(k)));
+      const pqs = { ...cmap.goal.other, islands: cmap.goal.other.islands.map((isl) => ({ ...isl, treasure: isl.id === 's' })) };
+      check('code-maps: replacing q on the example gives rb*r∪b, and the wrong options are wrong',
+        G.checkRegex('rb*r∪b', pqs).pass && ['rb*r', 'rbr∪b', '(r∪b)b*r'].every((c) => !G.checkRegex(c, pqs).pass));
+      check('F148: a wrong code with + explains +, a right one says nothing extra',
+        G.checkCode('r*b(r+br*b)*', 'r*b(r∪br*b)*', ab).message.includes('one or more') && G.checkCode('r*b(r∪br*b)*', 'r*b(r∪br*b)*', ab).pass);
       check('code-concat: three rounds (rb, rb∪g, b*r) on three maps', level('code-concat').goal.maps.length === 2
         && G.checkRegex('rb∪g', level('code-concat').goal.maps[0]).pass && G.checkRegex('b*r', level('code-concat').goal.maps[1]).pass);
       check('code-no-rr: the code without ᶜ is right too', G.checkRegex('(b∪rb)*(ε∪r)', level('code-no-rr').map).pass);
@@ -1593,7 +1554,8 @@ const ArghTests = (() => {
         const lesson = lv.goal.type === 'lesson';
         const back = QQ.fromCards(QQ.toCards(lv, (k) => (en[k] === undefined ? '' : en[k])), lv.id, lesson);
         if (JSON.stringify(lv.goal.questions.map(norm)) !== JSON.stringify(back.questions.map(norm))) bad.push(`${lv.id}: questions`);
-        const mine = Object.keys(en).filter((k) => k.startsWith(`level.${lv.id}.q.`) || (lesson && k.startsWith(`level.${lv.id}.step.`)));
+        // A ".touch" copy (F103: "press and hold" on touch screens) is game text the designer doesn't edit.
+        const mine = Object.keys(en).filter((k) => !k.endsWith('.touch') && (k.startsWith(`level.${lv.id}.q.`) || (lesson && k.startsWith(`level.${lv.id}.step.`))));
         if (mine.some((k) => !(k in back.strings) || !same(en[k], back.strings[k])) || Object.keys(back.strings).some((k) => !(k in en))) bad.push(`${lv.id}: text`);
       }
       check(`designer: the questions of all ${n} levels that have them survive card → level → card`, n > 30 && !bad.length, bad.join(', '));
@@ -1692,6 +1654,16 @@ const ArghTests = (() => {
       const QM = node ? require('./quiz.js') : Quiz;
       const probs = QZ.flatMap((qz) => QM.problems(qz));
       check('quizzes: every item is well formed (questions, maps to draw, code to write)', !probs.length, probs.join('; '));
+      {
+        // F111: a draw item accepts any right DFA, complete (with a sink) or bigger than needed, unless it asks for the smallest.
+        const dc = QZ.find((q) => q.chapter === 'drawing-charts');
+        const I = (id, t) => ({ id, x: 0, y: 0, treasure: !!t }), Rt = (from, color, to) => ({ from, color, to });
+        const owe = { alphabet: ['r', 'b'], start: 'F', islands: [I('F', 1), I('O'), I('S')], routes: [Rt('F', 'b', 'F'), Rt('F', 'r', 'O'), Rt('O', 'b', 'F'), Rt('O', 'r', 'S'), Rt('S', 'r', 'S'), Rt('S', 'b', 'S')] };
+        const evenB = { alphabet: ['r', 'b'], start: 'E0', islands: [I('E0'), I('E1', 1), I('O0'), I('O1')],
+          routes: [Rt('E0', 'r', 'O0'), Rt('E0', 'b', 'O1'), Rt('E1', 'r', 'O0'), Rt('E1', 'b', 'O1'), Rt('O0', 'r', 'E0'), Rt('O0', 'b', 'E1'), Rt('O1', 'r', 'E0'), Rt('O1', 'b', 'E1')] };
+        check('quizzes: a draw item accepts a complete DFA with a sink, and a right DFA with more islands than needed (F111)',
+          QM.check(dc, 1, owe).pass && QM.check(dc, 6, evenB).pass);
+      }
       const flags = CH.filter((c) => c.quiz).map((c) => c.id).sort().join();
       check('quizzes: a chapter has quiz: true exactly when quizzes.js has its quiz, one each',
         flags === QZ.map((q) => q.chapter).sort().join() && new Set(QZ.map((q) => q.chapter)).size === QZ.length, flags);
@@ -1730,7 +1702,9 @@ const ArghTests = (() => {
       const missing = [];
       const need = (key) => { if (!I.has(key, 'en')) missing.push(key); };
       for (const lv of L.LEVELS) {
-        for (const part of ['title', 'hints']) need(`level.${lv.id}.${part}`);
+        need(`level.${lv.id}.title`);
+        // Hints for every step, or only step hints (level.<id>.hints.<k>, F163).
+        if (!I.has(`level.${lv.id}.hints.0`, 'en') && !I.has(`level.${lv.id}.hints.1`, 'en')) need(`level.${lv.id}.hints`);
         // A reworked level has no intro: its bubble is its "You'll learn" line in the class notes.
         if (!I.has(`level.${lv.id}.intro`, 'en') && !(levelNotes[lv.id] && levelNotes[lv.id].during.length)) missing.push(`level.${lv.id}.intro (or a During line in notes/levels.en.md)`);
         if (lv.goal.type === 'build') need(`level.${lv.id}.describe`);
@@ -1774,7 +1748,25 @@ const ArghTests = (() => {
         }
       }
       check('text: every key the game uses exists in English', !missing.length, [...new Set(missing)].join(', '));
-      check('text: every level has at least one hint', L.LEVELS.every((lv) => I.t(`level.${lv.id}.hints`).length > 0));
+      const hintsOf = (id) => [...I.opt(`level.${id}.hints`, []), ...Array.from({ length: 10 }, (_, k) => I.opt(`level.${id}.hints.${k}`, [])).flat()];
+      check('text: every level has at least one hint (for every step, or for one step)', L.LEVELS.every((lv) => hintsOf(lv.id).length > 0), L.LEVELS.filter((lv) => !hintsOf(lv.id).length).map((l) => l.id).join(', '));
+      {
+        // F163: a hint for one step only names a step the level has.
+        const stepsOf = (lv) => (lv.goal.questions || lv.goal.rounds || lv.goal.tasks || []).length;
+        const bad = L.LEVELS.flatMap((lv) => Array.from({ length: 10 }, (_, k) => k).filter((k) => I.opt(`level.${lv.id}.hints.${k}`, null) !== null && k >= stepsOf(lv)).map((k) => `${lv.id}.hints.${k}`));
+        check('text: step hints (level.<id>.hints.<k>) only for steps the level has', !bad.length, bad.join(', '));
+      }
+      {
+        // F150, F154: options outside quizzes are shuffled (a fixed shuffle), so the right one is not always first.
+        const firsts = [];
+        for (const lv of L.LEVELS.filter((l) => !l.retired)) (lv.goal.questions || []).forEach((q, i) => {
+          if ((q.type || 'choose') !== 'choose') return;
+          const n = Array.isArray(q.options) ? q.options.length : Number(q.options);
+          if (n <= 2 || q.ordered) return;
+          firsts.push((node ? require("./questions.js") : Questions).shuffled(n, `${lv.id}:${i}:options`)[0] === q.answer);
+        });
+        check('questions: in levels, the right option is shown first only about as often as by chance', firsts.length > 20 && firsts.filter(Boolean).length <= firsts.length / 2, `${firsts.filter(Boolean).length} of ${firsts.length}`);
+      }
       const loc = I.localizeLevel(L.LEVELS.find((l) => l.id === 'cloning-machine'));
       check('text: localizeLevel fills in names, clues and hints', loc.map.islands[0].name === 'Cloning Dock'
         && loc.map.islands[0].note.startsWith('One clone') && loc.hints.length > 0

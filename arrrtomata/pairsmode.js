@@ -6,8 +6,9 @@
  *                   (one on goal.maps[0], one on goal.maps[1]); then every step of the voyage is shown
  *                   (review note F035: one voyage at a time, not one parrot at a time).
  *   mode 'explore': goal.rounds lists pairs of maps [i, j]. Sail both maps freely; win a round by
- *                   reaching a pair with treasure on one map only, or by saying "They are the same"
- *                   after visiting every reachable pair (then the maps are equivalent).
+ *                   dropping anchor on a pair with treasure on one map only, or by saying "They are
+ *                   the same" when the maps are equivalent (review notes F116, F117: sailing alone
+ *                   never answers, and "the same" needs no visit to every pair).
  *
  * Level: { id, kind: 'dfa', goal: { type: 'pairs', mode, maps, rounds }, map: maps[0] }.
  * Text: island names level.<id>.map<n>.island.<id>; level.<id>.round.<i> (optional, explore).
@@ -89,8 +90,17 @@ const PairsMode = (() => {
     state.at = [p, q];
     state.word += c;
     state.visited.add(`${p}|${q}`);
-    state.result = treasure(m1, p) !== treasure(m2, q) ? { pass: true, found: true, word: state.word } : null;
-    if (state.result && lastRound()) U.markSolved(state.level.id, 0);
+    state.result = null;
+    render();
+  }
+
+  /** "Drop anchor": the player says the maps disagree on the pair the ships are on now. */
+  function anchor() {
+    const [m1, m2] = maps();
+    const [p, q] = state.at;
+    state.result = treasure(m1, p) !== treasure(m2, q) ? { pass: true, found: true, word: state.word }
+      : { pass: false, text: t(treasure(m1, p) ? 'pairs.anchorBoth' : 'pairs.anchorNeither', { pair: pairText(p, q) }) };
+    if (state.result.pass && lastRound()) U.markSolved(state.level.id, 0);
     render();
   }
 
@@ -98,8 +108,7 @@ const PairsMode = (() => {
     const [m1, m2] = maps();
     const all = reachable();
     const differ = [...all].some((k) => { const [p, q] = k.split('|'); return treasure(m1, p) !== treasure(m2, q); });
-    const left = [...all].filter((k) => !state.visited.has(k)).length;
-    state.result = differ ? { pass: false, text: t('pairs.sameWrong') } : left ? { pass: false, text: t('pairs.notAll', { n: left }) } : { pass: true, text: t('pairs.sameRight') };
+    state.result = differ ? { pass: false, text: t('pairs.sameWrong') } : { pass: true, text: t('pairs.sameRight', { n: all.size }) };
     if (state.result.pass && lastRound()) U.markSolved(state.level.id, 0);
     render();
   }
@@ -171,13 +180,14 @@ const PairsMode = (() => {
     deck.append(' ', state.word ? U.word(state.word) : t('word.empty'));
     const sailRow = U.htmlEl('div', { class: 'buttons' });
     sailRow.append(...m1.alphabet.map((c) => U.parrotButton(c, () => sail(c), !done)),
-      U.button(t('pairs.restart'), () => { const [a, b] = [m1.start, m2.start]; Object.assign(state, { at: [a, b], word: '', result: null }); render(); }, { enabled: !done }),
-      U.button(t('differ.sameButton'), same, { enabled: !done }));
+      U.button(t('pairs.restart'), () => { const [a, b] = [m1.start, m2.start]; Object.assign(state, { at: [a, b], word: '', result: null }); render(); }, { enabled: !done }));
+    const answerRow = U.htmlEl('div', { class: 'buttons' });
+    answerRow.append(U.button(t('pairs.anchor'), anchor, { enabled: !done, primary: true }), U.button(t('differ.sameButton'), same, { enabled: !done }));
     const list = U.htmlEl('ul', { class: 'pairs-visited' });
     for (const k of state.visited) {
       const [p, q] = k.split('|');
-      const agree = treasure(m1, p) === treasure(m2, q);
-      list.appendChild(U.htmlEl('li', { class: agree ? '' : 'wrong' }, `${pairText(p, q)} ${treasure(m1, p) ? '💰' : '·'} ${treasure(m2, q) ? '💰' : '·'}`));
+      // No red mark on a pair where the maps disagree: spotting it is the player's part (F116).
+      list.appendChild(U.htmlEl('li', {}, `${pairText(p, q)} ${treasure(m1, p) ? '💰' : '·'} ${treasure(m2, q) ? '💰' : '·'}`));
     }
     const status = U.htmlEl('div', { class: 'status', 'aria-live': 'polite' });
     const r = state.result;
@@ -187,7 +197,7 @@ const PairsMode = (() => {
       status.appendChild(U.htmlEl('div', {}, r.found ? t('pairs.found', { pair: pairText(...state.at), word: t('word.quoted', { w: U.word(r.word) }) }) : r.text));
       if (r.pass) status.appendChild(lastRound() ? U.htmlEl('div', {}, t('words.allDone')) : U.button(t('words.next'), nextRound, { primary: true, cls: 'below' }));
     }
-    return [head, deck, sailRow, U.htmlEl('p', { class: 'muted small-text' }, t('pairs.visited')), list, status];
+    return [head, deck, sailRow, answerRow, U.htmlEl('p', { class: 'muted small-text' }, t('pairs.visited')), list, status];
   }
 
   /** Where the player is, for "Show the answer" (answers.js, review note F054). */

@@ -19,6 +19,8 @@ const LessonMode = (() => {
   function leave() { level = null; asking = null; }
   /** "Show the answer" (review note F054): the answer of the step on screen. */
   function reveal() { if (asking) asking.reveal(); }
+  /** The step on screen (its hints, review note F163). */
+  const where = () => ({ step: asking ? asking.at() : 0 });
 
-  return { enter, leave, reveal };
+  return { enter, leave, reveal, where };
 })();

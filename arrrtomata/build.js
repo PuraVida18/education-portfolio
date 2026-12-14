@@ -12,11 +12,19 @@ const BuildMode = (() => {
   const locked = () => !!state.level.goal.findFirst && state.found === null;
   const ed = () => state.editor;
 
+  // A solved level opened again starts from its own map, not the saved solution (review notes F104,
+  // F105). Only a reload of the page keeps the map on it; an unsolved level keeps its draft.
+  let firstEnter = true;
+  const reloaded = () => { try { return performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch (e) { return false; } };
+
   function enter(level) {
     state.active = true;
     state.level = level;
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(saveKey(level.id))); } catch (e) { saved = null; }
+    const keep = firstEnter && reloaded();
+    firstEnter = false;
+    if (U.progress(level.id) !== null && !keep) saved = null;
     // Given (fixed) islands take their names and clues from the current language.
     if (saved) {
       for (const isl of saved.islands) {
@@ -29,12 +37,15 @@ const BuildMode = (() => {
     canvas.reset(level.map.alphabet[0]);
     if (locked()) canvas.deactivate();
     else canvas.activate();
+    floatState.big = null;
     renderRefs();
     render();
   }
   function leave() {
     state.active = false;
     canvas.deactivate();
+    const float = document.getElementById('ref-float');
+    if (float) float.remove();
   }
 
   function save() { localStorage.setItem(saveKey(state.level.id), JSON.stringify(ed().map)); }
@@ -99,8 +110,6 @@ const BuildMode = (() => {
       },
     }),
     shelf,
-    // Formula blocks (theme G3): a level opts in with goal.blocks; each operation opens with its quiz.
-    blocks: () => (state.level.goal.blocks ? { allowed: Blocks.ops(U.quizPassed) } : null),
     onNote: (text) => { state.message = { text, error: false }; render(); },
     onChange: changed,
     onMoved: () => (save(), renderPanel()),
@@ -219,8 +228,7 @@ const BuildMode = (() => {
     box.hidden = !isl;
     if (!isl) return;
     const id = isl.id;
-    const block = Blocks.isBlock(isl);
-    const title = U.htmlEl('h3', {}, (block ? t('blocks.title', { formula: isl.formula || '…' }) : t('build.islandTitle', { id })) + (isl.fixed ? t('build.fixedTag') : ''));
+    const title = U.htmlEl('h3', {}, t('build.islandTitle', { id }) + (isl.fixed ? t('build.fixedTag') : ''));
     const tLabel = U.htmlEl('label', { class: 'inline' });
     const tBox = U.htmlEl('input', { type: 'checkbox' });
     tBox.checked = !!isl.treasure;
@@ -232,33 +240,20 @@ const BuildMode = (() => {
       : button(t('build.makeHarbor'), () => changed(ed().setStart(id)));
 
     const parts = [title];
-    if (block) {
-      parts.push(U.htmlEl('p', { class: 'muted small-text' }, t('blocks.meaning')));
-      if (state.level.goal.blocks) parts.push(button(t('blocks.editButton'), () => canvas.editFormula(id)));
-      parts.push(U.htmlEl('p', { class: 'muted small-text' }, t('blocks.menuHint')));
-    }
-    // An island of an opened-up block: it can close back while the group is unchanged.
-    if (ed().openedFrame(id)) {
-      const closable = ed().canClose(id);
-      parts.push(button(t('blocks.close'), () => canvas.closeBlock(id), { enabled: closable }));
-      if (!closable) parts.push(U.htmlEl('p', { class: 'muted small-text' }, t('blocks.cantClose')));
-    }
     if (isl.note) parts.push(U.htmlEl('p', { class: 'designer-note' }, t('notes.clue', { note: isl.note })));
-    if (!block) parts.push(U.htmlEl('p', { class: 'muted small-text' }, t('islandtext.renameHint')));
+    parts.push(U.htmlEl('p', { class: 'muted small-text' }, t('islandtext.renameHint')));
     parts.push(tLabel, harbor);
     box.replaceChildren(...parts);
   }
 
   function renderCheck() {
-    // Counted like the stars: a formula block counts the islands and routes inside it.
+    // Counted like the stars.
     const size = Automaton.size(ed().toMap());
     $('build-size').textContent = t('build.size', U.sizeText(size));
     const check = $('build-check');
     const impossible = state.level.goal.type === 'impossible';
     check.replaceChildren(button(t('build.check'), () => {
-      const blockProblems = Blocks.problems(ed().map, Blocks.ops(U.quizPassed));
       state.result = !ed().map.islands.length ? { pass: false, message: t('build.addFirst') }
-        : blockProblems.length ? { pass: false, message: blockProblems[0], problems: blockProblems }
         : impossible ? Goals.checkImpossible(state.level, ed().toMap())
         : Goals.checkChart(state.level, ed().toMap());
       state.attempts++;
@@ -323,7 +318,7 @@ const BuildMode = (() => {
     status.hidden = !test;
     $('test-log').replaceChildren();
     if (!test) return;
-    const map = ed().toMap(); // the map the voyage sailed: blocks opened up into their islands
+    const map = ed().toMap();
     status.className = `status ${test.outcome === 'treasure' ? 'win' : 'lose'}`;
     status.textContent = t('test.result', { word: U.word(test.word), outcome: U.outcomeText(map, test.outcome, test.fleet) });
     $('test-log').replaceChildren(...test.trace.map((rec, i) => U.htmlEl('li', {}, U.describeStep(map, rec, i))));
@@ -345,10 +340,84 @@ const BuildMode = (() => {
       svg.setAttribute('role', 'img');
       svg.setAttribute('aria-label', title(n));
       MapView.draw(svg, m, { parrots: U.PARROTS });
-      fig.append(U.htmlEl('figcaption', {}, title(n)), svg);
+      const cap = U.htmlEl('figcaption', {}, title(n));
+      cap.append(ChartCanvas.copyButton(m, title(n)));
+      fig.append(cap, svg);
       return fig;
     }));
+    renderFloat(charts, title);
   }
+
+  // The reference maps also float beside the chart, small (review note F126): a click on one makes it
+  // big, ✕ folds them into a tab, and the tab brings them back. On wide screens they replace the
+  // reference maps under the level; on narrow ones the float is hidden and the grid stays.
+  const floatState = { big: null, hidden: false };
+  function renderFloat(charts, title) {
+    const old = document.getElementById('ref-float');
+    if (old) old.remove();
+    $('refs').classList.toggle('floated', !!charts.length);
+    if (!charts.length) return;
+    const wrap = $('map').closest('.map-wrap');
+    const float = U.htmlEl('div', { class: 'ref-float', id: 'ref-float' });
+    const draw = (svg, m, id) => {
+      svg.id = id;
+      svg.setAttribute('viewBox', '0 0 640 380');
+      svg.setAttribute('role', 'img');
+      MapView.draw(svg, m, { parrots: U.PARROTS, fleet: [], noShips: true });
+      // Cropped to the islands, so a small map still shows them large enough to read.
+      const xs = m.islands.map((x) => x.x), ys = m.islands.map((x) => x.y);
+      const x0 = Math.max(0, Math.min(...xs) - 90), x1 = Math.min(640, Math.max(...xs) + 70);
+      const y0 = Math.max(0, Math.min(...ys) - 75), y1 = Math.min(380, Math.max(...ys) + 85);
+      svg.setAttribute('viewBox', `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
+      return svg;
+    };
+    const svgEl = () => document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const redraw = () => renderFloat(charts, title);
+    const closeBtn = (fn) => {
+      const b = U.button('✕', fn, { cls: 'small-btn' });
+      b.setAttribute('aria-label', t('refs.hide'));
+      b.title = t('refs.hide');
+      return b;
+    };
+    if (floatState.hidden) {
+      float.classList.add('folded');
+      float.append(U.button(t('refs.show', { n: charts.length }), () => { floatState.hidden = false; redraw(); }, { cls: 'small-btn ref-tab' }));
+    } else if (floatState.big !== null && charts[floatState.big]) {
+      const n = floatState.big;
+      float.classList.add('big');
+      const head = U.htmlEl('div', { class: 'ref-float-head' });
+      head.append(U.htmlEl('strong', {}, title(n)), ChartCanvas.copyButton(charts[n], title(n)),
+        U.button(t('refs.smaller'), () => { floatState.big = null; redraw(); }, { cls: 'small-btn' }),
+        closeBtn(() => { floatState.hidden = true; floatState.big = null; redraw(); }));
+      const svg = draw(svgEl(), charts[n], 'ref-float-big');
+      svg.setAttribute('aria-label', title(n));
+      svg.addEventListener('click', () => { floatState.big = null; redraw(); });
+      float.append(head, svg);
+    } else {
+      const head = U.htmlEl('div', { class: 'ref-float-head' });
+      head.append(U.htmlEl('strong', {}, t('refs.title')), closeBtn(() => { floatState.hidden = true; redraw(); }));
+      float.append(head);
+      charts.forEach((m, n) => {
+        const b = U.htmlEl('button', { type: 'button', class: 'ref-mini', title: t('refs.bigger') });
+        const svg = draw(svgEl(), m, `ref-mini-${n}`);
+        svg.setAttribute('aria-hidden', 'true');
+        b.append(U.htmlEl('span', { class: 'ref-mini-name' }, title(n)), svg);
+        b.setAttribute('aria-label', `${title(n)}: ${t('refs.bigger')}`);
+        b.onclick = () => { floatState.big = n; redraw(); };
+        float.append(b);
+      });
+    }
+    wrap.append(float);
+    placeFloat();
+  }
+  /** Keep the float on the chart's top right corner (the chart's place moves with the panel above it). */
+  function placeFloat() {
+    const float = document.getElementById('ref-float');
+    if (!float) return;
+    const wrap = float.parentElement;
+    float.style.top = `${$('map').getBoundingClientRect().top - wrap.getBoundingClientRect().top + 8}px`;
+  }
+  window.addEventListener('resize', placeFloat);
 
   function renderPanel() {
     renderGoal();

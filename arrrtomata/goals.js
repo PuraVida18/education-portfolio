@@ -14,7 +14,6 @@ const Goals = (() => {
   const A = typeof Automaton !== 'undefined' ? Automaton : require('./automaton.js');
   const R = typeof Regex !== 'undefined' ? Regex : require('./regex.js');
   const T = typeof I18n !== 'undefined' ? I18n : require('./i18n.js');
-  const BL = typeof Blocks !== 'undefined' ? Blocks : require('./blocks.js');
 
   const show = (w) => (w === '' ? T.t('word.emptyShort') : T.t('word.quoted', { w }));
   const sizes = (s) => ({ islands: T.plural('count.island', s.islands), routes: T.plural('count.route', s.routes) });
@@ -121,6 +120,9 @@ const Goals = (() => {
    * A piece of parrot code against a reference code (same alphabet): right when both describe the
    * same voyages. A wrong one comes with a shortest voyage on which they differ.
    */
+  /** A wrong code that uses +: say what + means here (F148: some textbooks write + for union). */
+  const plusNote = (src, message) => (String(src).includes('+') ? `${message} ${T.t('code.plusNote')}` : message);
+
   function checkCode(src, answer, alphabet) {
     if (!src.trim()) return { pass: false, message: T.t('code.empty') };
     let mine;
@@ -131,7 +133,7 @@ const Goals = (() => {
     const eq = A.equivalent(mine, R.toMap(answer, alphabet));
     if (eq.equal) return { pass: true, message: T.t('elim.right') };
     const w = eq.counterexample;
-    return { pass: false, counterexample: w, message: T.t(eq.acceptedBy === 'first' ? 'elim.tooMuch' : 'elim.tooLittle', { word: T.t('word.quoted', { w: w === '' ? 'ε' : w }) }) };
+    return { pass: false, counterexample: w, message: plusNote(src, T.t(eq.acceptedBy === 'first' ? 'elim.tooMuch' : 'elim.tooLittle', { word: T.t('word.quoted', { w: w === '' ? 'ε' : w }) })) };
   }
 
   /**
@@ -273,7 +275,7 @@ const Goals = (() => {
    * any right map passes. After the win, the debrief says what each island stands for.
    */
   function checkChart(level, map) {
-    return checkBuild(BL.flatten(map), buildSpec(level)); // formula blocks opened up into their islands
+    return checkBuild(map, buildSpec(level));
   }
 
   /** A shortest voyage from the harbor to each island it can reach: Map island id → word. */
@@ -306,7 +308,7 @@ const Goals = (() => {
     });
   }
 
-  /** A target given as a combination of charts: { combine: 'and' | 'or' | 'not', charts: [m1, m2?] }. */
+  /** A target given as a combination of charts: { combine: 'and' | 'or' | 'minus' | 'xor' | 'not', charts: [m1, m2?] }. */
   function combined(spec) {
     if (!spec.combine) return spec.map || null;
     const [m1, m2] = spec.charts;
@@ -379,13 +381,13 @@ const Goals = (() => {
       pass: false,
       counterexample: w,
       regexMatches: eq.acceptedBy === 'first',
-      message: eq.acceptedBy === 'first'
+      message: plusNote(playerRegex, eq.acceptedBy === 'first'
         ? T.t('goal.regex.extra', { word: show(w) })
-        : T.t('goal.regex.missing', { word: show(w) }),
+        : T.t('goal.regex.missing', { word: show(w) })),
     };
   }
 
-  return { CLASSIC_OPS: ['∪', '*', '(', ')', 'ε'], forbiddenSymbol, onlyOpsMessage, checkSail, checkTask, rulesOf, ruleChecks, checkPredict, checkTable, checkDiffer, checkBuild, checkChart, buildSpec, combined, checkImpossible, checkRegex, checkNames, checkBroken, checkSame, checkTests, islandMeanings, checkCode };
+  return { CLASSIC_OPS: ['∪', '*', '(', ')', 'ε'], forbiddenSymbol, onlyOpsMessage, checkSail, checkTask, rulesOf, ruleChecks, checkPredict, checkTable, checkDiffer, checkBuild, checkChart, buildSpec, combined, checkImpossible, checkRegex, plusNote, checkNames, checkBroken, checkSame, checkTests, islandMeanings, checkCode };
 })();
 
 if (typeof module !== 'undefined') module.exports = Goals;

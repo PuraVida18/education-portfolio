@@ -20,7 +20,6 @@
  *
  * AST nodes: {type:'sym', c} {type:'eps'} {type:'empty'} {type:'cat', a, b} {type:'alt', a, b}
  *            {type:'and', a, b} {type:'not', a} {type:'star', a} {type:'plus', a} {type:'opt', a}
- *            {type:'map', name}  a whole map by name (formula blocks, blocks.js: parse(src, alphabet, { vars }))
  *
  * Where regexes are used:
  *   - matches(): when a language is *given* as a regex (level goals, word constraints, word
@@ -46,12 +45,9 @@ const Regex = (() => {
   // ---------------------------------------------------------------- parsing
 
   /**
-   * Parse a regex string. With `alphabet`, only those colors are allowed. With `vars` (names of
-   * maps, for formula blocks), each name is an atom { type: 'map', name }: the longest name that
-   * fits is read first, before parrot letters. Throws RegexError.
+   * Parse a regex string. With `alphabet`, only those colors are allowed. Throws RegexError.
    */
-  function parse(src, alphabet = null, { vars = [] } = {}) {
-    const names = [...vars].sort((a, b) => [...b].length - [...a].length);
+  function parse(src, alphabet = null) {
     const chars = [...String(src)];
     let i = 0;
     const peek = () => {
@@ -121,8 +117,6 @@ const Regex = (() => {
       if (c === 'ε' || c === '_') return i++, EPS;
       if (c === '∅') return i++, EMPTY;
       if (c === '*' || c === '+' || c === '?' || c === 'ᶜ' || c === "'") fail(T.t('regex.needsBefore', { c }));
-      const name = names.find((v) => chars.slice(i, i + [...v].length).join('') === v);
-      if (name) return (i += [...name].length), { type: 'map', name };
       const ok = alphabet ? alphabet.includes(c) : /^[A-Za-z0-9]$/.test(c);
       if (!ok) {
         fail(alphabet ? T.t('regex.notColorOnMap', { c, colors: alphabet.join(', ') }) : T.t('regex.notColor', { c }));
@@ -140,13 +134,12 @@ const Regex = (() => {
 
   // ---------------------------------------------------------------- printing
 
-  const PREC = { alt: 0, and: 1, cat: 2, not: 4, star: 4, plus: 4, opt: 4, sym: 5, eps: 5, empty: 5, map: 5 };
+  const PREC = { alt: 0, and: 1, cat: 2, not: 4, star: 4, plus: 4, opt: 4, sym: 5, eps: 5, empty: 5 };
 
   function toString(n) {
     const wrap = (x, min) => (PREC[x.type] < min ? `(${toString(x)})` : toString(x));
     switch (n.type) {
       case 'sym': return n.c;
-      case 'map': return n.name;
       case 'eps': return 'ε';
       case 'empty': return '∅';
       case 'alt': return `${wrap(n.a, 0)}∪${wrap(n.b, 0)}`;

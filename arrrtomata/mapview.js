@@ -21,9 +21,6 @@
  *     frames        [{ label, islands: [id, …] }] a labeled dashed box around each piece of the map
  *                   (gluing levels, review note F051); else map.frames
  *     celebrate     the voyage is over and won: treasure chests with a ship on them open
- *   A formula block (an island with `formula`, blocks.js) is drawn as a box with its formula inside.
- *   Fleets and steps may use the flattened map's ids ("<block>/<state>", Blocks.flatten): a ship
- *   there is drawn on its block.
  *   MapView.animate(svg, map, step, options) → Promise: ships sail the step's routes (clones split,
  *     sunk ships bubble, currents drift), then the map is drawn as with draw(). Skipped when the
  *     player prefers reduced motion. A later draw() or animate() on the same svg cancels it.
@@ -55,13 +52,8 @@ const MapView = (() => {
     const l = Math.hypot(q.x - p.x, q.y - p.y) || 1;
     return { x: p.x + ((q.x - p.x) / l) * d, y: p.y + ((q.y - p.y) / l) * d };
   };
-  const shipSpot = (isl) => ({ x: isl.x + halfW(isl) - 1, y: isl.y - R + 2 });
+  const shipSpot = (isl) => ({ x: isl.x + R - 1, y: isl.y - R + 2 });
   const routeKey = (from, to, color) => `${from}|${to}|${color ?? '~'}`;
-  // A flattened map's island ids ("<block>/<state>") → the drawn island (the block).
-  const outer = (id) => String(id).split('/')[0];
-  const isBlock = (isl) => typeof isl.formula === 'string';
-  const halfW = (isl) => Routing.blockHalf(isl, R);
-  const flat = (map) => (typeof Blocks !== 'undefined' && map.islands.some(isBlock) ? Blocks.flatten(map) : map);
   const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   function cancel(svg) {
@@ -93,12 +85,8 @@ const MapView = (() => {
     const last = opts.lastStep || { moves: [], currents: [], sunk: [] };
     const pos = new Map(map.islands.map((i) => [i.id, i]));
     const used = (r) => (r.color === null || r.color === undefined
-      ? last.currents.some((m) => outer(m.from) === r.from && outer(m.to) === r.to && m.from !== m.to)
-      : last.moves.some((m) => outer(m.from) === r.from && outer(m.to) === r.to && m.color === r.color));
-    // Ships inside a block: the inner islands of the fleet, by block.
-    const inside = new Map();
-    for (const id of fleet) if (outer(id) !== String(id)) inside.set(outer(id), [...(inside.get(outer(id)) || []), String(id).slice(outer(id).length + 1)]);
-    const hasShip = (id) => fleet.has(id) || inside.has(id);
+      ? last.currents.some((m) => m.from === r.from && m.to === r.to && m.from !== m.to)
+      : last.moves.some((m) => m.from === r.from && m.to === r.to && m.color === r.color));
 
     svg.replaceChildren();
     svg.appendChild(T.sea(svg, W, H, opts.sea));
@@ -181,17 +169,13 @@ const MapView = (() => {
 
     const s = pos.get(map.start);
     if (s) {
-      const hw = halfW(s) + (isBlock(s) && s.treasure ? 8 : 0); // clear of a block's treasure ring
+      const hw = R;
       svg.appendChild(el('path', { d: `M${s.x - hw - 36},${s.y} L${s.x - hw - 6},${s.y}`, stroke: T.INK, 'stroke-width': 2, 'marker-end': arrow('ink') }));
       svg.appendChild(el('text', { x: s.x - hw - 21, y: s.y - 8, 'text-anchor': 'middle', class: 'small' }, I18n.t('map.start')));
     }
 
     const shipLayer = el('g');
     for (const isl of map.islands) {
-      if (isBlock(isl)) {
-        drawBlock(svg, isl, opts, { ship: hasShip(isl.id), sunk: last.sunk.some((id) => outer(id) === isl.id), shipLayer, alphabet: map.alphabet });
-        continue;
-      }
       const label = isl.name ?? isl.id; // an empty name shows nothing (e.g. an island left for the player to name)
       const g = el('g', { class: 'island', tabindex: 0, role: 'button', 'data-focus-key': `i:${isl.id}`, 'aria-label': isl.treasure ? I18n.t('map.treasureAria', { island: label || isl.id }) : label || isl.id });
       if (opts.onIsland) g.addEventListener('pointerdown', (e) => opts.onIsland(isl.id, e));
@@ -233,12 +217,11 @@ const MapView = (() => {
     // The same map as text, for screen readers and anyone who prefers it.
     const textBox = svg.dataset.textTarget && document.getElementById(svg.dataset.textTarget);
     if (textBox) textBox.replaceChildren(...describe(map, opts.noShips ? [] : [...fleet]).map((line) => el2('li', line)));
-    // The CS view describes the map a voyage really sails: blocks opened up into their islands.
     // CS view: the 5-tuple and transition table under the map (when the page has a box for it).
     const csBox = svg.dataset.csTarget && document.getElementById(svg.dataset.csTarget);
     // The current state(s) only during a voyage (an empty fleet before any parrot just means none yet).
     const running = !opts.noShips && opts.fleet && (fleet.size > 0 || opts.lastStep);
-    if (csBox && typeof CsView !== 'undefined') CsView.render(csBox, flat(map), running ? fleet : null);
+    if (csBox && typeof CsView !== 'undefined') CsView.render(csBox, map, running ? fleet : null);
   }
   if (typeof document !== 'undefined') {
     document.addEventListener('arghh:csview', () => {
@@ -296,44 +279,6 @@ const MapView = (() => {
     }
   }
 
-  /**
-   * A formula block: a box with its formula (cut with "…" if long; the whole formula is in its
-   * label and tooltip), a treasure ring, and a ship when one is on any of its inner islands.
-   */
-  function drawBlock(svg, isl, opts, { ship, sunk, shipLayer, alphabet }) {
-    const hw = halfW(isl);
-    const formula = isl.formula || '';
-    const broken = typeof Blocks !== 'undefined' && !!Blocks.build(isl, alphabet).error;
-    const label = I18n.t(isl.treasure ? 'blocks.ariaTreasure' : 'blocks.aria', { formula: formula || '…' });
-    const g = el('g', { class: 'island block', tabindex: 0, role: 'button', 'data-focus-key': `i:${isl.id}`, 'aria-label': label });
-    if (opts.onIsland) g.addEventListener('pointerdown', (e) => opts.onIsland(isl.id, e));
-    if (opts.onIslandKey) g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); opts.onIslandKey(isl.id, e); } });
-    if (opts.onIslandMenu) islandMenu(g, () => opts.onIslandMenu(isl.id, (g.isConnected ? g : svg.querySelector(`[data-focus-key="i:${isl.id}"]`)) || g));
-    g.appendChild(el('title', {}, formula || '…'));
-    g.appendChild(T.block(isl.x, isl.y, hw, R, { treasure: !!isl.treasure, fleet: ship, selected: opts.selected === isl.id || !!opts.group?.has(isl.id), broken }));
-    const pad = coarse() ? Math.max(12, FINGER - R) : 0;
-    g.appendChild(el('rect', { x: isl.x - hw - pad, y: isl.y - R - pad, width: 2 * (hw + pad), height: 2 * (R + pad), fill: 'transparent', class: 'island-hit' }));
-    // The formula: ᶜ as a raised c (the modifier letter is spaced too wide in most fonts).
-    const max = Routing.blockChars(R);
-    const chars = [...(formula || '…')];
-    const shown = chars.length > max ? [...chars.slice(0, max - 1), '…'] : chars;
-    const text = el('text', { x: isl.x - (isl.treasure ? 9 * Math.max(0.8, S) : 0), y: isl.y + 6, 'text-anchor': 'middle', class: 'block-formula', 'aria-hidden': 'true', style: `font-size:${Math.max(11, 16 * S)}px` });
-    let run = '';
-    const flush = () => { if (run) text.appendChild(el('tspan', {}, run)); run = ''; };
-    for (const c of shown) {
-      if (c === 'ᶜ') { flush(); text.appendChild(el('tspan', { 'baseline-shift': 'super', 'font-size': '0.7em' }, 'c')); } else run += c;
-    }
-    flush();
-    g.appendChild(text);
-    if (isl.treasure) g.appendChild(T.mark(isl.x + hw - 13 * Math.max(0.8, S), isl.y + 1, Math.max(6, 7 * S)));
-    if (isl.fixed) g.appendChild(el('text', { x: isl.x - hw - 6, y: isl.y + R + 2, class: 'small', 'aria-hidden': 'true' }, '🔒'));
-    svg.appendChild(g);
-    const spot = shipSpot(isl);
-    if (ship && !opts.noShips) {
-      shipLayer.appendChild(T.ship(spot.x, spot.y));
-    } else if (sunk) shipLayer.appendChild(T.bubbles(spot.x, spot.y + 6));
-  }
-
   /** An island's name on one line, or two if it is long (split at a space near the middle). */
   function nameLines(name) {
     if ([...name].length <= 16) return [name];
@@ -350,8 +295,7 @@ const MapView = (() => {
   function describe(map, fleet = []) {
     const t = I18n.t;
     const name = (id) => {
-      const isl = map.islands.find((i) => i.id === outer(id));
-      if (isl && isBlock(isl)) return I18n.t('blocks.aria', { formula: isl.formula || '…' });
+      const isl = map.islands.find((i) => i.id === id);
       return isl?.name || id;
     };
     const lines = [];
@@ -409,10 +353,10 @@ const MapView = (() => {
 
     // 1. Every ship follows its route of the parrot's color (several from one island = clones).
     const movers = rec.moves.map((m) => {
-      const path = svg.__routes?.get(routeKey(outer(m.from), outer(m.to), m.color));
+      const path = svg.__routes?.get(routeKey(m.from, m.to, m.color));
       return { path, len: path ? path.getTotalLength() : 0, ship: sailer(layer, parrotHex) };
     });
-    const sinkers = [...new Set(rec.sunk.map(outer))].filter((id) => pos.has(id)).map((id) => ({ at: shipSpot(pos.get(id)), ship: sailer(layer, parrotHex) }));
+    const sinkers = [...new Set(rec.sunk)].filter((id) => pos.has(id)).map((id) => ({ at: shipSpot(pos.get(id)), ship: sailer(layer, parrotHex) }));
     const ok = await tween(anim, MOVE_MS, (t) => {
       for (const m of movers) {
         if (!m.path) continue;
@@ -430,7 +374,7 @@ const MapView = (() => {
     // 2. Sea currents carry clones on, without a parrot.
     if (rec.currents.length) {
       const drifters = rec.currents.map((c) => {
-        const path = svg.__routes?.get(routeKey(outer(c.from), outer(c.to), null));
+        const path = svg.__routes?.get(routeKey(c.from, c.to, null));
         return { path, len: path ? path.getTotalLength() : 0, ship: sailer(layer, null) };
       });
       if (!(await tween(anim, DRIFT_MS, (t) => {

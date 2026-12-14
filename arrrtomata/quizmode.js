@@ -211,6 +211,7 @@ const QuizMode = (() => {
           const p = U.htmlEl('p', {}, t('answer.code'));
           p.append(' ', U.htmlEl('code', { class: 'answer-code', dir: 'ltr' }, Quiz.answerOf(quiz, i)));
           after.appendChild(p);
+          if (input.value.includes('+')) after.appendChild(U.htmlEl('p', { class: 'muted' }, t('code.plusNote')));
         }
       },
       unlock() { for (const c of box.querySelectorAll('input, button')) c.disabled = false; after.replaceChildren(); input.value = ''; },

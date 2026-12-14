@@ -38,6 +38,8 @@ const WordsMode = (() => {
   }
 
   function check() {
+    // Click the words: every voyage left unclicked is answered "not in the set".
+    if (round().do === 'sort') for (const w of round().words) if (!state.answer.has(w)) state.answer.set(w, false);
     state.result = WordGoals.check(round(), round().do === 'give' ? state.given : state.answer, alphabet());
     render();
     const last = state.round === state.level.goal.rounds.length - 1;
@@ -121,20 +123,20 @@ const WordsMode = (() => {
     body.append(row, parrots, U.htmlEl('p', { class: 'kbd-note' }, t('words.keysGive')), controls, list);
   }
 
+  /** Click every voyage in the set (review note F130): a voyage not clicked is "not in the set". */
   function renderSort(body, r) {
     const done = state.result && state.result.pass;
     const wrong = new Set(state.result ? state.result.wrong : []);
-    const list = U.htmlEl('ul', { class: 'words-sort-list' });
+    const row = U.htmlEl('div', { class: 'words-group words-sort' });
     for (const w of r.words) {
-      const li = U.htmlEl('li', { class: wrong.has(w) ? 'wrong' : '' });
-      const pick = (v) => {
-        const on = state.answer.get(w) === v;
-        return U.button(t(v ? 'words.yes' : 'words.no'), () => change(() => state.answer.set(w, v)), { pressed: on, enabled: !done, cls: `words-yn ${v ? 'yes' : 'no'}` });
-      };
-      li.append(voyage(w), pick(true), pick(false));
-      list.appendChild(li);
+      const on = state.answer.get(w) === true;
+      const b = U.htmlEl('button', { type: 'button', class: `words-pick${wrong.has(w) ? ' wrong' : ''}`, 'aria-pressed': String(on) });
+      b.appendChild(voyage(w));
+      b.disabled = done;
+      b.onclick = () => change(() => state.answer.set(w, !on));
+      row.appendChild(b);
     }
-    body.append(list, U.button(t('words.check'), check, { primary: true, enabled: !done }));
+    body.append(row, U.button(t('words.check'), check, { primary: true, enabled: !done }));
   }
 
   function renderCollect(body, r) {

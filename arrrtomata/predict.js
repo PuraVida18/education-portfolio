@@ -150,7 +150,8 @@ const PredictMode = (() => {
       } else {
         parts.push(U.htmlEl('p', {}, t('predict.askFleet')));
         const ids = map().islands.filter((i) => state.picked.has(i.id)).map((i) => i.id);
-        parts.push(U.htmlEl('p', { class: 'muted' }, ids.length ? t('predict.picked', { islands: U.names(map(), ids) }) : t('predict.pickedNone')));
+        // Only a plain list of the clicked islands, and nothing when none is clicked (F124): "Your prediction: no ship left" read as a result.
+        if (ids.length) parts.push(U.htmlEl('p', { class: 'muted' }, t('predict.picked', { islands: U.names(map(), ids) })));
         parts.push(U.htmlEl('p', {}, t('predict.askWins')));
         const wins = U.htmlEl('div', { class: 'buttons predict-choices' });
         for (const v of [true, false]) wins.appendChild(U.button(t(v ? 'predict.winsYes' : 'predict.winsNo'), () => { state.wins = v; renderPanel(); }, { pressed: state.wins === v }));

@@ -150,8 +150,6 @@ const HomeScreen = (() => {
     } else {
       parts.push(U.htmlEl('p', { class: 'muted' }, t('home.progress', { done: s.done, total: s.total })));
       const row = U.htmlEl('div', { class: 'buttons' });
-      // A chapter without a quiz yet keeps the self-checked exam, once its levels are done.
-      if (!s.quiz && chapterNotes(ch.id) && s.complete) row.appendChild(U.button(t('exam.button'), () => showExam(ch.id)));
       if (row.childNodes.length) parts.push(row);
       const nextId = Campaign.firstOpen(ch.levels, U.progress, opened); // the chapter's next level to play
       parts.push(levelList(ch.levels, nextId, onPlay));
@@ -302,54 +300,6 @@ const HomeScreen = (() => {
   }
 
   /**
-   * The Captain's exam of a chapter: the "Check yourself" questions of its sections in the class
-   * notes. Each answer is hidden until asked for; the player marks it "had it" or "not yet".
-   */
-  function showExam(chapterId) {
-    const cn = chapterNotes(chapterId);
-    if (!cn) return;
-    const dlg = $('concept');
-    const questions = cn.exam.flatMap((a) => NotesMd.checks(notes.blocks, a).map((c) => ({ ...c, anchor: a })));
-    const marks = new Array(questions.length).fill(null);
-    const score = U.htmlEl('p', { class: 'exam-score', 'aria-live': 'polite' });
-    const updateScore = () => {
-      const done = marks.filter((m) => m !== null).length;
-      score.textContent = done < marks.length ? t('exam.progress', { done, total: marks.length }) : t('exam.score', { n: marks.filter(Boolean).length, total: marks.length });
-    };
-    const list = U.htmlEl('ol', { class: 'exam-list' });
-    let lastSection = null;
-    questions.forEach((qa, k) => {
-      const li = U.htmlEl('li', { class: 'exam-q' });
-      if (qa.anchor !== lastSection) {
-        lastSection = qa.anchor;
-        li.appendChild(U.htmlEl('p', { class: 'exam-from' }, t('exam.from', { section: NotesMd.title(notes.blocks, qa.anchor) })));
-      }
-      li.append(...NotesMd.toDom(qa.q, { link: notesHref }));
-      const answer = U.htmlEl('div', { class: 'exam-answer', hidden: '' });
-      answer.append(...NotesMd.toDom(qa.a, { link: notesHref }));
-      const mark = U.htmlEl('div', { class: 'buttons exam-mark', hidden: '' });
-      const set = (v) => { marks[k] = v; li.classList.toggle('had', v); li.classList.toggle('not-yet', !v); updateScore(); };
-      mark.append(U.button(t('exam.got'), () => set(true)), U.button(t('exam.notYet'), () => set(false)));
-      const show = U.button(t('exam.show'), () => { answer.hidden = false; mark.hidden = false; show.remove(); });
-      li.append(show, answer, mark);
-      list.appendChild(li);
-    });
-    updateScore();
-    const opener = document.activeElement;
-    dlg.addEventListener('close', () => { if (opener && document.contains(opener)) opener.focus(); }, { once: true });
-    const close = U.button(t('concept.close'), () => dlg.close(), { primary: true });
-    $('concept-body').replaceChildren(
-      U.htmlEl('p', { class: 'concept-chapter' }, t(`chapter.${chapterId}.title`)),
-      U.htmlEl('h2', {}, t('exam.title')),
-      U.htmlEl('p', { class: 'muted' }, t('exam.intro')),
-      list, score, close,
-    );
-    if (!dlg.open) dlg.showModal();
-    dlg.scrollTop = 0;
-    list.querySelector('button').focus();
-  }
-
-  /**
    * "How to play" for a level type (sail, predict, build, differ, regex, merge): which buttons to
    * press, in what order. Lines depend on the level's map, so the steps never mention something
    * the level doesn't have (e.g. "lost at sea" on a map where it can't happen). Shown, always
@@ -362,7 +312,7 @@ const HomeScreen = (() => {
       lock: t('predict.lock'), island: t('build.tool.island'), route: t('build.tool.route'), move: t('build.tool.move'), del: t('build.tool.delete'),
       test: t('test.title'), check: t('build.check'), current: t('parrot.current'), differSail: t('differ.sail'), mapA: t('differ.chartA'),
       mapB: t('differ.chartB'), compare: t('code.compare'), codeCheck: t('code.check'), merge: t('merge.button'),
-      done: t('words.done'), wordsCheck: t('words.check'), wordsNext: t('words.next'), wordsUndo: t('words.undo'), yes: t('words.yes'), no: t('words.no'), add: t('words.add'), lessonNext: t('lesson.next'), tableCheck: t('words.check'), same: t('differ.sameButton'), testsAdd: t('tests.add'), testsCheck: t('tests.check'), harbors: t('pairs.restart'),
+      done: t('words.done'), wordsCheck: t('words.check'), wordsNext: t('words.next'), wordsUndo: t('words.undo'), add: t('words.add'), lessonNext: t('lesson.next'), tableCheck: t('words.check'), same: t('differ.sameButton'), testsAdd: t('tests.add'), testsCheck: t('tests.check'), harbors: t('pairs.restart'), pairsAnchor: t('pairs.anchor'),
       split: t('split.button'), stable: t('split.stable'), witnessAdd: t('witness.add'), offer: t('duel.offer'), regular: t('reg.regular'), notRegular: t('reg.not'),
     };
     const steps = U.htmlEl('ol', { class: 'howto-steps' });
@@ -398,5 +348,5 @@ const HomeScreen = (() => {
     return [steps, U.htmlEl('p', { class: 'muted small-text howto-rename' }, t('howto.rename'))];
   }
 
-  return { drawMap, renderStart, renderDetail, renderCustom, showConcept, showExam, howTo, badge, setNotes, csNodes, notesLink, chapterNotes };
+  return { drawMap, renderStart, renderDetail, renderCustom, showConcept, howTo, badge, setNotes, csNodes, notesLink, chapterNotes };
 })();

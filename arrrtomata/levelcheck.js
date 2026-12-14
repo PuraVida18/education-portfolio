@@ -15,7 +15,6 @@ const LevelCheck = (() => {
   const W = typeof WordGoals !== 'undefined' ? WordGoals : require('./words.js');
   const LM = typeof Limits !== 'undefined' ? Limits : require('./limits.js');
   const Q = typeof Questions !== 'undefined' ? Questions : require('./questions.js');
-  const BL = typeof Blocks !== 'undefined' ? Blocks : require('./blocks.js');
   const t = T.t;
   const show = (w) => (w === '' ? 'ε' : w);
 
@@ -28,6 +27,8 @@ const LevelCheck = (() => {
       title: T.opt(k('title'), ''),
       intro: T.opt(k('intro'), ''),
       hints: T.opt(k('hints'), []),
+      // Hints for one step only (level.<id>.hints.<k>, review note F163).
+      stepHints: Array.from({ length: 20 }, (_, i) => [].concat(T.opt(k(`hints.${i}`), []))).flat(),
       describe: T.opt(k('describe'), ''),
       patternHint: T.opt(k('patternHint'), ''),
       rules: (level.goal.rules || []).map((_, i) => T.opt(k(`rule.${i}`), '')),
@@ -62,15 +63,16 @@ const LevelCheck = (() => {
     if (goal.type === 'lesson') return lesson(); // steps and their questions
     if (['witness', 'separate', 'duel', 'regornot'].includes(goal.type)) return voyagesOnly();
 
-    // A chart may start empty (formula-block challenges: the first block becomes the start).
+    // A chart may start empty (the player draws it all).
     const mapProblems = goal.type === 'build' && !map.islands.length ? [] : A.validate(map, level.kind, { complete: !!level.requireComplete && goal.type !== 'build' });
     if (mapProblems.length) mapProblems.forEach((p) => error('check.mapBad', { problem: p }));
     else ok('check.mapOk', { kind: level.kind.toUpperCase() });
 
     if (!text.title.trim()) error('check.noTitle');
     if (!text.intro.trim() && !learnLine) error('check.noIntro');
-    if (!text.hints.filter((h) => h.trim()).length) warn('check.noHints');
-    else ok('check.hints', { n: text.hints.filter((h) => h.trim()).length });
+    const allHints = [...text.hints, ...(text.stepHints || [])].filter((h) => h.trim());
+    if (!allHints.length) warn('check.noHints');
+    else ok('check.hints', { n: allHints.length });
     const unnamed = map.islands.filter((i) => !(text.islands[i.id] || '').trim()).map((i) => i.id);
     if (unnamed.length) warn('check.noNames', { ids: unnamed.join(', ') });
     if (mapProblems.length) return { ok: false, items };
@@ -213,7 +215,7 @@ const LevelCheck = (() => {
       } else if (!target.map && !target.combine) return error('check.noTarget');
       if (target.combine && !(target.charts || []).every((m) => !A.validate(m).length)) return error('check.chartsBad');
       if (!level.solution) return (target.map ? undefined : warn('check.noSolution'));
-      const solProblems = A.validate(BL.flatten(level.solution), level.kind, { complete: !!level.requireComplete });
+      const solProblems = A.validate(level.solution, level.kind, { complete: !!level.requireComplete });
       if (solProblems.length) return error('check.solutionRules', { problem: solProblems[0] });
       const res = G.checkChart(level, level.solution);
       if (!res.pass) error('check.solutionFails', { message: res.message });

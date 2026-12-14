@@ -110,9 +110,17 @@
 
   // ---------------------------------------------------------------- level screen
 
+  /**
+   * Hints follow the step on screen (review note F163): level.<id>.hints are for every step, and
+   * level.<id>.hints.<k> only for step k (the round, task or lesson step the mode reports). When the
+   * step changes, the hints shown so far (and a shown answer) are put away.
+   */
+  const stepOf = () => { const w = where(); return w.round ?? w.task ?? w.step ?? 0; };
+  const hintsNow = () => [...state.level.hints, ...[].concat(I18n.opt(`level.${state.level.id}.hints.${stepOf()}`, []))];
   function renderHints() {
     const box = $('hints');
-    const hints = state.level.hints;
+    state.hintStep = stepOf();
+    const hints = hintsNow();
     const shown = hints.slice(0, state.hintsShown);
     const list = U.htmlEl('ol', { class: 'hint-list' });
     shown.forEach((h, i) => {
@@ -123,14 +131,36 @@
     const more = state.hintsShown < hints.length;
     const ask = U.button(t('level.hint'), () => { state.hintsShown++; renderHints(); }, { enabled: more });
     const note = !hints.length ? t('level.noHints') : !more ? t('level.allHints') : '';
-    box.replaceChildren(ask, ...(note ? [U.htmlEl('span', { class: 'muted small-text' }, ` ${note}`)] : []), ...(shown.length ? [list] : []), ...(more ? [] : answerPart()));
+    const howto = $('level-howto');
+    const howBtn = U.button(t('level.howtoButton'), () => { state.howtoOpen = !state.howtoOpen; renderHints(); }, { pressed: !!state.howtoOpen, cls: 'howto-btn' });
+    howBtn.setAttribute('aria-expanded', String(!!state.howtoOpen));
+    howBtn.setAttribute('aria-controls', 'level-howto');
+    howto.hidden = !state.howtoOpen;
+    const row = U.htmlEl('div', { class: 'buttons hint-row' });
+    row.append(howBtn, ask, ...(note ? [U.htmlEl('span', { class: 'muted small-text' }, ` ${note}`)] : []));
+    box.replaceChildren(row, howto, ...(shown.length ? [list] : []), ...(more ? [] : answerPart()));
+  }
+
+  // A new step (round, task, lesson step) on screen: its own hints start over.
+  if (typeof MutationObserver !== 'undefined') {
+    let queued = false;
+    new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      queueMicrotask(() => {
+        queued = false;
+        if (!state.level || $('level-screen').hidden || state.hintStep === undefined || stepOf() === state.hintStep) return;
+        Object.assign(state, { hintsShown: 0, confirming: false, answer: null });
+        renderHints();
+      });
+    }).observe($('side'), { childList: true, subtree: true });
   }
 
   // ---------------------------------------------------------------- getting unstuck (review note F054)
 
   /** Where the player is in the level, as its mode reports it (the round, task or voyage on screen). */
   function where() {
-    const modes = { sail: SailMode, predict: PredictMode, differ: DifferMode, words: WordsMode, table: TableMode, pairs: PairsMode, eliminate: ElimMode, limits: LimitsMode, regex: RegexMode, merge: MergeMode };
+    const modes = { sail: SailMode, predict: PredictMode, differ: DifferMode, words: WordsMode, table: TableMode, pairs: PairsMode, eliminate: ElimMode, limits: LimitsMode, regex: RegexMode, merge: MergeMode, lesson: LessonMode };
     const m = modes[playType(state.level)];
     return (m && m.where && m.where()) || {};
   }
@@ -281,16 +311,17 @@
   }
 
   /**
-   * Next to the map: the goal (the level's own, level.<id>.goal, or its type's), and how to play.
-   * "How to play" stays closed for a type once the player has closed it.
+   * Next to the map: the goal (the level's own, level.<id>.goal, or its type's). How to play is a
+   * framed box under the panel's Check, opened with "❓ How to play" (review notes F092, F093): open
+   * by itself the first time a kind of level is met, closed after that.
    */
-  const howtoKey = (type) => `arghhtomata:howto-closed:${type}`;
+  const howtoSeen = (type) => `arghhtomata:howto-seen:${type}`;
   function renderTask(level, type) {
     const goal = I18n.opt(`level.${level.id}.goal`, null) || goalText(level, type);
     $('level-goal').replaceChildren(U.htmlEl('strong', {}, t('build.goal')), document.createTextNode(goal));
-    const howto = $('level-howto');
-    howto.open = !localStorage.getItem(howtoKey(type));
-    howto.ontoggle = () => (howto.open ? localStorage.removeItem(howtoKey(type)) : localStorage.setItem(howtoKey(type), '1'));
+    let seen = false;
+    try { seen = !!(localStorage.getItem(howtoSeen(type)) || localStorage.getItem(`arghhtomata:howto-closed:${type}`)); localStorage.setItem(howtoSeen(type), '1'); } catch (e) { seen = false; }
+    state.howtoOpen = !seen;
     $('level-howto-body').replaceChildren(...HomeScreen.howTo(type, level));
   }
 
@@ -346,7 +377,7 @@
     const chapterDone = ch.track !== 'custom' && st.get(ch.id).complete;
     const cn = chapterDone && HomeScreen.chapterNotes(ch.id);
     if (cn) {
-      // The chapter is finished: what it was about, and its exam.
+      // The chapter is finished: what it was about.
       const sum = U.htmlEl('p', { class: 'debrief-summary' });
       sum.append(U.htmlEl('strong', {}, t('cs.chapterSummary')), ...HomeScreen.csNodes(cn.summary));
       parts.push(sum);
@@ -372,8 +403,6 @@
     }, { cls: 'debrief-stay' });
     const row = U.htmlEl('div', { class: 'buttons debrief-buttons' });
     row.append(go, ...offers);
-    // Chapters without a quiz yet keep the self-checked exam from the class notes.
-    if (cn && !st.get(ch.id).quiz) row.appendChild(U.button(t('exam.button'), () => HomeScreen.showExam(ch.id)));
     // The whole voyage is done: the epilogue card (strings chapter.epilogue.*, notes "## chapter: epilogue").
     const main = ArghChapters.filter((c) => c.track === 'main');
     if (chapterDone && ch === main[main.length - 1]) row.appendChild(U.button(t('won.epilogue'), () => HomeScreen.showConcept('epilogue')));
@@ -459,8 +488,8 @@
     renderHints();
     // The intro (chapter 1) is pages to read: nothing to hint, no buttons to explain.
     const reading = type === 'lesson' && Questions.reading(level);
-    $('hints').hidden = reading;
-    $('level-howto').hidden = reading;
+    $('hints').hidden = reading; // How to play lives in the hints row, so it goes too
+    $('level-goal').hidden = reading; // F086: pages to read have no goal to reach
     if (type !== 'build') BuildMode.leave();
     if (type !== 'predict') PredictMode.leave();
     if (type !== 'words') WordsMode.leave();
@@ -529,9 +558,9 @@
   });
   document.addEventListener('arghh:won', (e) => {
     if ($('level-screen').hidden || !state.level || e.detail.levelId !== state.level.id) return;
-    // The intro's Finish (chapter 1, pages to read) goes straight on: there is nothing to debrief.
-    const nx = playType(state.level) === 'lesson' && Questions.reading(state.level) && Campaign.after(ArghChapters, U.progress, state.level.id, campaignOpts());
-    if (nx) goTo(nx);
+    // The intro's Finish (chapter 1, pages to read) goes back to the chapter map, where the next
+    // chapter is now open (review note F091): there is nothing to debrief.
+    if (playType(state.level) === 'lesson' && Questions.reading(state.level)) location.hash = '#/';
     else renderWon(e.detail);
   });
 

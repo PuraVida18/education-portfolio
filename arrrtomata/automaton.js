@@ -402,7 +402,8 @@ const Automaton = (() => {
       for (const c of alphabet) {
         const a2 = a === null ? null : A.delta.get(`${a}\u0000${c}`) ?? null;
         const b2 = b === null ? null : B.delta.get(`${b}\u0000${c}`) ?? null;
-        if (mode === 'and' ? a2 === null || b2 === null : a2 === null && b2 === null) continue;
+        // A lost half can't come back: 'and' needs both, 'minus' (L₁ \\ L₂) needs the first, 'or' and 'xor' either.
+        if (mode === 'and' ? a2 === null || b2 === null : mode === 'minus' ? a2 === null : a2 === null && b2 === null) continue;
         const k = key(a2, b2);
         if (!ids.has(k)) {
           ids.set(k, `P${pairs.length}`);
@@ -414,7 +415,8 @@ const Automaton = (() => {
     const islands = pairs.map(([a, b], i) => {
       const inA = a !== null && A.acc.has(a);
       const inB = b !== null && B.acc.has(b);
-      return { id: `P${i}`, name: `${name(A, a)} × ${name(B, b)}`, treasure: mode === 'and' ? inA && inB : inA || inB };
+      const treasure = mode === 'and' ? inA && inB : mode === 'minus' ? inA && !inB : mode === 'xor' ? inA !== inB : inA || inB;
+      return { id: `P${i}`, name: `${name(A, a)} × ${name(B, b)}`, treasure };
     });
     return autoLayout({ alphabet, islands, start: 'P0', routes });
   }

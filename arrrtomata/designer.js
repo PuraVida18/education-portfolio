@@ -106,7 +106,7 @@
       const m = d.targetMode;
       goal.target = m === 'regex' ? { regex: d.targetRegex }
         : m === 'lists' ? { accept: words(d.accept), reject: words(d.reject) }
-        : m === 'and' || m === 'or' ? { combine: m, charts: [strip(d.chart1 || d.map), strip(d.chart2 || d.map)] }
+        : ['and', 'or', 'minus', 'xor'].includes(m) ? { combine: m, charts: [strip(d.chart1 || d.map), strip(d.chart2 || d.map)] }
         : m === 'not' ? { combine: 'not', charts: [strip(d.chart1 || d.map)] }
         : m === 'subset' ? { map: strip(d.clone || d.map) }
         : { map: strip(d.solution || d.map) };
@@ -186,7 +186,7 @@
     return used;
   }
   const charts = () => {
-    const extra = d.type !== 'build' ? [] : d.targetMode === 'and' || d.targetMode === 'or' ? ['chart1', 'chart2'] : d.targetMode === 'not' ? ['chart1'] : d.targetMode === 'subset' ? ['clone'] : [];
+    const extra = d.type !== 'build' ? [] : ['and', 'or', 'minus', 'xor'].includes(d.targetMode) ? ['chart1', 'chart2'] : d.targetMode === 'not' ? ['chart1'] : d.targetMode === 'subset' ? ['clone'] : [];
     const used = usedMaps();
     return ['map', ...(d.type === 'build' || used.has('solution') ? ['solution'] : []), ...extra, ...(d.type === 'differ' || used.has('other') ? ['other'] : [])];
   };
@@ -373,7 +373,7 @@
     } else if (d.type === 'build') {
       parts.push(labelled('designer.describe', input('describe')));
       parts.push(U.htmlEl('p', { class: 'muted small-text' }, t('designer.target')));
-      for (const m of ['regex', 'lists', 'solution', 'and', 'or', 'not', 'subset']) {
+      for (const m of ['regex', 'lists', 'solution', 'and', 'or', 'minus', 'xor', 'not', 'subset']) {
         const l = U.htmlEl('label', { class: 'inline' });
         const r = U.htmlEl('input', { type: 'radio', name: 'd-target', value: m });
         r.checked = d.targetMode === m;
@@ -630,6 +630,7 @@
     head.querySelectorAll('.q-move')[1].setAttribute('aria-label', t('designer.q.down', { n: i + 1 }));
     card.appendChild(head);
     if (d.type === 'lesson') card.appendChild(field('designer.q.step', area(c.step, 3, (v) => { c.step = v; })));
+    card.appendChild(field('designer.q.recap', area(c.recap || '', 1, (v) => { c.recap = v; })));
     card.appendChild(field('designer.q.text', area(c.text, 2, (v) => { c.text = v; })));
     card.append(...EDIT[c.type](c));
     if (c.type !== 'point') card.appendChild(showEditor(c));

@@ -643,7 +643,7 @@ Example, the "third from the end" NFA on `rbb`:
 
 ### ε-transitions
 
-ε-arrows let you glue machines together without changing what they read. For example, to accept L(M₁) ∪ L(M₂), add a new start state with ε-arrows to the start states of M₁ and M₂: the NFA "chooses" which machine to run. Section 9 uses this idea to build machines for concatenation and star.
+ε-arrows let you combine machines without changing what they read. For example, to accept L(M₁) ∪ L(M₂), add a new start state with ε-arrows to the start states of M₁ and M₂: the NFA "chooses" which machine to run. Section 9 uses this idea to build machines for concatenation and star.
 
 ```automaton
 start s
@@ -814,7 +814,7 @@ Each construction is checked by following a path through the new machine and cut
 
 ### What it's used for
 
-These constructions are exactly how a regular expression becomes an NFA (section 10): each operator in the pattern becomes one of these small gluing steps.
+These constructions are exactly how a regular expression becomes an NFA (section 10): each operator in the pattern becomes one of these small constructions.
 
 **In the game.** Gluing maps together with sea currents: a current from each treasure island of the first map to the starting island of the second.
 
@@ -878,10 +878,18 @@ Nothing else is a regular expression.
 
 This is called **Thompson's construction**. The NFA has at most about twice as many states as the expression has symbols and operators.
 
-**NFA → regular expression.** By **state elimination**: allow arrows labelled by regular expressions, and add a new start state and a single new accepting state, joined by ε-arrows. Then remove the other states one by one. To remove a state q, for every pair of states p, s with arrows p →R₁ q, q →R₂ q (a loop) and q →R₃ s, add the arrow p →R₁R₂\*R₃ s (combining it by ∪ with any arrow already from p to s). When only the start and accepting states are left, the label on the arrow between them is the regular expression.
+**Automaton → regular expression.** This direction uses automata whose arrows carry whole expressions.
+
+**Definition (code map).** A *generalized NFA* (in the game, a **code map**) is like an NFA, but each arrow is labelled by a regular expression. It accepts w if there is a path q₀ →R₁ q₁ →R₂ ⋯ →R_k q_k with q_k accepting, and w can be cut as w = w₁w₂⋯w_k with each wᵢ ∈ L(Rᵢ). An arrow labelled by a single symbol is an ordinary transition.
+
+**Definition (replacing a state).** Let q be a state that is neither the start nor accepting, with loop label R₂ (if q has no loop, read R₂\* as ε). **Replacing q** means: for every state p with an arrow p →R₁ q and every state s with an arrow q →R₃ s (p = s is allowed), put the arrow p →R₁R₂\*R₃ ∪ R₄ s, where R₄ is the label of the arrow already from p to s (leave out ∪ R₄ if there is none); then delete q and every arrow into or out of it.
+
+**Lemma.** Replacing a state keeps the language. *Proof.* Take an accepting path for w. Each time it enters q, it arrives from some p by R₁, loops at q by R₂ some number of times, and leaves to some s by R₃; that stretch of w is in L(R₁R₂\*R₃), so the new arrow p → s covers it, and the rest of the path is unchanged. Conversely, a piece of w read on a new arrow p → s is either read by the old arrow R₄ or splits into pieces for p → q, the loops at q, and q → s, which form a path of the old automaton. ∎
+
+**Theorem (automaton → expression).** Every DFA M has a regular expression for L(M). *Proof.* View M as a code map. Add a new start state with an ε-arrow to the old start, and a new accepting state with ε-arrows from the old accepting states, which stop accepting; the language is unchanged. Replace the old states one at a time: by the lemma the language never changes. In the end only the new start and the new accepting state are left; no arrow enters the start and none leaves the accepting state, so there is at most one arrow between them, and its label (∅ if there is none) is an expression for L(M). ∎ Replacing the states in another order gives an expression that looks different but describes the same language. In the literature this method is called **state elimination**.
 
 ```automaton
-title: Before: remove q
+title: Before: replace q
 start p
 accept s
 at q 1 0
@@ -896,16 +904,16 @@ start p
 accept s
 at s 1.7 0
 p -rb*r∪b-> s
-caption: Removing q. The path p →r q, the loop b at q and q →r s become one arrow `rb*r`, joined by ∪ with the arrow b that already went from p to s.
+caption: Replacing q. The path p →r q, the loop b at q and q →r s become one arrow `rb*r`, joined by ∪ with the arrow b that already went from p to s.
 ```
 
 ### Extensions: intersection and complement
 
-Classic regular expressions have only ∪, concatenation and star. It is also useful to allow **R∩S** (words matching both) and **Rᶜ** (words *not* matching R, the complement within Σ\*). Like the star, ᶜ is written after what it applies to and binds just as tightly: `rbᶜ` means r(bᶜ), while `(rb)ᶜ` is every word except rb. By section 6, the regular languages are closed under intersection and complement, so these add **no power**: every expression with ∩ and ᶜ still describes a regular language. They can make expressions much shorter. For example, "no two r's in a row" is `((r∪b)*rr(r∪b)*)ᶜ`.
+Classic regular expressions have only ∪, concatenation and star. It is also useful to allow **R∩S** (words matching both) and **Rᶜ** (words *not* matching R, the complement within Σ\*). Like the star, ᶜ is written after what it applies to and binds just as tightly: `rbᶜ` means r(bᶜ), while `(rb)ᶜ` is every word except rb. These add **no power**: by section 6 the regular languages are closed under intersection and complement, so (by induction on the expression) every expression with ∩ and ᶜ describes a regular language, and by Kleene's theorem that language also has an expression without ∩ and ᶜ. They can make expressions much shorter. For example, "no two r's in a row" is `((r∪b)*rr(r∪b)*)ᶜ`.
 
 ### Why it works
 
-The three operations of regular expressions are exactly the operations under which section 9 showed regular languages are closed, and the base cases are tiny automata. Conversely, state elimination keeps the language the same at every step, because each removed state's paths are replaced by an arrow whose expression lists them all.
+The three operations of regular expressions are exactly the operations under which section 9 showed regular languages are closed, and the base cases are tiny automata. Conversely, replacing a state keeps the language the same at every step (the lemma above), because the new arrows describe exactly the stretches of paths that went through it.
 
 ### What it's used for
 

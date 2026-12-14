@@ -12,7 +12,6 @@
 const MapEditor = (() => {
   const A = typeof Automaton !== 'undefined' ? Automaton : require('./automaton.js');
   const T = typeof I18n !== 'undefined' ? I18n : require('./i18n.js');
-  const B = typeof Blocks !== 'undefined' ? Blocks : require('./blocks.js');
 
   const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const ok = (message = '') => ({ ok: true, message });
@@ -90,105 +89,6 @@ const MapEditor = (() => {
       return { ...ok(), id };
     }
 
-    /**
-     * Add a formula block (blocks.js): a box whose language is a formula over whole maps. It starts
-     * with no formula and its treasure on (the block's words count, until it is switched off).
-     */
-    addBlock(x, y, formula = '', maps = {}) {
-      this.snapshot();
-      const id = this.nextId();
-      this.map.islands.push({ id, name: id, x: clampX(x), y: clampY(y), treasure: true, formula, maps: A.clone(maps) });
-      if (!this.island(this.map.start)) this.map.start = id;
-      return { ...ok(), id };
-    }
-
-    /** A block's new formula, with a copy of each map it names. */
-    setFormula(id, formula, maps = {}) {
-      const isl = this.island(id);
-      if (!B.isBlock(isl)) return no(T.t('editor.noIsland'));
-      if (this.locked(isl)) return no(T.t('editor.fixedRemove', { island: isl.name || isl.id }));
-      if (isl.formula === formula && JSON.stringify(isl.maps || {}) === JSON.stringify(maps)) return ok();
-      this.snapshot();
-      isl.formula = formula;
-      isl.maps = A.clone(maps);
-      return ok();
-    }
-
-    /**
-     * Open a block up into its islands (its smallest map, without the sink island), as one undo
-     * step: placed near the block in a free spot, in a frame labeled with the formula. Routes and
-     * currents into the block now go to its start, and currents out of it leave from its treasure
-     * islands. From then on they are ordinary islands: every kind of route is allowed.
-     * Returns { ok, message, ids }.
-     */
-    openBlock(id) {
-      const block = this.island(id);
-      if (!B.isBlock(block)) return no(T.t('editor.noIsland'));
-      if (this.locked(block)) return no(T.t('editor.fixedRemove', { island: block.name || block.id }));
-      const built = B.build(block, this.map.alphabet);
-      if (built.error) return no(T.t('blocks.cantOpen'));
-      const outside = this.map.routes.filter((r) => r.from === id || r.to === id);
-      const opened = { block: A.clone(block), outside: A.clone(outside), wasStart: this.map.start === id };
-      this.snapshot();
-      this.map.islands = this.map.islands.filter((i) => i !== block);
-      this.map.routes = this.map.routes.filter((r) => r.from !== id && r.to !== id);
-      this.dropFromFrames(new Set([id]));
-      // The inner map, made to fit and centered on the block, then moved to the nearest free spot.
-      const fitted = MapEditor.fit({ alphabet: this.map.alphabet, islands: built.map.islands.map((s) => ({ ...s })), routes: [] });
-      const cx = fitted.islands.reduce((a, s) => a + s.x, 0) / fitted.islands.length, cy = fitted.islands.reduce((a, s) => a + s.y, 0) / fitted.islands.length;
-      fitted.islands.forEach((s) => { s.x += block.x - cx; s.y += block.y - cy; });
-      const { dx, dy } = this.freeShift(fitted.islands, 90, { framed: true });
-      const newId = new Map();
-      for (const s of fitted.islands) {
-        const nid = this.nextId();
-        newId.set(s.id, nid);
-        this.map.islands.push({ id: nid, name: nid, x: clampX(s.x + dx), y: clampY(s.y + dy), treasure: !!block.treasure && !!s.treasure });
-      }
-      const start = newId.get(built.map.start);
-      const treasures = built.map.islands.filter((s) => s.treasure).map((s) => newId.get(s.id));
-      for (const r of built.map.routes) this.map.routes.push({ from: newId.get(r.from), to: newId.get(r.to), color: r.color });
-      for (const r of outside) {
-        const to = r.to === id ? start : r.to;
-        if (r.from !== id) this.map.routes.push({ ...r, to });
-        else for (const from of treasures) this.map.routes.push({ from, to, color: null });
-      }
-      if (opened.wasStart) this.map.start = start;
-      const ids = [...newId.values()];
-      opened.sig = this.groupSig(ids);
-      this.map.frames = [...(this.map.frames || []), { label: block.formula, islands: ids, opened }];
-      return { ...ok(), ids };
-    }
-
-    /** What a group of islands is, apart from where it sits: names, treasure, routes touching it, the start. */
-    groupSig(ids) {
-      const set = new Set(ids);
-      const routes = this.map.routes.filter((r) => set.has(r.from) || set.has(r.to)).map((r) => `${r.from}>${r.to}:${r.color ?? '~'}`).sort();
-      return JSON.stringify([ids.map((i) => { const isl = this.island(i); return isl ? [isl.name, !!isl.treasure] : null; }), routes, ids.indexOf(this.map.start)]);
-    }
-
-    /** The opened-up block an island belongs to (its frame), if any. */
-    openedFrame(id) { return (this.map.frames || []).find((f) => f.opened && f.islands.includes(id)) || null; }
-    /** Can that group still close back into its block (nothing in it has changed but its place)? */
-    canClose(id) { const f = this.openedFrame(id); return !!f && f.islands.length && this.groupSig(f.islands) === f.opened.sig; }
-
-    /** Close an opened-up block again (only while its islands are unchanged), as one undo step. */
-    closeBlock(id) {
-      const f = this.openedFrame(id);
-      if (!f) return no(T.t('editor.noIsland'));
-      if (!this.canClose(id)) return no(T.t('blocks.cantClose'));
-      const set = new Set(f.islands);
-      const group = this.map.islands.filter((i) => set.has(i.id));
-      this.snapshot();
-      const block = { ...A.clone(f.opened.block),
-        x: clampX(group.reduce((a, i) => a + i.x, 0) / group.length), y: clampY(group.reduce((a, i) => a + i.y, 0) / group.length) };
-      this.map.islands = [...this.map.islands.filter((i) => !set.has(i.id)), block];
-      this.map.routes = [...this.map.routes.filter((r) => !set.has(r.from) && !set.has(r.to)), ...A.clone(f.opened.outside)];
-      if (f.opened.wasStart || set.has(this.map.start)) this.map.start = block.id;
-      this.map.frames = this.map.frames.filter((x) => x !== f);
-      if (!this.map.frames.length) delete this.map.frames;
-      return { ...ok(), id: block.id };
-    }
-
     /** Move without a history entry (call beginMove() when the drag starts). */
     moveIsland(id, x, y) {
       const isl = this.island(id);
@@ -259,8 +159,7 @@ const MapEditor = (() => {
       return {
         alphabet: [...this.map.alphabet],
         start: keep.has(this.map.start) ? this.map.start : null,
-        islands: this.map.islands.filter((i) => keep.has(i.id)).map(({ id, name, x, y, treasure, formula, maps }) => ({
-          id, name: name ?? id, x, y, treasure: !!treasure, ...(B.isBlock({ formula }) ? { formula, maps: A.clone(maps || {}) } : {}) })),
+        islands: this.map.islands.filter((i) => keep.has(i.id)).map(({ id, name, x, y, treasure }) => ({ id, name: name ?? id, x, y, treasure: !!treasure })),
         routes: this.map.routes.filter((r) => keep.has(r.from) && keep.has(r.to)).map(({ from, to, color, code }) => ({ from, to, color: color ?? null, ...(code ? { code } : {}) })),
       };
     }
@@ -285,8 +184,7 @@ const MapEditor = (() => {
         let name = isl.name ?? isl.id;
         while (name && names.has(name)) name += '′';
         names.add(name);
-        this.map.islands.push({ id, name, x: clampX(isl.x), y: clampY(isl.y), treasure: !!isl.treasure,
-          ...(B.isBlock(isl) ? { formula: isl.formula, maps: A.clone(isl.maps || {}) } : {}) });
+        this.map.islands.push({ id, name, x: clampX(isl.x), y: clampY(isl.y), treasure: !!isl.treasure });
       }
       const ids = [...newId.values()];
       this.moveIslands(ids, dx, dy);
@@ -376,6 +274,16 @@ const MapEditor = (() => {
       return ok();
     }
 
+    /** Treasure on or off for several islands at once, as one undo step (review note F108). */
+    setTreasureAll(ids, treasure) {
+      const isls = ids.map((id) => this.island(id)).filter(Boolean);
+      if (!isls.length) return no(T.t('editor.noIsland'));
+      if (isls.every((i) => !!i.treasure === !!treasure)) return ok();
+      this.snapshot();
+      for (const isl of isls) isl.treasure = !!treasure;
+      return ok();
+    }
+
     rename(id, name) {
       const isl = this.island(id);
       if (!isl) return no(T.t('editor.noIsland'));
@@ -436,8 +344,6 @@ const MapEditor = (() => {
     /** color null = sea current (NFA maps only). In a DFA a new route replaces one of the same color. */
     addRoute(from, to, color) {
       if (!this.island(from) || !this.island(to)) return no(T.t('editor.routeEnds'));
-      // Gluing rules (notes §9): only sea currents leave a block, from its treasure islands.
-      if (color !== null && B.isBlock(this.island(from))) return no(T.t('blocks.onlyCurrentsOut'));
       if (color === null && this.kind === 'dfa') return no(T.t('editor.noCurrentDfa'));
       if (color !== null && !this.map.alphabet.includes(color)) return no(T.t('editor.noParrot', { c: color }));
       if (this.map.routes.some((r) => sameRoute(r, from, to, color))) return no(T.t('editor.duplicate'));
@@ -468,11 +374,11 @@ const MapEditor = (() => {
 
     // -- output
 
-    /** The map to check: editor-only fields removed, and blocks opened up into islands (Blocks.flatten). */
+    /** The map to check: editor-only fields removed. */
     toMap() {
       const m = A.clone(this.map);
       for (const isl of m.islands) delete isl.playerNote;
-      return B.flatten(m);
+      return m;
     }
   }
 

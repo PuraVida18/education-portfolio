@@ -27,7 +27,7 @@
  *        or { type: 'broken', route: { from, color }, fix, language } // click the route that breaks its island's sentence
  *     A build goal with target { map } and showTable: true shows the target as its δ table (draw the map from it).
  *     Predict rounds may be { word, map: k }: that voyage on goal.maps[k] (island names: level.<id>.map<k>.island.<id>).
- *     A build target may also be { combine: 'and' | 'or' | 'not', charts: [...] } (shown as reference charts),
+ *     A build target may also be { combine: 'and' | 'or' | 'minus' | 'xor' | 'not', charts: [...] } (shown as reference charts),
  *     and goal.labels: true asks for islands named by sets of the target chart's islands (subset construction).
  *     A sail goal may also list rules: [{ pattern }], regexes the word must match (text: level.<id>.rule.<i>),
  *     and tasks: ['win', 'nonEmpty', 'shortest', 'labelAll', …], a short quest done in order (see Goals.checkTask);
@@ -325,20 +325,7 @@ const ArghLevels = (() => {
     {
       id: 'cloning-machine',
       kind: 'nfa',
-      // Beside it (map B), once the level is won (F039): the one-ship map for the same voyages, 8 islands,
-      // one per "last three parrots".
-      goal: {
-        type: 'sail', beside: 0, besideAfterWin: true,
-        maps: [(() => {
-          const three = ['bbb', 'bbr', 'brb', 'brr', 'rbb', 'rbr', 'rrb', 'rrr'];
-          const at = (i) => ({ x: 95 + (i % 4) * 150, y: i < 4 ? 95 : 285 });
-          return {
-            alphabet: ['r', 'b'], start: 'Tbbb',
-            islands: three.map((w, i) => ({ id: `T${w}`, ...at(i), treasure: w[0] === 'r' })),
-            routes: three.flatMap((w) => ['r', 'b'].map((c) => ({ from: `T${w}`, to: `T${w.slice(1)}${c}`, color: c }))),
-          };
-        })()],
-      },
+      goal: { type: 'sail' }, // F123: no one-ship map beside it any more
       solutions: ['rbb', 'rrr', 'brbr', 'rbbrrb'],
       map: {
         alphabet: ['r', 'b'],
@@ -526,7 +513,7 @@ const ArghLevels = (() => {
     {
       id: 'code-lagoons',
       kind: 'dfa',
-      goal: { type: 'regex', answer: '(b∪rb*r)*', questions: [{ type: 'pick', options: 4, answers: [0, 1] }] }, // Kleene's theorem
+      goal: { type: 'regex', answer: '(b∪rb*r)*' }, // Kleene's theorem is proved at the end of the chapter
       map: {
         alphabet: ['r', 'b'], start: 'E',
         islands: [{ id: 'E', x: 190, y: 210, treasure: true }, { id: 'W', x: 450, y: 210, treasure: false }],
@@ -591,7 +578,7 @@ const ArghLevels = (() => {
         other: variant('red-sky', { add: [{ from: 'H', to: 'H', color: 'r' }] }), // two red routes from H
         questions: [
           { type: 'point', what: 'island', endOf: 'rb' },
-          { options: 2, answer: 1 },
+          { options: 2, answer: 1, show: 'map' }, // F101: the map the question is about
           { type: 'point', what: 'route', on: 'other', answers: [0, 4] }, // either red route from H
         ],
       },
@@ -664,6 +651,8 @@ const ArghLevels = (() => {
             routes: [{ from: 'A', to: 'B', color: 'r' }, { from: 'A', to: 'A', color: 'b' }, { from: 'B', to: 'C', color: 'b' }, { from: 'C', to: 'C', color: 'r' }],
           },
         ],
+        // Define it (F121, beta 3): how a DFA reads a word, δ*, used by every later proof.
+        questions: [{ type: 'define', parts: [3, 3, 3], answer: [0, 0, 0] }],
       },
       map: copy(byId('red-sky').map),
     },
@@ -715,7 +704,10 @@ const ArghLevels = (() => {
     // Mid-chapter lesson: sea currents are ε-transitions; they act at once, at the start too, and chain.
     {
       id: 'currents-lesson', kind: 'lesson',
-      goal: { type: 'lesson', questions: [{ type: 'voyage', want: [{ wins: true }], shortest: true, show: 'map' }] }, // ε
+      goal: { type: 'lesson', questions: [
+        { type: 'voyage', want: [{ wins: true }], shortest: true, show: 'map' }, // ε
+        { type: 'define', parts: [3, 3, 3, 3], answer: [0, 0, 0, 0] }, // Define it (beta 3): the NFA
+      ] },
       map: {
         alphabet: ['r', 'b'], start: 'A',
         islands: [{ id: 'A', x: 130, y: 200, treasure: false }, { id: 'B', x: 320, y: 200, treasure: false }, { id: 'C', x: 510, y: 200, treasure: true }],
@@ -734,7 +726,15 @@ const ArghLevels = (() => {
         ],
       },
     },
-    { id: 'predict-currents', kind: 'nfa', textFrom: 'sea-currents', goal: { type: 'predict', ask: 'fleet', rounds: ['', 'r', 'rbb', 'rbg'] }, map: copy(byId('sea-currents').map) },
+    {
+      id: 'predict-currents', kind: 'nfa', textFrom: 'sea-currents',
+      goal: {
+        type: 'predict', ask: 'fleet', rounds: ['', 'r', 'rbb', 'rbg'],
+        // Proof Blocks (beta 3): the notes' general proof that the fleet is exactly the reachable states.
+        questions: [{ type: 'order', steps: 6, wrong: 2 }],
+      },
+      map: copy(byId('sea-currents').map),
+    },
 
     // ---------------------------------------------------------- 4. Drawing Treasure Maps (notes §4)
     // Chapter 4 opens with a lesson (replaces its concept card and Memory Islands): a state represents
@@ -800,7 +800,11 @@ const ArghLevels = (() => {
     // Find the broken route: "contains rr" with one route that breaks its island's sentence.
     {
       id: 'prove-it', kind: 'dfa', requireComplete: true,
-      goal: { type: 'broken', route: { from: 'L', color: 'b' }, fix: 'A', language: '(r∪b)*rr(r∪b)*' },
+      goal: {
+        type: 'broken', route: { from: 'L', color: 'b' }, fix: 'A', language: '(r∪b)*rr(r∪b)*',
+        // Proof Blocks (F121, beta 3): the general invariant method from the notes, by induction.
+        questions: [{ type: 'order', steps: 6, wrong: 2 }],
+      },
       map: {
         alphabet: ['r', 'b'], start: 'A',
         islands: [{ id: 'A', x: 120, y: 250, treasure: false }, { id: 'L', x: 320, y: 110, treasure: false }, { id: 'F', x: 520, y: 250, treasure: true }],
@@ -955,7 +959,7 @@ const ArghLevels = (() => {
         type: 'lesson',
         questions: [
           { type: 'pick', options: ['ε', 'b', 'rb', 'r', 'br'], answers: [0, 1, 2] }, // Lᶜ for "ends with r"
-          { options: 4, answer: 0 }, // why swapping works on a complete map
+          { type: 'order', steps: 4, wrong: 2 }, // Proof Blocks (beta 3): swapping the treasure gives Lᶜ, so ᶜ keeps regularity
         ],
       },
     },
@@ -976,8 +980,8 @@ const ArghLevels = (() => {
       goal: {
         type: 'lesson',
         questions: [
-          { type: 'number', answer: 12 }, // 3 · 4 pairs
-          { type: 'order', steps: 4 }, // build the product from the starting pair
+          { type: 'number', answer: 12 }, // 3 · 4 pairs: the full product (F115)
+          { type: 'define', parts: [3, 3, 3, 4], answer: [0, 0, 0, 0] }, // Define it (beta 3): the product for ∩
         ],
       },
     },
@@ -1074,6 +1078,64 @@ const ArghLevels = (() => {
       return { id: 'pairs-same', kind: 'dfa', goal: { type: 'pairs', mode: 'explore', rounds: [[0, 1], [0, 2]], maps: [even, upTo, mod4] }, map: copy(even) };
     })(),
 
+    // Beta 3 (Ari, 2026-12-14): the product's proof, in the main track; two more treasure rules in the Academy.
+    {
+      id: 'prove-product', kind: 'lesson',
+      goal: {
+        type: 'lesson',
+        questions: [{ type: 'order', steps: 6, wrong: 2 }], // Proof Blocks: δ* on pairs by induction ⇒ closure under ∩
+      },
+    },
+    {
+      id: 'captains-minus', kind: 'dfa',
+      goal: { type: 'build', target: { combine: 'minus', charts: [copy(byId('red-sky').map), copy(evenBlues)] } },
+      map: { alphabet: ['r', 'b'], start: 'A', islands: [{ id: 'A', x: 110, y: 120, treasure: false, fixed: true }], routes: [] },
+      // (H, E) and (C, E) behave the same here (neither has treasure, and their routes agree), so 3 islands are enough.
+      solution: {
+        alphabet: ['r', 'b'], start: 'A',
+        islands: [
+          { id: 'A', name: '(any, even blues)', x: 110, y: 120, treasure: false }, { id: 'C', name: '(H, O)', x: 110, y: 300, treasure: false },
+          { id: 'D', name: '(C, O)', x: 420, y: 300, treasure: true },
+        ],
+        routes: [
+          { from: 'A', to: 'A', color: 'r' }, { from: 'A', to: 'C', color: 'b' },
+          { from: 'C', to: 'D', color: 'r' }, { from: 'C', to: 'A', color: 'b' },
+          { from: 'D', to: 'D', color: 'r' }, { from: 'D', to: 'A', color: 'b' },
+        ],
+      },
+    },
+    {
+      id: 'captains-xor', kind: 'dfa',
+      goal: {
+        type: 'build',
+        target: {
+          combine: 'xor',
+          charts: [
+            {
+              alphabet: ['r', 'b'], start: 'S',
+              islands: [{ id: 'S', x: 130, y: 190, treasure: false }, { id: 'R', x: 330, y: 100, treasure: true }, { id: 'X', x: 330, y: 280, treasure: false }],
+              routes: [{ from: 'S', to: 'R', color: 'r' }, { from: 'S', to: 'X', color: 'b' }, { from: 'R', to: 'R', color: 'r' }, { from: 'R', to: 'R', color: 'b' }, { from: 'X', to: 'X', color: 'r' }, { from: 'X', to: 'X', color: 'b' }],
+            },
+            copy(byId('red-sky').map),
+          ],
+        },
+      },
+      map: { alphabet: ['r', 'b'], start: 'A', islands: [{ id: 'A', x: 110, y: 120, treasure: false, fixed: true }], routes: [] },
+      solution: {
+        alphabet: ['r', 'b'], start: 'A',
+        islands: [
+          { id: 'A', name: '(start, not r)', x: 110, y: 190, treasure: false },
+          { id: 'B', name: '(starts r, …r)', x: 300, y: 90, treasure: false }, { id: 'C', name: '(starts r, not r)', x: 520, y: 90, treasure: true },
+          { id: 'D', name: '(starts b, not r)', x: 300, y: 300, treasure: false }, { id: 'E', name: '(starts b, …r)', x: 520, y: 300, treasure: true },
+        ],
+        routes: [
+          { from: 'A', to: 'B', color: 'r' }, { from: 'A', to: 'D', color: 'b' },
+          { from: 'B', to: 'B', color: 'r' }, { from: 'B', to: 'C', color: 'b' }, { from: 'C', to: 'B', color: 'r' }, { from: 'C', to: 'C', color: 'b' },
+          { from: 'D', to: 'E', color: 'r' }, { from: 'D', to: 'D', color: 'b' }, { from: 'E', to: 'E', color: 'r' }, { from: 'E', to: 'D', color: 'b' },
+        ],
+      },
+    },
+
     // A3 Fleet Becomes One Ship: redraw a clone chart as a DFA, islands named by sets (goal.labels).
     {
       id: 'one-ship-bet', kind: 'dfa',
@@ -1156,7 +1218,7 @@ const ArghLevels = (() => {
   // ------------------------------------------------------------ beta chapters 8–12 and the epilogue
   LEVELS.push(
     // Ch 8 opening lesson: the subset construction on the "second-to-last is red" clone map (A, B, C),
-    // ending with the two maps side by side and the induction proof that they win the same voyages.
+    // ending with the general construction (Define it) and the general proof L(D) = L(N) (Proof Blocks).
     {
       id: 'one-ship-lesson', kind: 'lesson',
       goal: {
@@ -1165,7 +1227,8 @@ const ArghLevels = (() => {
           { type: 'choose', options: ['{A,B}', '{A,C}', '{C}', '{A,B,C}'], answer: 1, show: 'map' }, // the fleet after rb
           { type: 'choose', options: ['{A,B}', '{A,B,C}', '{B,C}', '{A,C}'], answer: 1, show: 'map' },
           { type: 'pick', options: ['{A}', '{A,B}', '{A,C}', '{A,B,C}'], answers: [2, 3], show: 'map' },
-          { type: 'order', steps: 5, show: ['map', 'solution'] },
+          { type: 'define', parts: [3, 3, 3, 3], answer: [0, 0, 0, 0], show: ['map', 'solution'] }, // Define it (beta 3): the subset construction
+          { type: 'order', steps: 5, wrong: 2 }, // Proof Blocks (beta 3): L(D) = L(N), from the chapter 7 fleet proof
         ],
       },
       map: copy(byId('chart-cloning').solution),
@@ -1223,12 +1286,6 @@ const ArghLevels = (() => {
       const concat = fix([['A', 120, 200, false], ['B', 260, 200, true], ['C', 400, 200, false], ['D', 540, 200, true]],
         [['A', 'A', 'r'], ['A', 'B', 'b'], ['C', 'D', 'r'], ['D', 'D', 'b']], 'A', [{ label: 'L', islands: ['A', 'B'] }, { label: 'K', islands: ['C', 'D'] }]);
       const star = fix([['S', 110, 200, false], ['A', 310, 200, false], ['B', 520, 200, true]], [['A', 'A', 'r'], ['A', 'B', 'b']], 'S', [{ label: 'L', islands: ['A', 'B'] }]);
-      // The classic star mistake (notes §9): no new start, treasure on L's own start. It lets r win.
-      const starWrong = {
-        alphabet: ['r', 'b'], start: 'A', frames: [{ label: 'L', islands: ['A', 'B'] }],
-        islands: [{ id: 'A', x: 230, y: 200, treasure: true }, { id: 'B', x: 450, y: 200, treasure: true }],
-        routes: [{ from: 'A', to: 'A', color: 'r' }, { from: 'A', to: 'B', color: 'b' }, { from: 'B', to: 'A', color: null }],
-      };
       // The Shipwright (F074/F075): only the Hub is given; the pieces L, K and M are on the shelf, to copy in.
       const piece = (islands, routes) => ({
         alphabet: ['r', 'b'], start: islands[0][0],
@@ -1257,16 +1314,37 @@ const ArghLevels = (() => {
             islands: [{ id: 'A', x: 110, y: 200, treasure: false }, { id: 'B', x: 250, y: 200, treasure: false }, { id: 'C', x: 400, y: 200, treasure: false }, { id: 'D', x: 540, y: 200, treasure: true }],
             routes: [{ from: 'A', to: 'B', color: 'r' }, { from: 'B', to: 'C', color: null }, { from: 'C', to: 'D', color: 'b' }],
           } },
-        { id: 'glue-either', kind: 'nfa', goal: { type: 'build', target: { regex: 'rb*∪br*' }, glue: true, par: { islands: 5, routes: 6 } },
+        { id: 'glue-either', kind: 'nfa', goal: { type: 'build', target: { regex: 'rb*∪br*' }, glue: true, par: { islands: 5, routes: 6 },
+          questions: [{ type: 'define', parts: [3, 3, 3], answer: [0, 0, 0] }] }, // Define it (beta 3): the union NFA
           map: either, solution: plus(either, [['H', 'A', null], ['H', 'C', null]]) },
-        { id: 'glue-concat', kind: 'nfa', goal: { type: 'build', target: { regex: 'r*brb*' }, glue: true, par: { islands: 4, routes: 5 } },
+        { id: 'glue-concat', kind: 'nfa', goal: { type: 'build', target: { regex: 'r*brb*' }, glue: true, par: { islands: 4, routes: 5 },
+          questions: [{ type: 'define', parts: [3, 3, 3], answer: [0, 0, 0] }] }, // Define it (beta 3): the concatenation NFA
           map: concat, solution: plus(concat, [['B', 'C', null]], { B: false }) },
         { id: 'glue-star', kind: 'nfa',
           goal: {
-            type: 'build', target: { regex: '(r*b)*' }, glue: true, par: { islands: 3, routes: 4 }, other: starWrong,
-            questions: [{ type: 'voyage', want: [{ on: 'other', wins: true }, { on: 'solution', wins: false }], show: 'other' }],
+            type: 'build', target: { regex: '(r*b)*' }, glue: true, par: { islands: 3, routes: 4 },
+            // Define it (beta 3, F139): the star NFA; its why explains the classic mistake on this level's L.
+            questions: [{ type: 'define', parts: [3, 3, 3], answer: [0, 0, 0] }],
           },
           map: star, solution: plus(star, [['S', 'A', null], ['B', 'A', null]], { S: true }) },
+        // Proof Blocks (beta 3): L(N) = L(N₁)L(N₂), both directions; ⊆ (lines 0–2) and ⊇ (lines 3–4) in either order.
+        { id: 'prove-concat', kind: 'lesson',
+          goal: { type: 'lesson', questions: [{ type: 'order', steps: 6, wrong: 2, after: { 3: [], 5: [2, 4] } }] } },
+        // Academy (beta 3): reversal, moved out of the quiz. The reference DFA finds "starts with rb".
+        { id: 'mirror-map', kind: 'nfa',
+          goal: { type: 'build', target: { regex: '(r∪b)*br', charts: [{
+            alphabet: ['r', 'b'], start: 'S',
+            islands: [{ id: 'S', x: 120, y: 200, treasure: false }, { id: 'X', x: 320, y: 200, treasure: false }, { id: 'T', x: 520, y: 200, treasure: true }],
+            routes: [{ from: 'S', to: 'X', color: 'r' }, { from: 'X', to: 'T', color: 'b' }, { from: 'T', to: 'T', color: 'r' }, { from: 'T', to: 'T', color: 'b' }],
+          }] }, par: { islands: 3, routes: 4 } },
+          map: { alphabet: ['r', 'b'], start: null, islands: [], routes: [] },
+          // The recipe, every route turned around and treasure on the old start S. There is one old treasure island (T),
+          // so the new start with its current can be skipped: start on T. (With the new start: 4 islands, 5 routes.)
+          solution: {
+            alphabet: ['r', 'b'], start: 'T',
+            islands: [{ id: 'T', x: 150, y: 200, treasure: false }, { id: 'X', x: 340, y: 200, treasure: false }, { id: 'S', x: 530, y: 200, treasure: true }],
+            routes: [{ from: 'T', to: 'T', color: 'r' }, { from: 'T', to: 'T', color: 'b' }, { from: 'T', to: 'X', color: 'b' }, { from: 'X', to: 'S', color: 'r' }],
+          } },
         { id: 'glue-shipwright', kind: 'nfa',
           goal: { type: 'build', target: { regex: '(rb∪b)*r' }, glue: true, par: { islands: 8, routes: 9 },
             shelf: [{ name: 'L', map: shipL }, { name: 'K', map: shipK }, { name: 'M', map: shipM }] },
@@ -1307,26 +1385,32 @@ const ArghLevels = (() => {
         ],
       },
     },
-    ...(() => {
-      const islands = [{ id: 'P', name: 'P', x: 110, y: 230, treasure: false }, { id: 'X', name: 'X', x: 320, y: 120, treasure: false }, { id: 'Q', name: 'Q', x: 530, y: 230, treasure: true }];
-      const route = (from, to, color) => ({ from, to, color });
-      // Round 1: in, loop, out, and an old route P → Q to join with ∪. Round 2: a red and a blue loop, out on green.
-      const one = { alphabet: ['r', 'b'], start: 'P', islands: copy(islands), routes: [route('P', 'X', 'b'), route('X', 'X', 'r'), route('X', 'Q', 'b'), route('P', 'Q', 'r')] };
-      const two = { alphabet: ['r', 'b', 'g'], start: 'P', islands: copy(islands), routes: [route('P', 'X', 'r'), route('X', 'X', 'r'), route('X', 'X', 'b'), route('X', 'Q', 'g')] };
-      // The worked example of the lesson before it: before, and after X is removed (a route that carries code).
-      const before = { alphabet: ['r', 'b'], start: 'P', islands: copy(islands), routes: [route('P', 'X', 'r'), route('X', 'X', 'b'), route('X', 'Q', 'r')] };
-      const after = { alphabet: ['r', 'b'], start: 'P', islands: copy(islands).filter((i) => i.id !== 'X'), routes: [{ from: 'P', to: 'Q', color: null, code: 'rb*r' }] };
-      return [
-        {
-          id: 'elim-lesson', kind: 'lesson', map: before,
-          goal: { type: 'lesson', other: after, questions: [{ type: 'choose', options: ['rr', 'rb*r', 'r∪r', '(rr)*'], answer: 0, show: ['map', 'other'] }] },
+    // Ch 10 (beta 3): code maps and replacing an island, defined before any exercise (Ari, F131–F133),
+    // then the replacing lemma as Proof Blocks. Replaces the old elimination lesson and level.
+    {
+      id: 'code-maps', kind: 'lesson',
+      // A code map: routes carry parrot code. Its language is rb*(r∪b).
+      map: {
+        alphabet: ['r', 'b'], start: 'S',
+        islands: [{ id: 'S', x: 110, y: 220, treasure: false }, { id: 'Q', x: 320, y: 220, treasure: false }, { id: 'F', x: 530, y: 220, treasure: true }],
+        routes: [{ from: 'S', to: 'Q', color: null, code: 'rb*' }, { from: 'Q', to: 'F', color: null, code: 'r∪b' }],
+      },
+      goal: {
+        type: 'lesson',
+        // The notes' example: replace q (in r, loop b, out r) next to an old route p → s (b).
+        other: {
+          alphabet: ['r', 'b'], start: 'p',
+          islands: [{ id: 'p', name: 'p', x: 110, y: 240, treasure: false }, { id: 'q', name: 'q', x: 320, y: 120, treasure: false }, { id: 's', name: 's', x: 530, y: 240, treasure: false }],
+          routes: [{ from: 'p', to: 'q', color: 'r' }, { from: 'q', to: 'q', color: 'b' }, { from: 'q', to: 's', color: 'r' }, { from: 'p', to: 's', color: 'b' }],
         },
-        {
-          id: 'code-eliminate', kind: 'dfa', map: copy(one),
-          goal: { type: 'eliminate', maps: [one, two], rounds: [{ map: 0, remove: 'X', from: 'P', to: 'Q', answer: 'br*b∪r' }, { map: 1, remove: 'X', from: 'P', to: 'Q', answer: 'r(r∪b)*g' }] },
-        },
-      ];
-    })(),
+        questions: [
+          { type: 'pick', options: ['rbbr', 'rr', 'rbb', 'r', 'rbrb', 'br'], answers: [0, 1, 2], show: 'map' },
+          { type: 'define', parts: [3, 3, 3], answer: [0, 0, 0] },
+          { type: 'choose', options: ['rb*r∪b', 'rb*r', 'rbr∪b', '(r∪b)b*r'], answer: 0, show: 'other' },
+          { type: 'order', steps: 5, wrong: 2 },
+        ],
+      },
+    },
     {
       id: 'code-no-rr', kind: 'dfa',
       goal: { type: 'regex', answer: '((r∪b)*rr(r∪b)*)ᶜ' },
@@ -1335,6 +1419,11 @@ const ArghLevels = (() => {
         islands: [{ id: 'A', x: 190, y: 200, treasure: true }, { id: 'B', x: 450, y: 200, treasure: true }],
         routes: [{ from: 'A', to: 'A', color: 'b' }, { from: 'A', to: 'B', color: 'r' }, { from: 'B', to: 'A', color: 'b' }],
       },
+    },
+    // Ch 10 (beta 3, F135, F137): Kleene's theorem, both directions, then "∩ and ᶜ add no power".
+    {
+      id: 'kleene-lesson', kind: 'lesson',
+      goal: { type: 'lesson', questions: [{ type: 'order', steps: 5, wrong: 2 }, { type: 'order', steps: 5, wrong: 2 }, { type: 'order', steps: 4, wrong: 2 }] },
     },
 
     // Ch 11: twins, split the groups, witness sets.
@@ -1365,7 +1454,10 @@ const ArghLevels = (() => {
     // Ch 11 opening lesson: islands that behave the same ("last parrot red", B ≡ C), and one voyage to tell two apart.
     {
       id: 'merge-lesson', kind: 'lesson',
-      goal: { type: 'lesson', questions: [{ type: 'choose', options: 3, answer: 1, show: 'map' }, { type: 'choose', options: ['ε', 'r', 'rr', 'b'], answer: 0, show: 'map' }] },
+      goal: { type: 'lesson', questions: [
+        { type: 'choose', options: 3, answer: 1, show: 'map' }, { type: 'choose', options: ['ε', 'r', 'rr', 'b'], answer: 0, show: 'map' },
+        { type: 'define', parts: [3, 3, 3, 3], answer: [0, 0, 0, 0] }, // Define it (beta 3): the merged map
+      ] },
       map: {
         alphabet: ['r', 'b'], start: 'A',
         islands: [{ id: 'A', x: 130, y: 210, treasure: false }, { id: 'B', x: 340, y: 100, treasure: true }, { id: 'C', x: 520, y: 250, treasure: true }],
@@ -1378,10 +1470,19 @@ const ArghLevels = (() => {
     // Mid-chapter lesson (F057): voyages told apart need different islands, so k of them prove a map needs k islands.
     {
       id: 'witness-lesson', kind: 'lesson',
-      goal: { type: 'lesson', questions: [{ type: 'choose', options: 4, answer: 0 }, { type: 'number', answer: 2 }] },
+      goal: { type: 'lesson', questions: [{ type: 'choose', options: 4, answer: 0 }, { type: 'number', answer: 2 }, { type: 'order', steps: 5, wrong: 2 }] }, // + Proof Blocks: the lower bound
       map: { alphabet: ['r', 'b'], start: 'A', islands: [{ id: 'A', x: 320, y: 190, treasure: false }], routes: [] },
     },
     { id: 'witness-rb', kind: 'dfa', goal: { type: 'witness', language: '(r∪b)*rb', alphabet: ['r', 'b'], need: 3 }, solutions: ['', 'r', 'rb'] },
+    // Ch 11 (beta 3, F144): words with the same future, ≡_L, its classes, and the class map (Myhill–Nerode).
+    {
+      id: 'same-future', kind: 'lesson',
+      goal: { type: 'lesson', questions: [
+        { type: 'pick', options: ['rr', 'br', 'rbr', 'ε', 'b', 'rb'], answers: [0, 1, 2] }, // ≡_L to r, L = ends with r
+        { type: 'choose', options: ['2', '3', '4', 'infinitely many'], answer: 1, ordered: true }, // r's divisible by 3
+        { type: 'define', parts: [3, 3, 3, 3], answer: [0, 0, 0, 0] }, // the class map
+      ] },
+    },
     { id: 'witness-third', kind: 'dfa', goal: { type: 'witness', language: '(r∪b)*r(r∪b)(r∪b)', alphabet: ['r', 'b'], need: 8 }, solutions: ['bbb', 'bbr', 'brb', 'brr', 'rbb', 'rbr', 'rrb', 'rrr'] },
 
     // Ch 12 (F058–F063): endings that tell rⁱ from rʲ, with numbers and then with letters; every map runs
@@ -1405,6 +1506,7 @@ const ArghLevels = (() => {
           { type: 'choose', options: 4, answer: 0 }, // n+1 voyages, n islands
           { type: 'pick', options: ['rⁱbⁱ, rʲbⁱ', 'rⁱbʲ, rʲbʲ', 'rⁱbⁱ, rʲbʲ', 'rⁱ, rʲbʲ'], answers: [0, 1] },
           { type: 'choose', options: ['rⁱbⁱ, rʲbⁱ', '(rb)ⁱ, (rb)ʲ', 'rⁱ, rʲ', 'bⁱ, bʲ'], answer: 0 }, // the legend: #r = #b
+          { type: 'order', steps: 5, wrong: 2 }, // beta 3: the whole proof as Proof Blocks (the quiz asks it too)
         ],
       },
       map: { alphabet: ['r', 'b'], start: 'A', islands: [{ id: 'A', x: 320, y: 190, treasure: false }], routes: [] },
@@ -1415,10 +1517,12 @@ const ArghLevels = (() => {
       goal: {
         type: 'lesson',
         questions: [
+          // Beta 3 (F151, F152): the statement first, then the example, the proof, and how a pumping proof works.
+          { type: 'pick', options: ['2', '3', '4', '5'], answers: [2, 3], ordered: true, show: 'map' }, // pumping lengths of this map's language
           { type: 'point', what: 'island', answers: ['B', 'C'] }, // rbrbb stops twice on B and on C
           { type: 'pick', options: ['rbb', 'rbrbb', 'rbrbrbb', 'rbrb'], answers: [0, 1, 2], show: 'map' }, // xz, xyz, xyyz
-          { type: 'choose', options: 4, answer: 0 }, // p+1 stops, p islands
-          { type: 'order', steps: 5 },
+          { type: 'order', steps: 5, wrong: 2 }, // Proof Blocks: why the lemma holds
+          { type: 'define', parts: [3, 3, 3, 3], answer: [0, 0, 0, 0] }, // Define it: how a pumping proof works
           { type: 'choose', options: 4, answer: 0 }, // a split you can't break proves nothing (F061)
         ],
       },
@@ -1454,6 +1558,16 @@ const ArghLevels = (() => {
         ],
       },
       map: { alphabet: ['r', 'b'], start: 'A', islands: [{ id: 'A', x: 320, y: 190, treasure: false }], routes: [] },
+    },
+    // Beta 3 (F158, F162): finite languages are regular, and what a DFA's size says about its language.
+    {
+      id: 'map-can-tell', kind: 'lesson',
+      goal: { type: 'lesson', questions: [{ type: 'choose', options: 4, answer: 0 }, { type: 'order', steps: 4, wrong: 2 }, { type: 'order', steps: 3, wrong: 2 }] },
+    },
+    // Beta 3: the closure trick as a general lemma, then one use of it.
+    {
+      id: 'closure-trick', kind: 'lesson',
+      goal: { type: 'lesson', questions: [{ type: 'order', steps: 4, wrong: 2 }, { type: 'choose', options: ['r*b*', '(r∪b)*', '(rb)*', 'rb*'], answer: 0 }] },
     },
     {
       id: 'reg-or-not', kind: 'dfa',
@@ -1781,64 +1895,6 @@ const ArghLevels = (() => {
         },
         solutions: [null, null, '(r(r∪b)*r)∪(b(r∪b)*b)∪r∪b∪ε'],
       },
-    ];
-  })());
-
-  // ---------------------------------------------------------------- formula blocks (theme G3)
-  // Academy challenges built from proved constructions (F071, F074, F076). Each waits for the quiz
-  // that unlocks its operations (needsQuiz): ∩ ∪ ᶜ with Two Captains, concatenation and * with
-  // Gluing Maps. The maps to use are on the shelf (goal.shelf); a block's formula names them.
-  LEVELS.push(...(() => {
-    const dfa = (start, islands, routes) => ({
-      alphabet: ['r', 'b'], start,
-      islands: islands.map(([id, x, y, treasure]) => ({ id, name: '', x, y, treasure })),
-      routes: routes.map(([from, to, color]) => ({ from, to, color })),
-    });
-    const endsRb = dfa('A', [['A', 100, 200, false], ['B', 300, 200, false], ['C', 500, 200, true]],
-      [['A', 'A', 'b'], ['A', 'B', 'r'], ['B', 'B', 'r'], ['B', 'C', 'b'], ['C', 'B', 'r'], ['C', 'A', 'b']]);
-    const hasRr = dfa('A', [['A', 100, 200, false], ['B', 300, 200, false], ['C', 500, 200, true]],
-      [['A', 'A', 'b'], ['A', 'B', 'r'], ['B', 'A', 'b'], ['B', 'C', 'r'], ['C', 'C', 'r'], ['C', 'C', 'b']]);
-    const evenB = dfa('A', [['A', 150, 200, true], ['B', 450, 200, false]], [['A', 'A', 'r'], ['A', 'B', 'b'], ['B', 'B', 'r'], ['B', 'A', 'b']]);
-    const startsB = dfa('A', [['A', 150, 200, false], ['B', 450, 200, true]], [['A', 'B', 'b'], ['B', 'B', 'r'], ['B', 'B', 'b']]);
-    const hasBb = dfa('A', [['A', 100, 200, false], ['B', 300, 200, false], ['C', 500, 200, true]],
-      [['A', 'A', 'r'], ['A', 'B', 'b'], ['B', 'A', 'r'], ['B', 'C', 'b'], ['C', 'C', 'r'], ['C', 'C', 'b']]);
-    const one = (word) => dfa('A', [['A', 150, 200, false], ['B', 450, 200, true]], [['A', 'B', word]]);
-    const rb = dfa('A', [['A', 100, 200, false], ['B', 300, 200, false], ['C', 500, 200, true]], [['A', 'B', 'r'], ['B', 'C', 'b']]);
-    const empty = { alphabet: ['r', 'b'], start: null, islands: [], routes: [] };
-    /** A solution with one block (and maybe more islands and routes after it). */
-    const block = (formula, maps, { treasure = true, islands = [], routes = [] } = {}) => ({
-      alphabet: ['r', 'b'], start: 'B',
-      islands: [{ id: 'B', name: 'B', x: 220, y: 200, treasure, formula, maps }, ...islands], routes,
-    });
-    const ENDS_RB = '(r∪b)*rb', HAS_RR = '(r∪b)*rr(r∪b)*', EVEN_B = '(r*br*b)*r*', HAS_BB = '(r∪b)*bb(r∪b)*';
-    return [
-      // Chapter 6 (Two Captains): ∩, ∪ and ᶜ.
-      { id: 'council-three', kind: 'dfa', needsQuiz: 'two-captains',
-        goal: { type: 'build', blocks: true, target: { regex: `(${ENDS_RB})∩(${HAS_RR})ᶜ∩(${EVEN_B})` },
-          shelf: [{ name: 'L', map: endsRb }, { name: 'K', map: hasRr }, { name: 'M', map: evenB }] },
-        map: empty, solution: block('L∩Kᶜ∩M', { L: endsRb, K: hasRr, M: evenB }) },
-      { id: 'council-one', kind: 'dfa', needsQuiz: 'two-captains',
-        goal: { type: 'build', blocks: true, target: { regex: `((${ENDS_RB})∩(${HAS_RR})ᶜ)∪((${ENDS_RB})ᶜ∩(${HAS_RR}))` },
-          shelf: [{ name: 'L', map: endsRb }, { name: 'K', map: hasRr }] },
-        map: empty, solution: block('(L∩Kᶜ)∪(Lᶜ∩K)', { L: endsRb, K: hasRr }) },
-      { id: 'council-own', kind: 'dfa', needsQuiz: 'two-captains',
-        goal: { type: 'build', blocks: true, target: { regex: 'b(r∪b)*rb' }, shelf: [{ name: 'L', map: endsRb }] },
-        map: empty, solution: block('L∩P', { L: endsRb, P: startsB }) },
-      // Chapter 9 (Gluing Maps): concatenation and * as well.
-      { id: 'glue-master', kind: 'nfa', needsQuiz: 'gluing-maps',
-        goal: { type: 'build', blocks: true, target: { regex: `((rb∪b)*r)∩(${HAS_BB})ᶜ` },
-          shelf: [{ name: 'L', map: rb }, { name: 'K', map: one('b') }, { name: 'M', map: one('r') }, { name: 'N', map: hasBb }] },
-        map: empty, solution: block('((L∪K)*M)∩Nᶜ', { L: rb, K: one('b'), M: one('r'), N: hasBb }) },
-      { id: 'glue-block-then', kind: 'nfa', needsQuiz: 'gluing-maps',
-        // Par is the block (its 4 islands inside) plus two islands of your own: the gluing way, not the smallest DFA.
-        goal: { type: 'build', blocks: true, glue: true, target: { regex: `((${EVEN_B})∩(${ENDS_RB}))(r∪b)` }, par: { islands: 6, routes: 11 },
-          shelf: [{ name: 'L', map: evenB }, { name: 'K', map: endsRb }] },
-        map: empty,
-        solution: block('L∩K', { L: evenB, K: endsRb }, {
-          treasure: false,
-          islands: [{ id: 'X', name: 'X', x: 420, y: 200, treasure: false }, { id: 'T', name: 'T', x: 580, y: 200, treasure: true }],
-          routes: [{ from: 'B', to: 'X', color: null }, { from: 'X', to: 'T', color: 'r' }, { from: 'X', to: 'T', color: 'b' }],
-        }) },
     ];
   })());
 

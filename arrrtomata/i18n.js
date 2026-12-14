@@ -21,7 +21,11 @@ const I18n = (() => {
 
   const table = (l) => STRINGS[l] || {};
   const has = (key, l = lang) => Object.prototype.hasOwnProperty.call(table(l), key);
-  const raw = (key) => (has(key) ? table(lang)[key] : has(key, 'en') ? table('en')[key] : undefined);
+  // On a touch screen a key's ".touch" copy is used when there is one: "press and hold" there,
+  // "right-click" on a computer (review note F103).
+  const touch = () => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
+  const pick = (key) => (has(key) ? table(lang)[key] : has(key, 'en') ? table('en')[key] : undefined);
+  const raw = (key) => (touch() && pick(`${key}.touch`) !== undefined ? pick(`${key}.touch`) : pick(key));
 
   const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? String(vars[k]) : m));
 

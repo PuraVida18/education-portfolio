@@ -77,12 +77,13 @@
         <div class="side" id="side">
         <div class="level-task" id="level-task">
           <p class="goal-line" id="level-goal"></p>
-          <details class="howto-box" id="level-howto" open>
-            <summary data-i18n="level.howtoSummary"></summary>
-            <div id="level-howto-body"></div>
-          </details>
         </div>
         <div class="hints" id="hints"></div>
+        <!-- How to play (review notes F092, F093): opened with ❓ How to play, next to the hints under Check. -->
+        <div class="howto-box" id="level-howto" hidden>
+          <p class="howto-title" data-i18n="level.howtoSummary"></p>
+          <div id="level-howto-body"></div>
+        </div>
 
         <!-- Sail mode -->
         <aside class="panel" id="sail-panel">
@@ -220,7 +221,6 @@
   <script src="i18n.js"></script>
   <script src="automaton.js"></script>
   <script src="regex.js"></script>
-  <script src="blocks.js"></script>
   <script src="voyage.js"></script>
   <script src="goals.js"></script>
   <script src="editor.js"></script>
@@ -234,7 +234,6 @@
   <script src="mapview.js"></script>
   <script src="ui.js"></script>
   <script src="islandtext.js"></script>
-  <script src="blockedit.js"></script>
   <script src="sail.js"></script>
   <script src="chartcanvas.js"></script>
   <script src="build.js"></script>
